@@ -8,10 +8,12 @@ import {
   LogOut, 
   Lock, 
   Stethoscope, 
-  Phone,
-  Clock,
-  MapPin,
-  ChevronRight
+  ShieldCheck,
+  Phone, 
+  Clock, 
+  MapPin, 
+  ChevronRight,
+  Sparkles
 } from 'lucide-react';
 import { APP_CONFIG } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
@@ -22,24 +24,39 @@ export const Header = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 
-  // Exactly 6 primary navigation items
+  const isMainAdmin = user?.role === 'MAIN_ADMIN';
+  const isStaff = user?.role === 'STAFF';
+  const isPatient = user?.role === 'PATIENT';
+
+  // Primary navigation items
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Assessments', path: '/assessments' },
     { name: 'Patient', path: '/patient' },
-    { name: 'Login', path: '/login' },
   ];
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
+  };
+
+  const getDashboardPath = () => {
+    if (isMainAdmin) return '/admin/dashboard';
+    if (isStaff) return '/staff/dashboard';
+    return '/patient/dashboard';
+  };
+
+  const getDashboardLabel = () => {
+    if (isMainAdmin) return 'Admin Dashboard';
+    if (isStaff) return 'Staff Console';
+    return 'My Assessments';
   };
 
   return (
@@ -54,11 +71,28 @@ export const Header = () => {
               {APP_CONFIG.SUB_BRAND} &bull; <em className="not-italic text-[#FFD43B]">"{APP_CONFIG.TAGLINE}"</em>
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-white">
+
+          <div className="flex items-center gap-3 text-xs text-white">
+            {/* Quick Return to Admin/Staff button if logged in */}
+            {isAuthenticated && (isMainAdmin || isStaff) && (
+              <Link
+                to={getDashboardPath()}
+                className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#153C47] hover:bg-[#0f2c34] text-white text-[11px] font-bold shadow-xs transition"
+              >
+                {isMainAdmin ? (
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00BFA6]" />
+                ) : (
+                  <Stethoscope className="w-3.5 h-3.5 text-[#FFD43B]" />
+                )}
+                <span>Back to {isMainAdmin ? 'Admin Dashboard' : 'Staff Console'} &rarr;</span>
+              </Link>
+            )}
+
             <span className="hidden md:flex items-center gap-1.5 font-medium">
               <Clock className="w-3.5 h-3.5 text-[#FFD43B]" />
               <span>OPD: 10 AM – 1 PM (Sat & Tue Closed)</span>
             </span>
+
             <span className="flex items-center gap-1.5 font-medium">
               <Phone className="w-3.5 h-3.5 text-[#FFD43B]" />
               <a href={`tel:${APP_CONFIG.PHONE}`} className="hover:underline font-bold text-white">
@@ -78,7 +112,7 @@ export const Header = () => {
             <div className="h-14 w-auto flex items-center justify-center p-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform duration-200 shrink-0">
               <img
                 src="/logo.png"
-                alt="The Mind Solutions Center & Hospital"
+                alt="Bharti Neuropsychiatry Hospital"
                 className="h-12 w-auto object-contain rounded-xl"
               />
             </div>
@@ -96,23 +130,9 @@ export const Header = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-2 bg-[#F7FBF8] p-1.5 rounded-full border border-slate-200">
+          <nav className="hidden md:flex items-center gap-1.5 bg-[#F7FBF8] p-1.5 rounded-full border border-slate-200">
             {navLinks.map((link) => {
-              const isLogin = link.name === 'Login';
               const active = isActive(link.path);
-
-              if (isLogin) {
-                return (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    className="ml-1 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition-all shadow-sm"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Login</span>
-                  </Link>
-                );
-              }
 
               return (
                 <Link
@@ -128,26 +148,53 @@ export const Header = () => {
                 </Link>
               );
             })}
+
+            {/* Dynamic Auth Button in Nav: Admin Dashboard / Staff Console / Login */}
+            {isAuthenticated ? (
+              <Link
+                to={getDashboardPath()}
+                className="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#009b86] transition-all shadow-sm"
+              >
+                {isMainAdmin ? (
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                ) : isStaff ? (
+                  <Stethoscope className="w-3.5 h-3.5" />
+                ) : (
+                  <User className="w-3.5 h-3.5" />
+                )}
+                <span>{getDashboardLabel()}</span>
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="ml-1 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition-all shadow-sm"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Login</span>
+              </Link>
+            )}
           </nav>
 
           {/* User state indicator when logged in */}
           {isAuthenticated && (
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-2.5">
               <Link
-                to={user?.role === 'patient' ? '/patient/dashboard' : '/staff/dashboard'}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#E5F8F4] border border-[#00BFA6]/30 text-xs text-[#153C47] font-bold"
+                to={getDashboardPath()}
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#E5F8F4] border border-[#00BFA6]/40 text-xs text-[#153C47] font-bold hover:bg-[#d6f4ee] transition shadow-xs"
               >
-                {user?.role === 'patient' ? (
-                  <User className="w-3.5 h-3.5 text-[#00BFA6]" />
+                {isMainAdmin ? (
+                  <ShieldCheck className="w-4 h-4 text-[#00BFA6]" />
+                ) : isStaff ? (
+                  <Stethoscope className="w-4 h-4 text-[#00BFA6]" />
                 ) : (
-                  <Stethoscope className="w-3.5 h-3.5 text-[#FF684A]" />
+                  <User className="w-4 h-4 text-[#FF684A]" />
                 )}
-                <span>{user?.fullName || user?.name || 'Dashboard'}</span>
+                <span>{user?.fullName || 'Dashboard'}</span>
               </Link>
               <button
                 onClick={handleLogout}
                 title="Sign Out"
-                className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-[#52717A] hover:text-[#FF684A] transition border border-slate-200"
+                className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-[#52717A] hover:text-[#FF684A] transition border border-slate-200 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -158,7 +205,7 @@ export const Header = () => {
           <div className="md:hidden flex items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-[#153C47] hover:text-[#00BFA6] p-2 rounded-xl bg-[#F7FBF8] border border-slate-200 focus:outline-none"
+              className="text-[#153C47] hover:text-[#00BFA6] p-2 rounded-xl bg-[#F7FBF8] border border-slate-200 focus:outline-none cursor-pointer"
               aria-label="Toggle Navigation Menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -183,50 +230,58 @@ export const Header = () => {
           <nav className="space-y-1.5">
             {navLinks.map((link) => {
               const active = isActive(link.path);
-              const isLogin = link.name === 'Login';
 
               return (
                 <Link
                   key={link.name}
                   to={link.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition ${
-                    active
-                      ? isLogin
-                        ? 'bg-[#FF684A] text-white'
-                        : 'bg-[#00BFA6] text-white'
-                      : isLogin
-                        ? 'bg-[#fff1ee] text-[#FF684A] border border-[#FF684A]/30'
-                        : 'text-[#153C47] hover:bg-[#F7FBF8]'
+                  className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+                    active ? 'bg-[#00BFA6] text-white' : 'text-[#153C47] hover:bg-[#F7FBF8]'
                   }`}
                 >
-                  <span className="flex items-center gap-2">
-                    {isLogin && <Lock className="w-3.5 h-3.5" />}
-                    <span>{link.name}</span>
-                  </span>
+                  <span>{link.name}</span>
                   <ChevronRight className="w-4 h-4 opacity-70" />
                 </Link>
               );
             })}
           </nav>
 
-          {isAuthenticated && (
-            <div className="pt-3 border-t border-slate-200 space-y-2">
+          {/* Mobile Auth Actions */}
+          <div className="pt-3 border-t border-slate-200 space-y-2">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to={getDashboardPath()}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center py-3 rounded-xl text-xs font-bold bg-[#00BFA6] text-white shadow-sm flex items-center justify-center gap-2"
+                >
+                  {isMainAdmin ? (
+                    <ShieldCheck className="w-4 h-4" />
+                  ) : (
+                    <Stethoscope className="w-4 h-4" />
+                  )}
+                  <span>Return to {getDashboardLabel()}</span>
+                </Link>
+                <button
+                  onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                  className="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#fff1ee] text-[#FF684A] border border-[#FF684A]/30 flex items-center justify-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out ({user?.fullName})</span>
+                </button>
+              </>
+            ) : (
               <Link
-                to={user?.role === 'patient' ? '/patient/dashboard' : '/staff/dashboard'}
+                to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#E5F8F4] text-[#153C47] border border-slate-200"
+                className="w-full text-center py-3 rounded-xl text-xs font-bold bg-[#FF684A] text-white shadow-sm flex items-center justify-center gap-2"
               >
-                Go to {user?.role === 'patient' ? 'Patient Dashboard' : 'Staff Console'}
+                <Lock className="w-4 h-4" />
+                <span>Portal Sign-In</span>
               </Link>
-              <button
-                onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
-                className="block w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#fff1ee] text-[#FF684A] border border-[#FF684A]/30"
-              >
-                Sign Out
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </header>

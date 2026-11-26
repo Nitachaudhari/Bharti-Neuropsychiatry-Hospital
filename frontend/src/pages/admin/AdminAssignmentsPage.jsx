@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ClipboardList,
   Plus,
@@ -11,497 +12,1083 @@ import {
   Brain,
   ShieldCheck,
   AlertCircle,
-  Key,
-  ExternalLink,
   Calendar,
-  X
+  X,
+  RefreshCw,
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Sparkles,
+  Check
 } from 'lucide-react';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
-import { APP_CONFIG } from '../../config/constants';
+import {
+  getAssignments,
+  createAssignment,
+  revokeAssignment,
+  updateAssignmentExpiry
+} from '../../services/assignmentService';
+import { getPatients } from '../../services/authService';
+import { getTests } from '../../services/testService';
+import { useAuth } from '../../context/AuthContext';
 
 export const AdminAssignmentsPage = () => {
-  // Empty initial assignments - no unverified fake referrals (Phase 3 Requirement 2)
-  const [assignments, setAssignments] = useState([]);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
+  // Helper to reliably distinguish KIEI from MAPS assessments
+  const getAssessmentType = (test) => {
+    const code = (test?.code || '').toUpperCase();
+    const name = (test?.name || '').toLowerCase();
+
+    if (
+      code.includes('KIEI') ||
+      name.includes('introvert') ||
+      name.includes('extrovert') ||
+      name.includes('introversion') ||
+      name.includes('extraversion') ||
+      name.includes('kundu')
+    ) {
+      return 'KIEI';
+    }
+
+    if (
+      code.includes('MAPS') ||
+      name.includes('maps') ||
+      name.includes('personality')
+    ) {
+      return 'MAPS';
+    }
+
+    return 'OTHER';
+  };
+
+  // Assignment List State
+  const [assignments, setAssignments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [testFilter, setTestFilter] = useState('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 10,
+    totalPages: 1
+  });
+
+  // Reference Options for creating assignments
+  const [availablePatients, setAvailablePatients] = useState([]);
+  const [availableTests, setAvailableTests] = useState([]);
 
   // Modals
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isExpiryModalOpen, setIsExpiryModalOpen] = useState(false);
+  const [isRevokeModalOpen, setIsRevokeModalOpen] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
 
-  // Form State
-  const [formData, setFormData] = useState({
-    patientId: '',
-    testId: '',
-    assignedBy: 'Dr. Parag Keshav Mahajan',
-    expiryDays: '14',
-    clinicalNotes: ''
-  });
-
+  // New Assignment Form State
+  const [formPatientId, setFormPatientId] = useState('');
+  const [selectedTestIds, setSelectedTestIds] = useState([]);
+  const [expiryPreset, setExpiryPreset] = useState('14'); // '7', '14', '30', 'none', 'custom'
+  const [customExpiryDate, setCustomExpiryDate] = useState('');
+  const [staffNotes, setStaffNotes] = useState('');
   const [formErrors, setFormErrors] = useState({});
-  const [validationSuccessMsg, setValidationSuccessMsg] = useState(null);
+  const [formSubmitting, setFormSubmitting] = useState(false);
 
-  // Patient Options (Loaded dynamically from Patient Registry / Backend)
-  const patientOptions = [];
+  // Expiry Extension Form State
+  const [newExpiryInput, setNewExpiryInput] = useState('');
 
-  // Verified Clinical Test Batteries for Assignment
-  const testOptions = [
-    { id: 'CAT-COG-01', name: 'Cognitive & Memory Battery (CAT-COG)' },
-    { id: 'BDI-II-02', name: 'Beck Depression Inventory (BDI-II)' },
-    { id: 'BAI-ANX-03', name: 'Beck Anxiety Inventory (BAI)' },
-    { id: 'ADHD-ASRS-04', name: 'Adult ADHD Self-Report Scale (ASRS v1.1)' }
-  ];
+  // Toast
+  const [toastMessage, setToastMessage] = useState(null);
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
-  // Filter
-  const filteredAssignments = assignments.filter((asg) => {
-    const matchesSearch =
-      asg.patientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asg.patientId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asg.testName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asg.id.toLowerCase().includes(searchTerm.toLowerCase());
+  // Fetch Assignments from API
+  const fetchAssignments = async (
+    page = currentPage,
+    search = searchTerm,
+    status = statusFilter,
+    testId = testFilter
+  ) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getAssignments({
+        page,
+        limit: 10,
+        search: search.trim() || undefined,
+        status: status !== 'ALL' ? status : undefined,
+        testId: testId !== 'ALL' ? testId : undefined
+      });
 
-    const matchesStatus =
-      statusFilter === 'All' || asg.status.toLowerCase() === statusFilter.toLowerCase();
+      if (res?.success && res?.data) {
+        setAssignments(res.data.assignments || []);
+        if (res.data.pagination) {
+          setPagination(res.data.pagination);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load assignments:', err);
+      setError(err.message || 'Could not load clinical test assignments.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return matchesSearch && matchesStatus;
-  });
+  // Load Active Patients & Tests for dropdowns
+  const loadOptions = async () => {
+    try {
+      const [patRes, testRes] = await Promise.all([
+        getPatients({ status: 'ACTIVE', limit: 100 }),
+        getTests({ status: 'ACTIVE', limit: 100 })
+      ]);
+
+      if (patRes?.success && patRes?.data) {
+        const list = Array.isArray(patRes.data.patients) ? patRes.data.patients : (Array.isArray(patRes.data) ? patRes.data : []);
+        setAvailablePatients(list);
+      }
+      if (testRes?.success && testRes?.data) {
+        const list = Array.isArray(testRes.data.tests) ? testRes.data.tests : (Array.isArray(testRes.data) ? testRes.data : []);
+        setAvailableTests(list);
+      }
+    } catch (e) {
+      console.warn('Could not preload assignment options:', e);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssignments(currentPage, searchTerm, statusFilter, testFilter);
+  }, [currentPage, statusFilter, testFilter]);
+
+  useEffect(() => {
+    loadOptions();
+  }, []);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setCurrentPage(1);
+    fetchAssignments(1, searchTerm, statusFilter, testFilter);
+  };
 
   // Open New Assignment Modal
   const handleOpenNew = () => {
-    setFormData({
-      patientId: patientOptions[0]?.id || '',
-      testId: testOptions[0]?.id || '',
-      assignedBy: 'Dr. Parag Keshav Mahajan',
-      expiryDays: '14',
-      clinicalNotes: ''
-    });
+    loadOptions();
+    setFormPatientId(availablePatients[0]?._id || '');
+    setSelectedTestIds([]);
+    setExpiryPreset('14');
+    setCustomExpiryDate('');
+    setStaffNotes('');
     setFormErrors({});
-    setValidationSuccessMsg(null);
     setIsNewModalOpen(true);
   };
 
-  // Open Details Modal
-  const handleOpenDetails = (assignment) => {
-    setSelectedAssignment(assignment);
-    setIsDetailsModalOpen(true);
+  // Handle Test Checkbox Toggle
+  const toggleTestSelection = (testId) => {
+    if (selectedTestIds.includes(testId)) {
+      setSelectedTestIds(selectedTestIds.filter((id) => id !== testId));
+    } else {
+      setSelectedTestIds([...selectedTestIds, testId]);
+    }
   };
 
-  // Validate Form
-  const validateForm = () => {
-    const errors = {};
-    if (!formData.patientId) errors.patientId = 'Please select a patient';
-    if (!formData.testId) errors.testId = 'Please select a test';
-    if (!formData.assignedBy.trim()) errors.assignedBy = 'Assigning clinician name is required';
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+  // Calculate Expiry Date from preset
+  const calculateExpiry = () => {
+    if (expiryPreset === 'none') return null;
+    if (expiryPreset === 'custom') {
+      return customExpiryDate ? new Date(customExpiryDate).toISOString() : null;
+    }
+    const days = parseInt(expiryPreset, 10) || 14;
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString();
   };
 
-  // Handle Submit (Phase 3 UI Simulation)
-  const handleNewSubmit = (e) => {
+  // Submit New Assignment
+  const handleCreateSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    const errors = {};
+    if (!formPatientId) errors.patient = 'Please select a patient';
+    if (selectedTestIds.length === 0) errors.tests = 'Please select at least one assessment test';
 
-    const patient = patientOptions.find((p) => p.id === formData.patientId);
-    const test = testOptions.find((t) => t.id === formData.testId);
+    if (expiryPreset === 'custom' && !customExpiryDate) {
+      errors.expiry = 'Please specify a valid future expiry date';
+    }
 
-    const today = new Date();
-    const expiry = new Date();
-    expiry.setDate(today.getDate() + parseInt(formData.expiryDays || '14', 10));
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
 
-    const newAssignment = {
-      id: `ASG-2026-${(assignments.length + 1).toString().padStart(3, '0')}`,
-      patientId: formData.patientId,
-      patientName: patient?.name || 'Selected Patient',
-      testId: formData.testId,
-      testName: test?.name || 'Selected Test',
-      assignedBy: formData.assignedBy.trim(),
-      assignedDate: today.toISOString().split('T')[0],
-      expiryDate: expiry.toISOString().split('T')[0],
-      status: 'Assigned',
-      launchToken: 'PENDING_BACKEND_GENERATION',
-      clinicalNotes: formData.clinicalNotes.trim()
-    };
+    setFormSubmitting(true);
+    try {
+      const calculatedExpiry = calculateExpiry();
+      const res = await createAssignment({
+        patientId: formPatientId,
+        testIds: selectedTestIds,
+        expiresAt: calculatedExpiry || undefined,
+        staffNotes: staffNotes.trim() || undefined
+      });
 
-    setAssignments([newAssignment, ...assignments]);
-    setValidationSuccessMsg('Assignment validated in client state. Launch token provisioned for Phase 3 UI.');
-    setTimeout(() => {
-      setIsNewModalOpen(false);
-      setValidationSuccessMsg(null);
-    }, 1200);
+      if (res?.success) {
+        setIsNewModalOpen(false);
+        showToast(res.message || 'Assessment(s) assigned successfully!');
+        fetchAssignments(1);
+      }
+    } catch (err) {
+      setFormErrors({ submit: err.message || 'Failed to create test assignment.' });
+    } finally {
+      setFormSubmitting(false);
+    }
+  };
+
+  // Revoke Assignment
+  const handleConfirmRevoke = async () => {
+    if (!selectedAssignment) return;
+    try {
+      const res = await revokeAssignment(selectedAssignment._id);
+      if (res?.success) {
+        showToast(res.message || 'Assignment revoked immediately.');
+        setIsRevokeModalOpen(false);
+        fetchAssignments(currentPage);
+      }
+    } catch (err) {
+      showToast(err.message || 'Failed to revoke assignment.');
+    }
+  };
+
+  // Update Expiry Date
+  const handleUpdateExpirySubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedAssignment || !newExpiryInput) return;
+
+    try {
+      const res = await updateAssignmentExpiry(selectedAssignment._id, new Date(newExpiryInput).toISOString());
+      if (res?.success) {
+        showToast('Assignment expiry updated successfully.');
+        setIsExpiryModalOpen(false);
+        fetchAssignments(currentPage);
+      }
+    } catch (err) {
+      showToast(err.message || 'Failed to update expiry date.');
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      
-      {/* Header & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#153C47] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-[#00BFA6]/40 animate-fade-in text-sm">
+          <Sparkles className="w-5 h-5 text-[#00BFA6]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Header Banner */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
         <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#153C47] tracking-tight">
-            Test Assignments
-          </h2>
-          <p className="text-xs text-[#52717A] mt-0.5">
-            Prescribe assessments to specific patients and manage launch authorization windows
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E5F8F4] text-[#008e7b]">
+              Bharti Neuropsychiatry Hospital
+            </span>
+            <span className="text-xs text-gray-500">• Prescription & Access Management</span>
+          </div>
+          <h1 className="text-2xl font-bold text-[#153C47] tracking-tight">
+            Patient Assessment Assignments
+          </h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Prescribe registered psychological assessment batteries to admitted and walk-in hospital patients.
           </p>
         </div>
 
         <button
           onClick={handleOpenNew}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#00a892] transition shadow-xs hover:scale-105 transform active:scale-95 self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 bg-[#00BFA6] hover:bg-[#00a892] text-white font-medium px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>New Test Assignment</span>
+          <span>Assign Test to Patient</span>
         </button>
       </div>
 
-      {/* Clinical Access Governance Callout */}
-      <div className="p-4 rounded-3xl bg-[#E5F8F4] border border-[#00BFA6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#153C47]">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-[#00BFA6] shrink-0" />
-          <p className="leading-relaxed">
-            <strong>Access Rule:</strong> Patients can access and start <em>only</em> tests explicitly prescribed and assigned to them by treating medical staff. Direct assessment URLs cannot be started without doctor authorization.
-          </p>
-        </div>
-        <span className="text-[10px] font-bold text-[#008e7b] bg-white px-3 py-1 rounded-full border border-[#00BFA6]/30 shrink-0 self-start sm:self-auto">
-          Single-Use Tokens
-        </span>
-      </div>
+      {/* Filter and Search Bar */}
+      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs space-y-3">
+        <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-3">
+          {/* Search Box */}
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by Patient Name, MRN (e.g. BNH-PAT-2026-001), or Test Name..."
+              className="w-full pl-10 pr-4 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm text-[#153C47] focus:outline-hidden focus:border-[#00BFA6] focus:bg-white transition"
+            />
+          </div>
 
-      {/* Search & Filters */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#52717A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search assignment ID, patient, or test..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F7FBF8] border border-slate-200 text-xs text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-          <span className="text-xs font-bold text-[#52717A] mr-1 hidden sm:inline">Status:</span>
-          {['All', 'Assigned', 'In Progress', 'Completed', 'Expired'].map((status) => (
-            <button
-              key={status}
-              onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${
-                statusFilter === status
-                  ? 'bg-[#153C47] text-white shadow-xs'
-                  : 'bg-[#F7FBF8] text-[#52717A] hover:bg-slate-100 border border-slate-200'
-              }`}
+          {/* Test Filter */}
+          <div className="w-full md:w-56">
+            <select
+              value={testFilter}
+              onChange={(e) => {
+                setTestFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full px-3 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm text-[#153C47] focus:outline-hidden focus:border-[#00BFA6] focus:bg-white transition"
             >
-              {status}
-            </button>
-          ))}
-        </div>
+              <option value="ALL">All Psychological Tests</option>
+              {availableTests.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Status Filter */}
+          <div className="w-full md:w-44">
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full px-3 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm text-[#153C47] focus:outline-hidden focus:border-[#00BFA6] focus:bg-white transition"
+            >
+              <option value="ALL">All Assignment Statuses</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed (Submitted)</option>
+              <option value="REVOKED">Revoked</option>
+              <option value="EXPIRED">Expired</option>
+            </select>
+          </div>
+
+          {/* Submit Search */}
+          <button
+            type="submit"
+            className="px-4 py-2 bg-[#153C47] hover:bg-[#1e4e5c] text-white rounded-lg text-sm font-medium transition cursor-pointer shrink-0"
+          >
+            Search
+          </button>
+
+          {/* Reset Filters */}
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setStatusFilter('ALL');
+              setTestFilter('ALL');
+              setCurrentPage(1);
+              fetchAssignments(1, '', 'ALL', 'ALL');
+            }}
+            title="Reset Filters"
+            className="p-2 border border-gray-200 text-gray-500 hover:text-[#153C47] hover:bg-gray-50 rounded-lg transition cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </form>
       </div>
 
-      {/* Assignments Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        {filteredAssignments.length === 0 ? (
-          <div className="p-8">
+      {/* Assignments Table / Roster */}
+      <div className="bg-white rounded-xl border border-gray-100 shadow-xs overflow-hidden">
+        {loading ? (
+          <div className="py-20 text-center">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#00BFA6] border-t-transparent mb-3"></div>
+            <p className="text-sm text-gray-500 font-medium">Loading clinical test assignments...</p>
+          </div>
+        ) : error ? (
+          <div className="py-16 text-center text-red-500">
+            <AlertCircle className="w-10 h-10 mx-auto mb-2 text-red-400" />
+            <p className="font-semibold">{error}</p>
+            <button
+              onClick={() => fetchAssignments(currentPage)}
+              className="mt-3 px-4 py-1.5 bg-[#00BFA6] text-white rounded-lg text-xs font-medium cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : assignments.length === 0 ? (
+          <div className="py-16">
             <AdminEmptyState
               icon={ClipboardList}
-              title={assignments.length === 0 ? "No Active Test Assignments" : "No Assignments Matching Filter"}
-              description={
-                assignments.length === 0
-                  ? "No psychological assessments have been prescribed to patients yet. Click 'New Test Assignment' to configure a prescription order, or active assignments will stream from the Phase 4 backend."
-                  : "No active assignments match your query. Try clearing the filter."
-              }
-              actionText="New Test Assignment"
+              title="No Test Assignments Found"
+              description="No clinical test assignments match your current filters. Click below to prescribe an assessment to a patient."
+              actionLabel="Assign Test to Patient"
               onAction={handleOpenNew}
-              secondaryText={assignments.length > 0 && (searchTerm || statusFilter !== 'All') ? 'Clear Filters' : undefined}
-              onSecondary={() => { setSearchTerm(''); setStatusFilter('All'); }}
             />
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F7FBF8] border-b border-slate-200 text-[#52717A] uppercase text-[10px] tracking-wider font-extrabold">
-                  <th className="py-3.5 px-4 sm:px-6">Assignment ID</th>
-                  <th className="py-3.5 px-4">Patient Details</th>
-                  <th className="py-3.5 px-4">Prescribed Assessment</th>
+                <tr className="bg-gray-50/80 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                  <th className="py-3.5 px-4">Patient Information</th>
+                  <th className="py-3.5 px-4">Assigned Assessment</th>
                   <th className="py-3.5 px-4">Assigned By</th>
-                  <th className="py-3.5 px-4">Dates</th>
+                  <th className="py-3.5 px-4">Prescription Date</th>
+                  <th className="py-3.5 px-4">Expiry Date</th>
                   <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredAssignments.map((asg) => (
-                  <tr
-                    key={asg.id}
-                    className="hover:bg-[#E5F8F4]/30 transition group"
-                  >
-                    <td className="py-4 px-4 sm:px-6 font-mono font-bold text-[#008e7b]">
-                      {asg.id}
-                    </td>
+              <tbody className="divide-y divide-gray-100 text-sm">
+                {assignments.map((asg) => {
+                  const isAssigned = asg.status === 'ASSIGNED';
+                  const isInProgress = asg.status === 'IN_PROGRESS';
+                  const isCompleted = asg.status === 'COMPLETED';
+                  const isRevoked = asg.status === 'REVOKED';
+                  const isExpired = asg.status === 'EXPIRED';
 
-                    <td className="py-4 px-4">
-                      <div className="font-extrabold text-[#153C47]">
-                        {asg.patientName}
-                      </div>
-                      <span className="font-mono text-[11px] text-[#52717A]">
-                        {asg.patientId}
-                      </span>
-                    </td>
+                  return (
+                    <tr key={asg._id} className="hover:bg-gray-50/60 transition group">
+                      {/* Patient Info */}
+                      <td className="py-4 px-4">
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 rounded-full bg-[#E5F8F4] text-[#008e7b] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            {asg.patientId?.fullName?.charAt(0) || 'P'}
+                          </div>
+                          <div>
+                            <span className="font-semibold text-[#153C47] block">
+                              {asg.patientId?.fullName || 'Unknown Patient'}
+                            </span>
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold">
+                                {asg.patientId?.patientId || '--'}
+                              </span>
+                              <span className="text-xs text-gray-500">
+                                {asg.patientId?.phoneNumber || ''}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                    <td className="py-4 px-4">
-                      <div className="font-bold text-[#153C47]">
-                        {asg.testName}
-                      </div>
-                      <span className="text-[11px] font-mono text-[#008e7b]">
-                        {asg.testId}
-                      </span>
-                    </td>
+                      {/* Test Name & Code */}
+                      <td className="py-4 px-4">
+                        <div className="flex items-start gap-2">
+                          <Brain className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
+                          <div>
+                            <span className="font-medium text-[#153C47] block">
+                              {asg.testId?.name || 'Assessment'}
+                            </span>
+                            <span className="text-[11px] text-gray-500 font-mono">
+                              {asg.testId?.code} &bull; {asg.testId?.category}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
 
-                    <td className="py-4 px-4 text-[#52717A]">
-                      <span className="font-semibold text-[#153C47]">{asg.assignedBy}</span>
-                    </td>
+                      {/* Assigned By */}
+                      <td className="py-4 px-4 whitespace-nowrap text-xs text-gray-600">
+                        <span className="font-medium text-[#153C47]">
+                          {asg.assignedBy?.fullName || 'Hospital Staff'}
+                        </span>
+                        <span className="block text-[11px] text-gray-400">
+                          {asg.assignedBy?.role === 'MAIN_ADMIN' ? 'Medical Director' : 'Clinic Staff'}
+                        </span>
+                      </td>
 
-                    <td className="py-4 px-4 text-[11px] text-[#52717A]">
-                      <div>Assigned: <strong className="text-[#153C47]">{asg.assignedDate}</strong></div>
-                      <div>Expires: <span>{asg.expiryDate}</span></div>
-                    </td>
+                      {/* Prescribed Date */}
+                      <td className="py-4 px-4 whitespace-nowrap text-xs text-gray-600">
+                        {asg.assignedAt ? new Date(asg.assignedAt).toLocaleDateString() : '--'}
+                      </td>
 
-                    <td className="py-4 px-4">
-                      <AdminStatusBadge status={asg.status} />
-                    </td>
+                      {/* Expiry Date */}
+                      <td className="py-4 px-4 whitespace-nowrap text-xs">
+                        {asg.expiresAt ? (
+                          <div className="flex items-center gap-1.5 text-gray-600">
+                            <Clock className="w-3.5 h-3.5 text-gray-400" />
+                            <span>{new Date(asg.expiresAt).toLocaleDateString()}</span>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400">No expiration</span>
+                        )}
+                      </td>
 
-                    <td className="py-4 px-4 sm:px-6 text-right">
-                      <button
-                        onClick={() => handleOpenDetails(asg)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5F8F4] text-[#008e7b] hover:bg-[#d5f4ed] font-bold text-xs transition"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View Details</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      {/* Status */}
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            isCompleted
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : isInProgress
+                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                              : isAssigned
+                              ? 'bg-[#E5F8F4] text-[#008e7b]'
+                              : isRevoked
+                              ? 'bg-red-50 text-red-700 border border-red-200'
+                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              isCompleted
+                                ? 'bg-emerald-500'
+                                : isInProgress
+                                ? 'bg-blue-500 animate-pulse'
+                                : isAssigned
+                                ? 'bg-[#00BFA6]'
+                                : isRevoked
+                                ? 'bg-red-500'
+                                : 'bg-amber-500'
+                            }`}
+                          />
+                          {asg.status === 'IN_PROGRESS' ? 'In Progress' : asg.status === 'COMPLETED' ? 'Completed' : asg.status}
+                        </span>
+                        {isCompleted && asg.completedAt && (
+                          <span className="block text-[10px] text-gray-400 mt-0.5">
+                            Sub: {new Date(asg.completedAt).toLocaleDateString()}
+                          </span>
+                        )}
+                        {isInProgress && asg.launchedAt && (
+                          <span className="block text-[10px] text-gray-400 mt-0.5">
+                            Started: {new Date(asg.launchedAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-4 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          {/* View Clinical Report (Completed Assessments) */}
+                          {isCompleted && (
+                            <button
+                              onClick={() => {
+                                const type = getAssessmentType(asg.testId);
+                                if (type === 'KIEI') {
+                                  navigate(`/staff/assessments/kiei/report/${asg._id}`);
+                                } else if (type === 'MAPS') {
+                                  navigate(`/staff/assessments/maps/report/${asg._id}`);
+                                }
+                              }}
+                              title="View Clinical Report"
+                              className="p-1.5 text-[#00BFA6] hover:bg-[#E5F8F4] rounded-lg transition cursor-pointer"
+                            >
+                              <Brain className="w-4 h-4" />
+                            </button>
+                          )}
+
+                          {/* View Details */}
+                          <button
+                            onClick={() => {
+                              setSelectedAssignment(asg);
+                              setIsDetailsModalOpen(true);
+                            }}
+                            title="View Assignment Details"
+                            className="p-1.5 text-gray-400 hover:text-[#153C47] hover:bg-gray-100 rounded-lg transition cursor-pointer"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+
+                          {/* Extend/Change Expiry */}
+                          {(isAssigned || isInProgress) && (
+                            <button
+                              onClick={() => {
+                                setSelectedAssignment(asg);
+                                setNewExpiryInput(
+                                  asg.expiresAt ? new Date(asg.expiresAt).toISOString().split('T')[0] : ''
+                                );
+                                setIsExpiryModalOpen(true);
+                              }}
+                              title="Extend / Update Expiry"
+                              className="p-1.5 text-gray-400 hover:text-[#00BFA6] hover:bg-[#E5F8F4] rounded-lg transition cursor-pointer"
+                            >
+                              <Calendar className="w-4 h-4" />
+                            </button>
+                          )}
+
+                          {/* Revoke Assignment */}
+                          {(isAssigned || isInProgress) && (
+                            <button
+                              onClick={() => {
+                                setSelectedAssignment(asg);
+                                setIsRevokeModalOpen(true);
+                              }}
+                              title="Revoke Assignment Immediately"
+                              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                            >
+                              <Ban className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
-        <div className="p-4 bg-[#F7FBF8] border-t border-slate-100 flex items-center justify-between text-xs text-[#52717A]">
-          <span>Showing {filteredAssignments.length} of {assignments.length} assignments</span>
-          <span className="text-[11px] font-semibold text-[#008e7b]">
-            Single-Use Time-Delimited Access
-          </span>
-        </div>
+        {/* Pagination Bar */}
+        {assignments.length > 0 && pagination.totalPages > 1 && (
+          <div className="p-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <div>
+              Showing page <strong className="text-[#153C47]">{pagination.page}</strong> of{' '}
+              <strong className="text-[#153C47]">{pagination.totalPages}</strong> ({pagination.total} assignments)
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={!pagination.hasPrevPage}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Previous
+              </button>
+              <button
+                disabled={!pagination.hasNextPage}
+                onClick={() => setCurrentPage((p) => p + 1)}
+                className="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer"
+              >
+                Next <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* ===================================================================== */}
-      {/* MODAL: New Assignment Form                                            */}
-      {/* ===================================================================== */}
+      {/* ======================================================== */}
+      {/* MODAL 1: ASSIGN TEST TO PATIENT (CREATE)                */}
+      {/* ======================================================== */}
       <AdminModal
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
-        title="Assign Assessment to Patient"
-        subtitle="Doctor-supervised assignment of psychological test battery"
+        title="Prescribe Assessment Battery"
+        subtitle="Assign active psychological evaluations to an admitted hospital patient."
+        maxWidth="max-w-2xl"
       >
-        {validationSuccessMsg ? (
-          <div className="p-6 rounded-2xl bg-[#f2faed] border border-[#75C94B] text-center space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-[#66b43e] mx-auto" />
-            <h4 className="font-extrabold text-[#153C47] text-sm">Assignment Created</h4>
-            <p className="text-xs text-[#52717A]">{validationSuccessMsg}</p>
+        <form onSubmit={handleCreateSubmit} className="space-y-4">
+          {formErrors.submit && (
+            <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl flex items-center gap-2 border border-red-200">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{formErrors.submit}</span>
+            </div>
+          )}
+
+          {/* Select Patient */}
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+              Select Patient <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={formPatientId}
+              onChange={(e) => setFormPatientId(e.target.value)}
+              className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-hidden ${
+                formErrors.patient ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
+              }`}
+            >
+              <option value="">-- Choose Patient from Registry --</option>
+              {availablePatients.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.fullName} ({p.patientId || 'MRN'} • {p.phoneNumber})
+                </option>
+              ))}
+            </select>
+            {formErrors.patient && <p className="text-red-500 text-[11px] mt-0.5">{formErrors.patient}</p>}
           </div>
-        ) : (
-          <form onSubmit={handleNewSubmit} className="space-y-4 text-xs">
-            {/* Patient Selector */}
+
+          {/* Select Tests (Multi-Selection with Checkboxes) */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-gray-700 uppercase">
+                Select Psychological Assessments <span className="text-red-500">*</span>
+              </label>
+              <span className="text-xs text-gray-500">
+                {selectedTestIds.length} test(s) selected
+              </span>
+            </div>
+
+            <div className="border border-gray-200 rounded-xl p-3 max-h-52 overflow-y-auto space-y-2 bg-gray-50/40">
+              {availableTests.length === 0 ? (
+                <p className="text-xs text-gray-500 text-center py-4">
+                  No active assessment batteries found in registry.
+                </p>
+              ) : (
+                availableTests.map((t) => {
+                  const isChecked = selectedTestIds.includes(t._id);
+                  return (
+                    <div
+                      key={t._id}
+                      onClick={() => toggleTestSelection(t._id)}
+                      className={`p-2.5 rounded-lg border flex items-center justify-between cursor-pointer transition ${
+                        isChecked
+                          ? 'bg-[#E5F8F4] border-[#00BFA6]/40 text-[#153C47]'
+                          : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-4 h-4 rounded flex items-center justify-center border ${
+                            isChecked
+                              ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                              : 'border-gray-300 bg-white'
+                          }`}
+                        >
+                          {isChecked && <Check className="w-3 h-3" />}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-xs block">{t.name}</span>
+                          <span className="text-[11px] text-gray-500">
+                            {t.code} &bull; {t.category} &bull; {t.estimatedDuration || '25-30 mins'}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-gray-100 text-gray-600">
+                        v{t.version || '1.0.0'}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            {formErrors.tests && <p className="text-red-500 text-[11px] mt-0.5">{formErrors.tests}</p>}
+          </div>
+
+          {/* Expiry Configuration */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold text-[#153C47] mb-1">
-                Select Patient <span className="text-[#FF684A]">*</span>
+              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                Access Validity Window
               </label>
               <select
-                value={formData.patientId}
-                onChange={(e) => setFormData({ ...formData, patientId: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FBF8] text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
+                value={expiryPreset}
+                onChange={(e) => setExpiryPreset(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
               >
-                {patientOptions.length === 0 ? (
-                  <option value="">No patients registered — Register at /admin/patients first</option>
-                ) : (
-                  <>
-                    <option value="">-- Select Patient --</option>
-                    {patientOptions.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.id})
-                      </option>
-                    ))}
-                  </>
-                )}
+                <option value="7">7 Days Validity</option>
+                <option value="14">14 Days (Standard Evaluation)</option>
+                <option value="30">30 Days (Extended)</option>
+                <option value="custom">Custom Date</option>
+                <option value="none">No Expiry (Open Validity)</option>
               </select>
             </div>
 
-            {/* Assessment Selector */}
-            <div>
-              <label className="block font-bold text-[#153C47] mb-1">
-                Select Assessment Battery <span className="text-[#FF684A]">*</span>
-              </label>
-              <select
-                value={formData.testId}
-                onChange={(e) => setFormData({ ...formData, testId: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FBF8] text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
-              >
-                {testOptions.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Assigned By & Expiry */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {expiryPreset === 'custom' && (
               <div>
-                <label className="block font-bold text-[#153C47] mb-1">
-                  Assigned By (Clinician) <span className="text-[#FF684A]">*</span>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                  Custom Expiration Date <span className="text-red-500">*</span>
                 </label>
                 <input
-                  type="text"
-                  value={formData.assignedBy}
-                  onChange={(e) => setFormData({ ...formData, assignedBy: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FBF8] text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
+                  type="date"
+                  value={customExpiryDate}
+                  min={new Date().toISOString().split('T')[0]}
+                  onChange={(e) => setCustomExpiryDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
                 />
               </div>
+            )}
+          </div>
 
-              <div>
-                <label className="block font-bold text-[#153C47] mb-1">
-                  Access Validity (Days)
-                </label>
-                <select
-                  value={formData.expiryDays}
-                  onChange={(e) => setFormData({ ...formData, expiryDays: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FBF8] text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
-                >
-                  <option value="7">7 Days</option>
-                  <option value="14">14 Days (Standard)</option>
-                  <option value="30">30 Days</option>
-                </select>
-              </div>
-            </div>
+          {/* Staff Notes */}
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+              Clinical / Staff Administrative Remarks <span className="text-gray-400 font-normal">(Internal Only)</span>
+            </label>
+            <textarea
+              rows={2}
+              value={staffNotes}
+              onChange={(e) => setStaffNotes(e.target.value)}
+              placeholder="e.g. Recommended for baseline diagnostic evaluation prior to next review..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
+            />
+            <p className="text-[11px] text-gray-400 mt-0.5">
+              Staff remarks are confidential and are never revealed on the patient portal.
+            </p>
+          </div>
 
-            {/* Clinical Instructions / Notes */}
-            <div>
-              <label className="block font-bold text-[#153C47] mb-1">
-                Clinical Referral Notes
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Specific instructions for patient or reason for evaluation..."
-                value={formData.clinicalNotes}
-                onChange={(e) => setFormData({ ...formData, clinicalNotes: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FBF8] text-[#153C47] focus:outline-none focus:ring-2 focus:ring-[#00BFA6] resize-none"
-              />
-            </div>
-
-            {/* Phase 3 Security Boundary Notice */}
-            <div className="p-3.5 rounded-2xl bg-[#E5F8F4] border border-[#00BFA6]/30 text-[11px] text-[#153C47] space-y-1">
-              <strong className="block text-[#008e7b]">Phase 3 UI Security Boundary:</strong>
-              <p className="leading-relaxed">
-                Single-use cryptographic access tokens and secure test launch URLs are generated exclusively by the Phase 4 backend assignment engine upon clinical authorization. No live test links or patient launch tokens are issued from this client interface.
-              </p>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsNewModalOpen(false)}
-                className="px-5 py-2.5 rounded-full text-xs font-bold text-[#52717A] hover:bg-slate-100 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#00a892] transition shadow-xs"
-              >
-                Assign Assessment
-              </button>
-            </div>
-          </form>
-        )}
+          {/* Actions */}
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => setIsNewModalOpen(false)}
+              className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={formSubmitting}
+              className="px-5 py-2 bg-[#00BFA6] hover:bg-[#00a892] text-white rounded-xl text-sm font-semibold shadow-xs disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
+            >
+              {formSubmitting && <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+              <span>Prescribe Assessment</span>
+            </button>
+          </div>
+        </form>
       </AdminModal>
 
-      {/* ===================================================================== */}
-      {/* MODAL: Assignment Details View                                        */}
-      {/* ===================================================================== */}
+      {/* ======================================================== */}
+      {/* MODAL 2: VIEW ASSIGNMENT DETAILS                         */}
+      {/* ======================================================== */}
       <AdminModal
         isOpen={isDetailsModalOpen}
         onClose={() => setIsDetailsModalOpen(false)}
         title="Assignment Details"
-        subtitle={`Reference: ${selectedAssignment?.id}`}
+        subtitle={`Prescription Reference: ${selectedAssignment?._id}`}
+        maxWidth="max-w-xl"
       >
         {selectedAssignment && (
-          <div className="space-y-5 text-xs">
-            <div className="p-4 rounded-2xl bg-[#F7FBF8] border border-slate-200 flex items-center justify-between">
+          <div className="space-y-4">
+            {/* Status Strip */}
+            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#008e7b] block">Patient</span>
-                <h4 className="text-sm font-extrabold text-[#153C47]">{selectedAssignment.patientName}</h4>
-                <p className="text-[11px] text-[#52717A] font-mono">{selectedAssignment.patientId}</p>
+                <span className="text-xs text-gray-500 block">Current Status:</span>
+                <span className="text-sm font-bold text-[#153C47] uppercase">
+                  {selectedAssignment.status === 'IN_PROGRESS' ? 'In Progress' : selectedAssignment.status}
+                </span>
               </div>
-              <AdminStatusBadge status={selectedAssignment.status} />
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  selectedAssignment.status === 'COMPLETED'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : selectedAssignment.status === 'IN_PROGRESS'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                    : selectedAssignment.status === 'ASSIGNED'
+                    ? 'bg-[#E5F8F4] text-[#008e7b]'
+                    : selectedAssignment.status === 'REVOKED'
+                    ? 'bg-red-50 text-red-700'
+                    : 'bg-amber-50 text-amber-700'
+                }`}
+              >
+                {selectedAssignment.status === 'IN_PROGRESS' ? 'In Progress' : selectedAssignment.status}
+              </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-[#52717A] uppercase block">Prescribed Assessment</span>
-                <span className="font-bold text-[#153C47] text-xs">{selectedAssignment.testName}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-[#52717A] uppercase block">Assigned By</span>
-                <span className="font-bold text-[#153C47] text-xs">{selectedAssignment.assignedBy}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-[#52717A] uppercase block">Date Assigned</span>
-                <span className="font-bold text-[#153C47] text-xs">{selectedAssignment.assignedDate}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-[#52717A] uppercase block">Expiry Date</span>
-                <span className="font-bold text-[#153C47] text-xs">{selectedAssignment.expiryDate}</span>
-              </div>
-            </div>
+            {/* Assessment Completion & Verification Details */}
+            {selectedAssignment.status === 'COMPLETED' && (
+              <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span className="text-xs font-bold text-emerald-900 uppercase">Assessment Completed & Submitted</span>
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5" /> HMAC-SHA256 Verified
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs text-emerald-950 pt-1">
+                  <div>
+                    <span className="text-gray-500 block text-[11px]">Submitted On:</span>
+                    <strong>{selectedAssignment.completedAt ? new Date(selectedAssignment.completedAt).toLocaleString() : '--'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block text-[11px]">Launched At:</span>
+                    <strong>{selectedAssignment.launchedAt ? new Date(selectedAssignment.launchedAt).toLocaleString() : '--'}</strong>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-gray-500 block text-[11px]">External Assessment Session ID:</span>
+                    <strong className="font-mono text-[11px] text-gray-800 break-all">{selectedAssignment.externalSessionId || 'Verified Session'}</strong>
+                  </div>
+                </div>
+                {selectedAssignment.scoringSummary && (
+                  <div className="mt-2 pt-2 border-t border-emerald-200/80">
+                    <span className="text-[11px] font-bold text-emerald-900 block mb-1">Psychometric Summary:</span>
+                    <div className="p-2 bg-white rounded-lg text-xs font-mono text-gray-700 max-h-36 overflow-y-auto border border-emerald-100">
+                      <pre className="text-[11px] whitespace-pre-wrap">{JSON.stringify(selectedAssignment.scoringSummary, null, 2)}</pre>
+                    </div>
+                  </div>
+                )}
+                <p className="text-[11px] text-emerald-800 italic pt-0.5">
+                  Psychometric analysis persisted. Clinical diagnostic reports and interpretations are governed under Dr. Parag Mahajan clinical review.
+                </p>
 
-            {/* Launch Token Security Boundary */}
-            <div className="p-4 rounded-2xl bg-[#E5F8F4] border border-[#00BFA6]/30 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#008e7b]">
-                <Key className="w-4 h-4" />
-                <span>Single-Use Launch Token:</span>
+                <button
+                  onClick={() => {
+                    const type = getAssessmentType(selectedAssignment.testId);
+                    if (type === 'KIEI') {
+                      navigate(`/staff/assessments/kiei/report/${selectedAssignment._id}`);
+                    } else if (type === 'MAPS') {
+                      navigate(`/staff/assessments/maps/report/${selectedAssignment._id}`);
+                    }
+                  }}
+                  className="w-full mt-2 py-2.5 px-3 bg-[#00BFA6] hover:bg-[#00a892] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition"
+                >
+                  <Brain className="w-4 h-4" />
+                  <span>Open Full Clinical Psychometry Report</span>
+                </button>
               </div>
-              <p className="font-mono text-xs font-bold text-[#153C47] pl-5">
-                [DEFERRED TO PHASE 4 BACKEND INTEGRATION]
+            )}
+
+            {selectedAssignment.status === 'IN_PROGRESS' && (
+              <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200 space-y-1 text-xs text-blue-900">
+                <span className="font-bold block uppercase text-[11px]">Assessment In Progress</span>
+                <p>The patient has initiated this assessment session. Waiting for secure completion callback.</p>
+                {selectedAssignment.launchedAt && (
+                  <p className="text-gray-600 text-[11px]">
+                    Session Started: <strong>{new Date(selectedAssignment.launchedAt).toLocaleString()}</strong>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Patient Info Card */}
+            <div className="p-3 bg-white rounded-xl border border-gray-200 space-y-1">
+              <span className="text-[11px] font-bold text-gray-500 uppercase">Patient Information</span>
+              <p className="font-semibold text-sm text-[#153C47]">
+                {selectedAssignment.patientId?.fullName}
               </p>
-              <p className="text-[11px] text-[#52717A] pl-5">
-                Cryptographic single-use token will be issued dynamically upon authorized patient login in Phase 4. Assessment launch links cannot be accessed from this client interface.
+              <p className="text-xs text-gray-600">
+                Hospital MRN: <strong className="font-mono">{selectedAssignment.patientId?.patientId}</strong> &bull; Phone: {selectedAssignment.patientId?.phoneNumber}
               </p>
             </div>
 
-            {/* Notes */}
-            <div className="p-3 rounded-xl bg-[#F7FBF8] border border-slate-200">
-              <span className="text-[10px] font-bold text-[#52717A] uppercase block mb-1">Clinical Referral Notes</span>
-              <p className="text-[#153C47] text-xs leading-relaxed">
-                {selectedAssignment.clinicalNotes || 'No specific clinical referral notes recorded.'}
+            {/* Test Info Card */}
+            <div className="p-3 bg-white rounded-xl border border-gray-200 space-y-1">
+              <span className="text-[11px] font-bold text-gray-500 uppercase">Assessment Battery</span>
+              <p className="font-semibold text-sm text-[#153C47]">
+                {selectedAssignment.testId?.name}
+              </p>
+              <p className="text-xs text-gray-600">
+                Code: <strong className="font-mono">{selectedAssignment.testId?.code}</strong> &bull; Category: {selectedAssignment.testId?.category}
+              </p>
+              <p className="text-xs text-gray-500">
+                Duration: {selectedAssignment.testId?.estimatedDuration || '25-30 mins'} &bull; Version: v{selectedAssignment.testId?.version || '1.0.0'}
               </p>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            {/* Timeline & Metadata */}
+            <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 p-3 bg-gray-50 rounded-xl">
+              <div>
+                <span className="font-semibold block text-gray-700">Prescribed On:</span>
+                {new Date(selectedAssignment.assignedAt).toLocaleString()}
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-700">Expires At:</span>
+                {selectedAssignment.expiresAt ? new Date(selectedAssignment.expiresAt).toLocaleString() : 'No Expiry Set'}
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-700">Prescribed By:</span>
+                {selectedAssignment.assignedBy?.fullName || 'Hospital Staff'}
+              </div>
+              {selectedAssignment.revokedAt && (
+                <div>
+                  <span className="font-semibold block text-red-600">Revoked On:</span>
+                  {new Date(selectedAssignment.revokedAt).toLocaleString()}
+                </div>
+              )}
+            </div>
+
+            {/* Staff Notes */}
+            {selectedAssignment.staffNotes && (
+              <div>
+                <span className="text-xs font-bold text-gray-700 uppercase block mb-1">
+                  Confidential Staff Remarks
+                </span>
+                <p className="text-xs text-gray-700 bg-[#E5F8F4]/40 p-3 rounded-lg border border-[#00BFA6]/20">
+                  {selectedAssignment.staffNotes}
+                </p>
+              </div>
+            )}
+
+            <div className="pt-3 border-t border-gray-100 text-right">
               <button
                 onClick={() => setIsDetailsModalOpen(false)}
-                className="px-6 py-2 rounded-full text-xs font-bold text-white bg-[#153C47] hover:bg-[#0d2830] transition"
+                className="px-5 py-2 bg-[#153C47] text-white rounded-xl text-sm font-semibold hover:bg-[#1e4e5c] transition cursor-pointer"
               >
-                Close Details
+                Close
               </button>
             </div>
           </div>
         )}
       </AdminModal>
 
+      {/* ======================================================== */}
+      {/* MODAL 3: EXTEND / UPDATE EXPIRY                          */}
+      {/* ======================================================== */}
+      {isExpiryModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-gray-100 animate-fade-in space-y-4">
+            <div className="flex items-center gap-3 text-[#00BFA6]">
+              <div className="p-2 bg-[#E5F8F4] rounded-xl">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#153C47]">Extend Assessment Expiry</h3>
+                <p className="text-xs text-gray-500">{selectedAssignment?.testId?.name}</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleUpdateExpirySubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                  New Expiration Date
+                </label>
+                <input
+                  type="date"
+                  value={newExpiryInput}
+                  min={new Date().toISOString().split('T')[0]}
+                  onChange={(e) => setNewExpiryInput(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
+                  required
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsExpiryModalOpen(false)}
+                  className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#00BFA6] hover:bg-[#00a892] text-white rounded-xl text-sm font-semibold cursor-pointer"
+                >
+                  Save New Expiry
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MODAL 4: CONFIRM REVOKE                                  */}
+      {/* ======================================================== */}
+      {isRevokeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-gray-100 animate-fade-in space-y-3">
+            <div className="flex items-center gap-3 text-red-600">
+              <div className="p-2 bg-red-50 rounded-xl">
+                <Ban className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold text-[#153C47]">Revoke Test Assignment</h3>
+            </div>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to revoke assignment of{' '}
+              <strong className="text-[#153C47]">"{selectedAssignment?.testId?.name}"</strong> for patient{' '}
+              <strong className="text-[#153C47]">"{selectedAssignment?.patientId?.fullName}"</strong>?
+            </p>
+            <p className="text-xs text-red-500 bg-red-50 p-2.5 rounded-lg border border-red-200">
+              Revocation takes effect immediately: the assessment will disappear from the patient's portal view.
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={() => setIsRevokeModalOpen(false)}
+                className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmRevoke}
+                className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+              >
+                Confirm Revocation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
+export default AdminAssignmentsPage;

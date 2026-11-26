@@ -1,7 +1,9 @@
 import { APP_CONFIG } from '../config/constants.js';
 
 /**
- * Robust fetch-based API client wrapper with timeout, token attachment, standard error parsing
+ * Robust fetch-based API client wrapper with timeout, HttpOnly cookie credentials,
+ * anti-CSRF custom header, and standardized error parsing.
+ * Storing raw tokens in localStorage/sessionStorage is prohibited by Phase 4 security policy.
  */
 class ApiClient {
   constructor(baseURL) {
@@ -10,24 +12,24 @@ class ApiClient {
 
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-    
-    // Auto-attach stored JWT token if present
-    const token = typeof window !== 'undefined' ? localStorage.getItem('bnh_auth_token') : null;
 
     const headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      // Anti-CSRF protection header: required on state-changing requests with cookie auth
+      'X-Requested-With': 'XMLHttpRequest',
       ...(options.headers || {})
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), options.timeout || 10000);
+    const timeoutId = setTimeout(() => controller.abort(), options.timeout || 15000);
 
     try {
       const response = await fetch(url, {
         ...options,
         headers,
+        // HttpOnly session cookie transmission across origins
+        credentials: 'include',
         signal: controller.signal
       });
 
@@ -67,7 +69,15 @@ class ApiClient {
     return this.request(endpoint, {
       ...options,
       method: 'POST',
-      body: JSON.stringify(body)
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  }
+
+  patch(endpoint, body, options = {}) {
+    return this.request(endpoint, {
+      ...options,
+      method: 'PATCH',
+      body: body !== undefined ? JSON.stringify(body) : undefined
     });
   }
 
@@ -75,7 +85,7 @@ class ApiClient {
     return this.request(endpoint, {
       ...options,
       method: 'PUT',
-      body: JSON.stringify(body)
+      body: body !== undefined ? JSON.stringify(body) : undefined
     });
   }
 

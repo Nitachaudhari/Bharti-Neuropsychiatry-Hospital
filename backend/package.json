@@ -7,7 +7,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "init-admin": "node src/scripts/initMainAdmin.js",
+    "test:auth": "node src/tests/authSecurity.test.js",
+    "test:psychometrics": "node src/tests/psychometricUnifiedRegression.test.js",
+    "test": "npm run test:auth && npm run test:psychometrics"
   },
   "keywords": [
     "bharti-hospital",
@@ -20,6 +23,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

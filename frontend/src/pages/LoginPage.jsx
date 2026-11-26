@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   User,
@@ -11,26 +11,50 @@ import {
   Sparkles,
   Info,
   ChevronLeft,
-  CheckCircle2
+  CheckCircle2,
+  KeyRound,
+  ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
 import { APP_CONFIG } from '../config/constants';
 
 export const LoginPage = () => {
-  const [selectedRole, setSelectedRole] = useState(null); // null, 'patient', or 'staff'
+  const [selectedPortal, setSelectedPortal] = useState(null); // null, 'patient', or 'staff'
   const [patientIdentifier, setPatientIdentifier] = useState('');
   const [patientPassword, setPatientPassword] = useState('');
-  const [staffEmail, setStaffEmail] = useState('');
+  const [staffIdentifier, setStaffIdentifier] = useState('');
   const [staffPassword, setStaffPassword] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  // First-time login / password change modal state
+  const [showPasswordChangeModal, setShowPasswordChangeModal] = useState(false);
+  const [pendingUser, setPendingUser] = useState(null);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changePasswordError, setChangePasswordError] = useState(null);
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const { user, isAuthenticated, login, refreshUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const redirectPath = location.state?.from?.pathname;
+
+  // Auto-redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role === 'MAIN_ADMIN') {
+        navigate(redirectPath || '/admin/dashboard', { replace: true });
+      } else if (user.role === 'STAFF') {
+        navigate(redirectPath || '/staff/dashboard', { replace: true });
+      } else if (user.role === 'PATIENT') {
+        navigate(redirectPath || '/patient/dashboard', { replace: true });
+      }
+    }
+  }, [isAuthenticated, user, navigate, redirectPath]);
 
   const handlePatientSubmit = async (e) => {
     e.preventDefault();
@@ -38,17 +62,23 @@ export const LoginPage = () => {
     setLoading(true);
 
     try {
-      const response = await authService.login({
+      const response = await authService.patientLogin({
         identifier: patientIdentifier.trim(),
         password: patientPassword
       });
 
-      login(response.data.token, response.data.user);
-      navigate(redirectPath || '/patient/dashboard');
+      if (response?.success && response?.data?.user) {
+        const authenticatedUser = response.data.user;
+
+        // Patient credentials are assigned and managed exclusively by clinic staff (no forced self-change)
+        login(authenticatedUser);
+        navigate(redirectPath || '/patient/dashboard', { replace: true });
+      } else {
+        throw new Error('Authentication response was incomplete.');
+      }
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        'Patient authentication requires active backend server connection (scheduled for Phase 4 integration). Accounts are provisioned in-person at hospital reception.'
+        err.message || 'Invalid credentials. Please verify your registered Patient ID / Phone and password.'
       );
     } finally {
       setLoading(false);
@@ -62,36 +92,85 @@ export const LoginPage = () => {
 
     try {
       const response = await authService.staffLogin({
-        email: staffEmail.trim(),
+        identifier: staffIdentifier.trim(),
         password: staffPassword
       });
 
-      login(response.data.token, response.data.user);
+      if (response?.success && response?.data?.user) {
+        const authenticatedUser = response.data.user;
 
-      if (response.data.user?.role === 'super_admin' || response.data.user?.role === 'hospital_admin') {
-        navigate(redirectPath || '/admin/dashboard');
+        if (authenticatedUser.passwordChangeRequired) {
+          setPendingUser(authenticatedUser);
+          setCurrentPassword(staffPassword);
+          setShowPasswordChangeModal(true);
+        } else {
+          login(authenticatedUser);
+          if (authenticatedUser.role === 'MAIN_ADMIN') {
+            navigate(redirectPath || '/admin/dashboard', { replace: true });
+          } else {
+            navigate(redirectPath || '/staff/dashboard', { replace: true });
+          }
+        }
       } else {
-        navigate(redirectPath || '/staff/dashboard');
+        throw new Error('Authentication response was incomplete.');
       }
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        'Staff authentication requires active backend server connection (scheduled for Phase 4 integration). To inspect the Phase 3 Admin Dashboard UI directly, use the /admin link below.'
+        err.message || 'Invalid credentials or inactive account. Please verify your Staff ID / Email and password.'
       );
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-[80vh] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F7FBF8] text-[#153C47]">
+  const handlePasswordChangeSubmit = async (e) => {
+    e.preventDefault();
+    setChangePasswordError(null);
 
+    if (newPassword.length < 8) {
+      setChangePasswordError('New password must be at least 8 characters long.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setChangePasswordError('Passwords do not match. Please re-enter.');
+      return;
+    }
+
+    setChangingPassword(true);
+
+    try {
+      await authService.changePassword({
+        currentPassword,
+        newPassword
+      });
+
+      const updatedProfile = await refreshUser();
+      setShowPasswordChangeModal(false);
+
+      const targetRole = updatedProfile?.role || pendingUser?.role;
+      if (targetRole === 'MAIN_ADMIN') {
+        navigate(redirectPath || '/admin/dashboard', { replace: true });
+      } else if (targetRole === 'STAFF') {
+        navigate(redirectPath || '/staff/dashboard', { replace: true });
+      } else {
+        navigate(redirectPath || '/patient/dashboard', { replace: true });
+      }
+    } catch (err) {
+      setChangePasswordError(err.message || 'Failed to update password. Please try again.');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[85vh] py-14 sm:py-20 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F7FBF8] text-[#153C47]">
       {/* Brand Header */}
       <div className="text-center max-w-xl mx-auto space-y-3 mb-10">
         <div className="inline-block p-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-2">
           <img
             src="/logo.png"
-            alt="The Mind Solutions Center & Hospital"
+            alt="Bharti Neuropsychiatry Hospital"
             className="h-16 w-auto object-contain rounded-xl"
           />
         </div>
@@ -100,18 +179,17 @@ export const LoginPage = () => {
           <span>{APP_CONFIG.HOSPITAL_NAME}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight">
-          Secure Portal Sign-In
+          Secure Hospital Portal Sign-In
         </h1>
         <p className="text-[#52717A] text-sm font-medium">
-          Please select your authorized portal role to continue.
+          Select your authorized access area. Credentials and roles are verified server-side.
         </p>
       </div>
 
       {/* Mode 1: Dual Choice Cards (Landing State) */}
-      {!selectedRole && (
+      {!selectedPortal && (
         <div className="max-w-4xl mx-auto w-full space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
             {/* Card 1: Patient Login (Coral Accents) */}
             <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 border-t-4 border-t-[#FF684A] shadow-sm hover:shadow-lg transition-all flex flex-col justify-between space-y-6 group">
               <div className="space-y-5">
@@ -121,7 +199,7 @@ export const LoginPage = () => {
 
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF684A]">
-                    Prescribed Testing
+                    Prescribed Testing Portal
                   </span>
                   <h2 className="text-2xl font-extrabold text-[#153C47] mt-1">
                     Patient Login
@@ -129,7 +207,7 @@ export const LoginPage = () => {
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
-                  For patients with credentials provided by hospital staff during in-person clinical intake.
+                  For patients with credentials issued in-person during clinical consultation at Bharti Neuropsychiatry Hospital.
                 </p>
 
                 <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
@@ -139,11 +217,11 @@ export const LoginPage = () => {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
-                    <span>Credentials given in person by hospital staff</span>
+                    <span>Credentials issued in-person by hospital staff</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0" />
-                    <span>Secure medical records confidentiality</span>
+                    <span>Protected under clinical privacy safeguards</span>
                   </li>
                 </ul>
               </div>
@@ -151,8 +229,11 @@ export const LoginPage = () => {
               <div className="pt-6 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => { setSelectedRole('patient'); setError(null); }}
-                  className="w-full py-4 px-6 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-105 transform active:scale-95"
+                  onClick={() => {
+                    setSelectedPortal('patient');
+                    setError(null);
+                  }}
+                  className="w-full py-4 px-6 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
                 >
                   <span>Continue to Patient Login</span>
                   <ArrowRight className="w-4 h-4" />
@@ -169,7 +250,7 @@ export const LoginPage = () => {
 
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#008e7b]">
-                    Hospital Administration
+                    Hospital Staff & Leadership
                   </span>
                   <h2 className="text-2xl font-extrabold text-[#153C47] mt-1">
                     Staff / Admin Login
@@ -177,21 +258,21 @@ export const LoginPage = () => {
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
-                  For authorized hospital staff, doctors, receptionists, and system administrators.
+                  For Medical Director Dr. Parag Mahajan, clinical psychologists, receptionists, and authorized hospital staff.
                 </p>
 
                 <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
-                    <span>Register and manage patient profiles</span>
+                    <span>Role automatically resolved from database</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
-                    <span>Prescribe and assign psychological tests</span>
+                    <span>Hospital administration & clinical management</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
-                    <span>Review completion records and hospital reports</span>
+                    <span>Tamper-evident audit logging on all actions</span>
                   </li>
                 </ul>
               </div>
@@ -199,32 +280,39 @@ export const LoginPage = () => {
               <div className="pt-6 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => { setSelectedRole('staff'); setError(null); }}
-                  className="w-full py-4 px-6 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-105 transform active:scale-95"
+                  onClick={() => {
+                    setSelectedPortal('staff');
+                    setError(null);
+                  }}
+                  className="w-full py-4 px-6 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
                 >
-                  <span>Staff Login</span>
+                  <span>Staff / Admin Login</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
-
           </div>
 
-          {/* Clinical Policy Callout */}
+          {/* Policy Notice */}
           <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center text-xs text-[#52717A] max-w-2xl mx-auto flex items-center justify-center gap-2 shadow-sm">
             <Info className="w-4 h-4 text-[#00BFA6] shrink-0" />
-            <span className="font-medium">Patients cannot self-register online. Accounts are provisioned exclusively by hospital staff during consultation.</span>
+            <span className="font-medium">
+              Patients cannot self-register online. Accounts are provisioned exclusively by hospital staff during in-person intake.
+            </span>
           </div>
         </div>
       )}
 
       {/* Mode 2: Specific Patient Login Form */}
-      {selectedRole === 'patient' && (
+      {selectedPortal === 'patient' && (
         <div className="max-w-md mx-auto w-full bg-white rounded-3xl shadow-lg border-2 border-[#FF684A]/30 p-8 space-y-6">
           <button
             type="button"
-            onClick={() => { setSelectedRole(null); setError(null); }}
-            className="inline-flex items-center gap-1.5 text-xs text-[#52717A] hover:text-[#FF684A] transition font-bold"
+            onClick={() => {
+              setSelectedPortal(null);
+              setError(null);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs text-[#52717A] hover:text-[#FF684A] transition font-bold cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Back to Portal Selection</span>
@@ -239,7 +327,7 @@ export const LoginPage = () => {
               Patient Sign-In
             </h2>
             <p className="text-xs text-[#52717A] font-medium">
-              Enter the credentials provided during your hospital consultation.
+              Enter your Patient ID, Registered Phone Number, or Username.
             </p>
           </div>
 
@@ -253,14 +341,14 @@ export const LoginPage = () => {
           <form onSubmit={handlePatientSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#153C47] mb-1.5">
-                Registered Mobile Phone or Email
+                Patient ID, Mobile Phone, or Username
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-[#52717A] absolute left-3.5 top-3.5 pointer-events-none" />
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 9143430505 or patient@email.com"
+                  placeholder="e.g. BNH-PAT-001 or 9823000000"
                   value={patientIdentifier}
                   onChange={(e) => setPatientIdentifier(e.target.value)}
                   className="w-full pl-10 pr-3.5 py-3 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#FF684A]/50 bg-[#F7FBF8] text-[#153C47] transition font-medium"
@@ -270,7 +358,7 @@ export const LoginPage = () => {
 
             <div>
               <label className="block text-xs font-bold text-[#153C47] mb-1.5">
-                Confidential Password
+                Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#52717A] absolute left-3.5 top-3.5 pointer-events-none" />
@@ -288,7 +376,7 @@ export const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 px-4 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-xs font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2 hover:scale-105 transform active:scale-95 cursor-pointer"
+              className="w-full py-4 px-4 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-xs font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
             >
               <span>{loading ? 'Authenticating Patient...' : 'Sign In as Patient'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -306,13 +394,16 @@ export const LoginPage = () => {
         </div>
       )}
 
-      {/* Mode 3: Specific Staff / Admin Login Form */}
-      {selectedRole === 'staff' && (
+      {/* Mode 3: Staff / Admin Login Form */}
+      {selectedPortal === 'staff' && (
         <div className="max-w-md mx-auto w-full bg-white rounded-3xl shadow-lg border-2 border-[#00BFA6]/30 p-8 space-y-6">
           <button
             type="button"
-            onClick={() => { setSelectedRole(null); setError(null); }}
-            className="inline-flex items-center gap-1.5 text-xs text-[#52717A] hover:text-[#00BFA6] transition font-bold"
+            onClick={() => {
+              setSelectedPortal(null);
+              setError(null);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs text-[#52717A] hover:text-[#00BFA6] transition font-bold cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Back to Portal Selection</span>
@@ -321,13 +412,13 @@ export const LoginPage = () => {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5F8F4] text-[#008e7b] text-[10px] font-bold border border-[#00BFA6]/30">
               <Stethoscope className="w-3 h-3 text-[#00BFA6]" />
-              <span>Hospital Staff & Clinician Console</span>
+              <span>Hospital Staff & Administration</span>
             </div>
             <h2 className="text-2xl font-extrabold text-[#153C47]">
-              Staff Console Sign-In
+              Staff & Admin Sign-In
             </h2>
             <p className="text-xs text-[#52717A] font-medium">
-              For authorized hospital receptionists, psychologists, and administrators.
+              For Medical Director Dr. Parag Mahajan and Clinic Staff Nita Chaudhari.
             </p>
           </div>
 
@@ -341,16 +432,16 @@ export const LoginPage = () => {
           <form onSubmit={handleStaffSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#153C47] mb-1.5">
-                Official Hospital Email
+                Username, Staff ID, or Email
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[#52717A] absolute left-3.5 top-3.5 pointer-events-none" />
                 <input
-                  type="email"
+                  type="text"
                   required
-                  placeholder="staff@bhartihospital.com"
-                  value={staffEmail}
-                  onChange={(e) => setStaffEmail(e.target.value)}
+                  placeholder="e.g. dr.parag or nita.chaudhari"
+                  value={staffIdentifier}
+                  onChange={(e) => setStaffIdentifier(e.target.value)}
                   className="w-full pl-10 pr-3.5 py-3 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/50 bg-[#F7FBF8] text-[#153C47] transition font-medium"
                 />
               </div>
@@ -376,24 +467,91 @@ export const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 px-4 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-xs font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2 hover:scale-105 transform active:scale-95"
+              className="w-full py-4 px-4 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-xs font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
             >
-              <span>{loading ? 'Verifying Staff Access...' : 'Sign In to Staff Console'}</span>
+              <span>{loading ? 'Verifying Credentials...' : 'Sign In to Console'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
           <div className="pt-4 border-t border-slate-100 text-center space-y-2">
             <span className="text-[11px] text-[#52717A] font-medium block">
-              Internal access restricted to registered hospital personnel.
+              Internal access strictly restricted to registered hospital personnel.
             </span>
             <span className="text-[11px] text-[#52717A] font-medium block">
-              Phase 3 Admin UI Evaluation: <Link to="/admin" className="text-[#00BFA6] font-bold hover:underline">Open Admin Console (/admin)</Link>
+              Sessions are persisted via encrypted HttpOnly cookies with CSRF defense.
             </span>
           </div>
         </div>
       )}
 
+      {/* First-Time Password Change Modal */}
+      {showPasswordChangeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#153C47]/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFD43B]/20 text-[#996500] text-xs font-bold">
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Security Notice: Password Change Required</span>
+              </div>
+              <h3 className="text-xl font-extrabold text-[#153C47]">
+                Set Your Personal Password
+              </h3>
+              <p className="text-xs text-[#52717A] leading-relaxed">
+                Hospital security policy requires changing your temporary password upon first login.
+              </p>
+            </div>
+
+            {changePasswordError && (
+              <div className="p-3 rounded-xl bg-[#fff1ee] border border-[#FF684A]/40 text-xs text-[#d6472b] flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-[#FF684A] shrink-0 mt-0.5" />
+                <span>{changePasswordError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handlePasswordChangeSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#153C47] mb-1">
+                  New Password (min 8 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="Enter new secure password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/50 bg-[#F7FBF8]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#153C47] mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="Re-enter new secure password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/50 bg-[#F7FBF8]"
+                />
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={changingPassword}
+                  className="w-full py-3 px-4 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>{changingPassword ? 'Updating Security Credentials...' : 'Save & Continue'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

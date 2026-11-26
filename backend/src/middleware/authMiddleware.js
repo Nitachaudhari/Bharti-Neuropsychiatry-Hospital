@@ -1,45 +1,108 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/environment.js';
+import { User, USER_ROLES, ACCOUNT_STATUSES } from '../models/User.js';
+import { logAuditEvent, AUDIT_ACTIONS } from '../models/AuditLog.js';
 import { sendError } from '../utils/apiResponse.js';
+import { SESSION_COOKIE_NAME } from './cookieParser.js';
 
 /**
- * Middleware: Verifies JWT token from Authorization header (Bearer <token>)
+ * Core Authentication Middleware
+ * 
+ * Extracts and verifies session token from HttpOnly cookie `bnh_session`
+ * (with fallback to `Authorization: Bearer <token>` for API clients).
+ * Verifies live account status against MongoDB Atlas.
  */
-export const authenticateJWT = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+export const authenticateUser = async (req, res, next) => {
+  let token = null;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return sendError(res, 'Authentication token is required to access this resource.', 401, 'AUTH_REQUIRED');
+  // 1. Check HttpOnly cookie
+  if (req.cookies && req.cookies[SESSION_COOKIE_NAME]) {
+    token = req.cookies[SESSION_COOKIE_NAME];
+  } 
+  // 2. Check Authorization header (Bearer <token>)
+  else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
   }
 
-  const token = authHeader.split(' ')[1];
+  if (!token) {
+    return sendError(
+      res,
+      'Authentication session required. Please sign in to continue.',
+      401,
+      'AUTH_REQUIRED'
+    );
+  }
 
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET);
-    req.user = decoded; // { id, role, name, email, phoneNumber }
+
+    // Verify user exists and is active in database
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return sendError(res, 'Session is invalid or user no longer exists.', 401, 'USER_NOT_FOUND');
+    }
+
+    if (user.status === ACCOUNT_STATUSES.INACTIVE) {
+      return sendError(
+        res,
+        'Account deactivated. Please contact hospital administration.',
+        403,
+        'ACCOUNT_INACTIVE'
+      );
+    }
+
+    if (user.status === ACCOUNT_STATUSES.LOCKED) {
+      return sendError(
+        res,
+        'Account locked due to security policy. Please contact administrator.',
+        403,
+        'ACCOUNT_LOCKED'
+      );
+    }
+
+    // Attach verified database user to request
+    req.user = user;
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
-      return sendError(res, 'Your session has expired. Please log in again.', 401, 'TOKEN_EXPIRED');
+      return sendError(res, 'Session expired. Please log in again.', 401, 'SESSION_EXPIRED');
     }
-    return sendError(res, 'Invalid or corrupted session token.', 401, 'INVALID_TOKEN');
+    return sendError(res, 'Invalid or corrupted authentication token.', 401, 'INVALID_SESSION');
   }
 };
 
 /**
- * Middleware: Enforces Role-Based Access Control (RBAC)
- * @param  {...string} allowedRoles - Array of roles permitted (e.g. 'patient', 'receptionist', 'psychologist', 'super_admin')
+ * Backward compatibility alias for authenticateUser
  */
-export const authorizeRoles = (...allowedRoles) => {
+export const authenticateJWT = authenticateUser;
+
+/**
+ * Role-Based Access Control Guard
+ * Enforces that `req.user.role` matches one of the authorized roles.
+ */
+export const requireRole = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user) {
-      return sendError(res, 'Authentication required before checking clinical permissions.', 401, 'AUTH_REQUIRED');
+      return sendError(res, 'Authentication required before checking permissions.', 401, 'AUTH_REQUIRED');
     }
 
     if (!allowedRoles.includes(req.user.role)) {
+      // Log unauthorized attempt
+      logAuditEvent({
+        actorId: req.user._id,
+        actorName: req.user.fullName,
+        actorRole: req.user.role,
+        action: AUDIT_ACTIONS.UNAUTHORIZED_ACCESS,
+        details: `Access denied to ${req.originalUrl}. Required: [${allowedRoles.join(', ')}], current: [${req.user.role}]`,
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.headers['user-agent'],
+        status: 'WARNING'
+      });
+
       return sendError(
         res,
-        `Access denied: Your current role [${req.user.role}] does not have clinical authorization for this operation.`,
+        `Access denied: Your account role [${req.user.role}] does not have authorization for this clinical resource.`,
         403,
         'INSUFFICIENT_PERMISSIONS',
         { requiredRoles: allowedRoles, currentRole: req.user.role }
@@ -50,3 +113,23 @@ export const authorizeRoles = (...allowedRoles) => {
   };
 };
 
+/**
+ * Role-specific guards
+ */
+export const requireMainAdmin = requireRole(USER_ROLES.MAIN_ADMIN);
+export const requireStaff = requireRole(USER_ROLES.STAFF, USER_ROLES.MAIN_ADMIN);
+export const requirePatient = requireRole(USER_ROLES.PATIENT);
+
+/**
+ * Backward compatibility alias for authorizeRoles
+ */
+export const authorizeRoles = (...roles) => {
+  // Map legacy role strings if needed
+  const mapped = roles.map(r => {
+    if (r === 'super_admin' || r === 'hospital_admin') return USER_ROLES.MAIN_ADMIN;
+    if (r === 'psychologist' || r === 'receptionist') return USER_ROLES.STAFF;
+    if (r === 'patient') return USER_ROLES.PATIENT;
+    return r;
+  });
+  return requireRole(...mapped);
+};

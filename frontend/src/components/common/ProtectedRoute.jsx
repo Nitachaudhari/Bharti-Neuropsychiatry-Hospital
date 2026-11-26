@@ -9,8 +9,8 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
   if (loading) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center space-y-4">
-        <Activity className="w-8 h-8 text-hospital-teal-600 animate-spin" />
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
+        <Activity className="w-8 h-8 text-[#00BFA6] animate-spin" />
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
           Verifying Clinical Authentication...
         </p>
@@ -22,10 +22,14 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/unauthorized" replace />;
+  if (allowedRoles.length > 0) {
+    const userRole = (user?.role || '').toUpperCase();
+    const normalizedAllowed = allowedRoles.map((r) => r.toUpperCase());
+
+    if (!normalizedAllowed.includes(userRole)) {
+      return <Navigate to="/unauthorized" replace />;
+    }
   }
 
   return children;
 };
-

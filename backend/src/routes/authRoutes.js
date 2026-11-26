@@ -1,53 +1,42 @@
 import { Router } from 'express';
-import { 
-  register, 
-  login, 
-  staffLogin, 
-  getMe, 
-  seedInitialAdmin 
+import {
+  login,
+  staffLogin,
+  logout,
+  getMe,
+  changePassword,
+  blockPublicRegistration
 } from '../controllers/authController.js';
-import { authenticateJWT, authorizeRoles } from '../middleware/authMiddleware.js';
+import { authenticateUser, requireMainAdmin, requireStaff, requirePatient } from '../middleware/authMiddleware.js';
+import { authRateLimiter } from '../middleware/rateLimiter.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 const router = Router();
 
-// Public Authentication Endpoints
-router.post('/register', register);
-router.post('/login', login);
-router.post('/staff-login', staffLogin);
-router.post('/seed-admin', seedInitialAdmin);
+// Public / Login Endpoints with Rate Limiting
+router.post('/login', authRateLimiter, login);
+router.post('/patient-login', authRateLimiter, login);
+router.post('/staff-login', authRateLimiter, staffLogin);
 
-// Protected Authentication Endpoints
-router.get('/me', authenticateJWT, getMe);
+// Block public registration
+router.post('/register', blockPublicRegistration);
 
-// Clinical RBAC Verification Endpoints
-router.get('/patient-only', authenticateJWT, authorizeRoles('patient'), (req, res) => {
-  return sendSuccess(res, 'Access granted to Patient Protected Assessment Portal', {
-    user: req.user
-  });
+// Session Endpoints (Authenticated)
+router.get('/me', authenticateUser, getMe);
+router.post('/logout', authenticateUser, logout);
+router.post('/change-password', authenticateUser, changePassword);
+
+// RBAC Diagnostic Test Endpoints
+router.get('/test/patient-only', authenticateUser, requirePatient, (req, res) => {
+  return sendSuccess(res, 'Access granted: Patient Portal', { user: req.user.toJSON() });
 });
 
-router.get(
-  '/staff-only',
-  authenticateJWT,
-  authorizeRoles('receptionist', 'hospital_admin', 'super_admin', 'psychologist'),
-  (req, res) => {
-    return sendSuccess(res, 'Access granted to Hospital Front-Desk Staff Console', {
-      user: req.user
-    });
-  }
-);
+router.get('/test/staff-only', authenticateUser, requireStaff, (req, res) => {
+  return sendSuccess(res, 'Access granted: Staff Console', { user: req.user.toJSON() });
+});
 
-router.get(
-  '/doctor-only',
-  authenticateJWT,
-  authorizeRoles('psychologist', 'super_admin'),
-  (req, res) => {
-    return sendSuccess(res, 'Access granted to Clinical Psychological Evaluation Hub', {
-      user: req.user
-    });
-  }
-);
+router.get('/test/admin-only', authenticateUser, requireMainAdmin, (req, res) => {
+  return sendSuccess(res, 'Access granted: Main Admin Console', { user: req.user.toJSON() });
+});
 
 export default router;
-

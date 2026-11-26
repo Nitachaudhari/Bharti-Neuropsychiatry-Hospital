@@ -1,58 +1,87 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('bnh_auth_token') || null);
   const [loading, setLoading] = useState(true);
 
-  // Initialize auth state by verifying stored token
-  useEffect(() => {
-    const initAuth = async () => {
-      const storedToken = localStorage.getItem('bnh_auth_token');
-      if (!storedToken) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const response = await authService.getProfile();
-        setUser(response.data);
-      } catch (error) {
-        console.warn('Session expired or invalid, clearing local auth token:', error);
+  // Initialize auth state via secure HttpOnly session cookie check
+  const checkAuth = useCallback(async () => {
+    // Purge any legacy tokens stored during Phase 1-3 to satisfy Phase 4 security requirements
+    try {
+      if (typeof window !== 'undefined') {
         localStorage.removeItem('bnh_auth_token');
-        setToken(null);
-        setUser(null);
-      } finally {
-        setLoading(false);
+        localStorage.removeItem('bnh_admin_auth');
+        sessionStorage.removeItem('bnh_auth_token');
       }
-    };
+    } catch (_) {
+      // Local storage access error safeguard
+    }
 
-    initAuth();
+    try {
+      const response = await authService.getProfile();
+      if (response?.success && response?.data) {
+        setUser(response.data);
+      } else {
+        setUser(null);
+      }
+    } catch (error) {
+      // Unauthenticated or expired session cookie
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const login = (authToken, userData) => {
-    localStorage.setItem('bnh_auth_token', authToken);
-    setToken(authToken);
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  const login = (userData) => {
     setUser(userData);
   };
 
-  const logout = () => {
-    localStorage.removeItem('bnh_auth_token');
-    setToken(null);
-    setUser(null);
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch (err) {
+      console.warn('Logout API error:', err);
+    } finally {
+      setUser(null);
+    }
   };
+
+  const refreshUser = async () => {
+    try {
+      const response = await authService.getProfile();
+      if (response?.success && response?.data) {
+        setUser(response.data);
+        return response.data;
+      }
+    } catch (err) {
+      console.warn('Profile refresh failed:', err);
+    }
+    return null;
+  };
+
+  const role = user?.role || null;
+  const isMainAdmin = role === 'MAIN_ADMIN';
+  const isStaff = role === 'STAFF';
+  const isPatient = role === 'PATIENT';
 
   const value = {
     user,
-    token,
-    role: user?.role || null,
-    isAuthenticated: Boolean(token && user),
+    role,
+    isAuthenticated: Boolean(user),
+    isMainAdmin,
+    isStaff,
+    isPatient,
     loading,
     login,
-    logout
+    logout,
+    refreshUser
   };
 
   return (
@@ -69,4 +98,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

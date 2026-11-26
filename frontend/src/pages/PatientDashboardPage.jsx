@@ -1,157 +1,427 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  User, 
-  Brain, 
-  Clock, 
-  FileText, 
-  ShieldCheck, 
-  ExternalLink,
-  Activity,
-  PhoneCall,
-  CheckCircle2,
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  User,
+  Brain,
+  Clock,
+  FileText,
+  ShieldCheck,
   Calendar,
-  Sparkles
+  Sparkles,
+  LogOut,
+  AlertCircle,
+  CheckCircle2,
+  Layers,
+  Info,
+  RefreshCw,
+  Play,
+  ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Card } from '../components/common/Card';
 import { APP_CONFIG } from '../config/constants';
+import { getMyAssignedTests, launchAssignment } from '../services/assignmentService';
 
 export const PatientDashboardPage = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Assigned Tests State
+  const [assignedTests, setAssignedTests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [launchingId, setLaunchingId] = useState(null);
+  const [launchError, setLaunchError] = useState(null);
+
+  const fetchMyTests = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getMyAssignedTests();
+      if (res?.success && Array.isArray(res.data)) {
+        setAssignedTests(res.data);
+      } else {
+        setAssignedTests([]);
+      }
+    } catch (err) {
+      console.error('Failed to load assigned assessments:', err);
+      setError(err.message || 'Could not load your assigned tests.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Helper to reliably distinguish KIEI from MAPS assessments
+  const getAssessmentType = (test) => {
+    const code = (test?.code || '').toUpperCase();
+    const name = (test?.name || '').toLowerCase();
+
+    // KIEI / Introvert-Extrovert check takes strict priority
+    if (
+      code.includes('KIEI') ||
+      name.includes('introvert') ||
+      name.includes('extrovert') ||
+      name.includes('introversion') ||
+      name.includes('extraversion') ||
+      name.includes('kundu')
+    ) {
+      return 'KIEI';
+    }
+
+    // MAPS Adult Personality check
+    if (
+      code.includes('MAPS') ||
+      name.includes('maps') ||
+      name.includes('personality')
+    ) {
+      return 'MAPS';
+    }
+
+    return 'OTHER';
+  };
+
+  const handleStartTest = async (test) => {
+    const assignmentId = test.assignmentId;
+    const type = getAssessmentType(test);
+
+    // Route directly to Internal Integrated Psychometric Modules (Phase 8 Unified Migration)
+    if (type === 'KIEI') {
+      navigate(`/portal/assessments/kiei/${assignmentId}`);
+      return;
+    }
+
+    if (type === 'MAPS') {
+      navigate(`/portal/assessments/maps/${assignmentId}`);
+      return;
+    }
+
+    // Fallback for external legacy links
+    setLaunchingId(assignmentId);
+    setLaunchError(null);
+    try {
+      const res = await launchAssignment(assignmentId);
+      if (res?.success && res.data?.launchUrl) {
+        window.open(res.data.launchUrl, '_blank', 'noopener,noreferrer');
+        fetchMyTests();
+      } else {
+        setLaunchError(res?.error?.message || res?.message || 'Could not authorize test launch.');
+      }
+    } catch (err) {
+      console.error('Failed to launch assessment:', err);
+      setLaunchError(err.message || 'Failed to start assessment. Please try again.');
+    } finally {
+      setLaunchingId(null);
+    }
+  };
+
+  useEffect(() => {
+    fetchMyTests();
+  }, []);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 bg-[#F7FBF8] text-[#153C47]">
       {/* Patient Header Banner */}
-      <div className="bg-gradient-to-r from-hospital-navy-950 via-hospital-purple-950 to-hospital-navy-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-white/10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="bg-hospital-teal-500/20 text-hospital-teal-300 text-[10px] font-bold uppercase px-3 py-1 rounded-full tracking-wider border border-hospital-teal-500/30">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 border-l-8 border-l-[#00BFA6] shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-[#E5F8F4] text-[#008e7b] text-[11px] font-bold uppercase px-3 py-1 rounded-full tracking-wider border border-[#00BFA6]/30">
                 Patient Portal
               </span>
-              <span className="text-xs text-slate-300">
-                Hospital MRN: <strong className="text-hospital-teal-300 font-mono">{user?.hospitalPatientId || 'Pending Assignment'}</strong>
+              <span className="text-xs text-[#52717A]">
+                Patient ID: <strong className="text-[#153C47] font-mono">{user?.patientId || user?.staffId || 'BNH-PAT-PENDING'}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#75C94B] bg-[#f0f9ed] px-2.5 py-0.5 rounded-full border border-[#75C94B]/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#75C94B]"></span>
+                <span>Active Patient</span>
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Welcome, {user?.fullName || user?.name || 'Patient'}
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#153C47] tracking-tight">
+              Welcome, {user?.fullName || 'Patient'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300">
-              Manage your assigned neuropsychiatric evaluations and view clinician-approved assessment sessions.
+            <p className="text-xs sm:text-sm text-[#52717A]">
+              Bharti Neuropsychiatry Hospital &bull; Medical Director: {APP_CONFIG.DOCTOR_NAME}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              to="/assessments"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-hospital-teal-500 to-hospital-purple-600 hover:from-hospital-teal-400 hover:to-hospital-purple-500 text-white text-xs font-bold shadow-md transition flex items-center gap-2"
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2.5 rounded-xl bg-[#fff1ee] border border-[#FF684A]/30 text-[#FF684A] hover:bg-[#ffe6e1] text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
             >
-              <Brain className="w-4 h-4" />
-              <span>Assessment Directory</span>
-            </Link>
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Grid: Active Sessions & Quick Actions */}
+      {/* Grid: Patient Details & Assessments */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Column: Active Psychological Sessions */}
+        {/* Left Column: Assigned Assessments */}
         <div className="lg:col-span-8 space-y-6">
-          <Card
-            title="My Assigned Assessments"
-            subtitle="Secure tokenized access to your psychological batteries"
-            icon={Brain}
-          >
-            <div className="py-10 text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-hospital-purple-50 text-hospital-purple-600 flex items-center justify-center mx-auto border border-hospital-purple-200">
-                <Brain className="w-7 h-7" />
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#E5F8F4] text-[#00BFA6] flex items-center justify-center">
+                  <Brain className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-[#153C47]">
+                    My Assigned Assessments
+                  </h2>
+                  <p className="text-xs text-[#52717A]">
+                    Psychological evaluation batteries prescribed for your clinical record
+                  </p>
+                </div>
               </div>
-              <h3 className="font-bold text-hospital-navy-950 text-base">
-                No Active Test Sessions Assigned Yet
-              </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                When your attending psychiatrist or hospital clinical psychologist assigns an assessment to your clinical record, your single-use launch token will appear here.
-              </p>
-              <div className="pt-2">
-                <Link
-                  to="/assessments"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-hospital-navy-950 text-white text-xs font-semibold hover:bg-hospital-navy-800 transition"
-                >
-                  <span>Explore Assessment Overview</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-hospital-teal-400" />
-                </Link>
-              </div>
-            </div>
-          </Card>
 
-          {/* Clinical Workflow Explanation */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 text-xs text-slate-700 space-y-2.5 shadow-sm">
-            <h4 className="font-bold text-hospital-navy-950 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-hospital-teal-600" />
-              <span>Important Patient Guidance</span>
-            </h4>
-            <p className="leading-relaxed text-slate-600">
-              Assessments are assigned in-person or during clinical consultations based on your medical evaluation. If you are expecting an assessment that is not yet visible, please contact the hospital reception desk with your phone number: <strong className="font-mono text-hospital-navy-950">{user?.phoneNumber}</strong>.
+              <button
+                onClick={fetchMyTests}
+                title="Refresh Assigned Assessments"
+                className="p-2 border border-gray-200 text-gray-500 hover:text-[#153C47] hover:bg-gray-50 rounded-xl transition cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Launch Error Notice */}
+            {launchError && (
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{launchError}</span>
+                </div>
+                <button onClick={() => setLaunchError(null)} className="text-xs font-bold underline cursor-pointer">
+                  Dismiss
+                </button>
+              </div>
+            )}
+
+            {/* Content: Loading / Error / Empty State / List */}
+            {loading ? (
+              <div className="py-16 text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#00BFA6] border-t-transparent mb-3"></div>
+                <p className="text-xs text-gray-500 font-medium">Loading your prescribed assessments...</p>
+              </div>
+            ) : error ? (
+              <div className="py-12 px-4 text-center space-y-2 bg-red-50/60 rounded-2xl border border-red-200">
+                <AlertCircle className="w-8 h-8 mx-auto text-red-500 mb-1" />
+                <p className="text-xs font-semibold text-red-700">{error}</p>
+                <button
+                  onClick={fetchMyTests}
+                  className="px-4 py-1.5 bg-[#00BFA6] text-white rounded-lg text-xs font-bold"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : assignedTests.length === 0 ? (
+              /* Required Empty State */
+              <div className="py-12 px-4 text-center space-y-3 bg-[#F7FBF8] rounded-2xl border border-dashed border-slate-200">
+                <div className="w-14 h-14 rounded-2xl bg-[#E5F8F4] text-[#00BFA6] flex items-center justify-center mx-auto border border-[#00BFA6]/20">
+                  <Brain className="w-7 h-7" />
+                </div>
+                <h3 className="font-extrabold text-[#153C47] text-base">
+                  No assessments have been assigned yet. Please contact hospital staff.
+                </h3>
+                <p className="text-xs text-[#52717A] max-w-md mx-auto leading-relaxed font-medium">
+                  Please contact hospital staff (Nita Chaudhari) or attending psychiatrist Dr. Parag Mahajan to have your psychological test battery prescribed.
+                </p>
+              </div>
+            ) : (
+              /* Assigned Tests List */
+              <div className="space-y-4">
+                {assignedTests.map((test) => (
+                  <div
+                    key={test.assignmentId}
+                    className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-[#00BFA6]/40 transition shadow-xs space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                            {test.code}
+                          </span>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E5F8F4] text-[#008e7b] font-medium">
+                            {test.category}
+                          </span>
+                          <span className="text-xs px-2 py-0.5 rounded bg-gray-50 border border-gray-200 text-gray-600">
+                            ⏱ {test.estimatedDuration || '25-30 mins'}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-bold text-[#153C47]">{test.name}</h3>
+                      </div>
+
+                      {/* Status Badge */}
+                      {test.status === 'COMPLETED' ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 self-start">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Submitted</span>
+                        </span>
+                      ) : test.status === 'IN_PROGRESS' ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0 self-start">
+                          <Clock className="w-3.5 h-3.5 text-amber-600" />
+                          <span>In Progress</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/20 shrink-0 self-start">
+                          <span className="w-2 h-2 rounded-full bg-[#00BFA6] animate-pulse"></span>
+                          <span>Assigned</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      {test.shortDescription}
+                    </p>
+
+                    {test.instructions && (
+                      <div className="p-3 bg-[#E5F8F4]/40 rounded-xl border border-[#00BFA6]/20 text-xs text-gray-700 space-y-1">
+                        <span className="font-bold text-[#008e7b] flex items-center gap-1 text-[11px] uppercase tracking-wider">
+                          <Info className="w-3.5 h-3.5" /> Instructions for Patient:
+                        </span>
+                        <p className="whitespace-pre-line text-[#153C47]">{test.instructions}</p>
+                      </div>
+                    )}
+
+                    {/* Card Action & Footer Area */}
+                    {test.status === 'COMPLETED' ? (
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50/80 px-3.5 py-2 rounded-xl border border-emerald-200/80">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          <span>Completed on {test.completedAt ? new Date(test.completedAt).toLocaleString() : 'Submitted'}</span>
+                        </div>
+
+                        <button
+                          onClick={() => {
+                            const type = getAssessmentType(test);
+                            if (type === 'KIEI') {
+                              navigate(`/portal/assessments/kiei/report/${test.assignmentId}`);
+                            } else if (type === 'MAPS') {
+                              navigate(`/portal/assessments/maps/report/${test.assignmentId}`);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#00BFA6]/40 text-[#008e7b] bg-[#E5F8F4] hover:bg-[#d0f3ec] text-xs font-bold transition cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>View Assessment Summary</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div className="text-[11px] text-gray-500">
+                          Assigned: <strong className="text-[#153C47]">{test.assignedAt ? new Date(test.assignedAt).toLocaleDateString() : '--'}</strong>
+                          {test.expiresAt && (
+                            <span className="ml-3">
+                              Valid Until: <strong className="text-[#153C47]">{new Date(test.expiresAt).toLocaleDateString()}</strong>
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => handleStartTest(test)}
+                          disabled={launchingId === test.assignmentId}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BFA6] hover:bg-[#00a892] text-white text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
+                        >
+                          {launchingId === test.assignmentId ? (
+                            <>
+                              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              <span>Opening Assessment...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>{test.status === 'IN_PROGRESS' ? 'Resume Assessment' : 'Start Assessment'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Clinical Instructions Card */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-[#00BFA6]" />
+              <h3 className="text-base font-bold text-[#153C47]">
+                Assessment Protocol & Confidentiality
+              </h3>
+            </div>
+            <p className="text-xs text-[#52717A] leading-relaxed">
+              Assessments are conducted under medical supervision. Tests become accessible only once authorized and assigned by clinic staff during OPD consultations. Results are verified by Dr. Parag Mahajan prior to clinical interpretation.
             </p>
           </div>
         </div>
 
-        {/* Right Column: Patient Profile & Reception Helpline */}
+        {/* Right Column: Profile Summary */}
         <div className="lg:col-span-4 space-y-6">
-          
-          {/* Profile Card */}
-          <Card
-            title="Patient Profile"
-            subtitle="Confidential hospital records"
-            icon={User}
-          >
-            <div className="text-xs space-y-3">
-              <div className="flex justify-between pb-2 border-b border-slate-100">
-                <span className="text-slate-500">Full Name</span>
-                <span className="font-semibold text-hospital-navy-900">{user?.fullName || user?.name}</span>
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="w-10 h-10 rounded-xl bg-[#fff1ee] text-[#FF684A] flex items-center justify-center">
+                <User className="w-5 h-5" />
               </div>
-              <div className="flex justify-between pb-2 border-b border-slate-100">
-                <span className="text-slate-500">Phone Number</span>
-                <span className="font-semibold text-hospital-navy-900 font-mono">{user?.phoneNumber || '—'}</span>
+              <div>
+                <h3 className="text-base font-bold text-[#153C47]">
+                  Patient Profile Summary
+                </h3>
+                <p className="text-xs text-[#52717A]">
+                  Confidential hospital intake record
+                </p>
               </div>
-              <div className="flex justify-between pb-2 border-b border-slate-100">
-                <span className="text-slate-500">Email Address</span>
-                <span className="font-semibold text-hospital-navy-900">{user?.email || 'Not provided'}</span>
+            </div>
+
+            <div className="space-y-3.5 text-xs">
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-[#52717A] font-medium">Full Name</span>
+                <strong className="text-[#153C47] font-semibold">{user?.fullName || '—'}</strong>
               </div>
-              <div className="flex justify-between pb-2 border-b border-slate-100">
-                <span className="text-slate-500">Portal Role</span>
-                <span className="font-semibold text-hospital-teal-700 uppercase">{user?.role}</span>
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-[#52717A] font-medium">Patient ID / MRN</span>
+                <strong className="text-[#00BFA6] font-mono font-bold">{user?.patientId || user?.staffId || '—'}</strong>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Status</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 text-[11px]">
-                  <CheckCircle2 className="w-3 h-3" /> Active Record
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-[#52717A] font-medium">Registered Phone</span>
+                <strong className="text-[#153C47] font-mono">{user?.phoneNumber || '—'}</strong>
+              </div>
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-[#52717A] font-medium">Username</span>
+                <strong className="text-[#153C47]">@{user?.username || '—'}</strong>
+              </div>
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-[#52717A] font-medium">Password Management</span>
+                <span className="font-bold text-[#008e7b] text-[10px] bg-[#E5F8F4] px-2 py-0.5 rounded-full border border-[#00BFA6]/30">
+                  Assigned by Staff
+                </span>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="text-[#52717A] font-medium">Account Status</span>
+                <span className="font-bold text-[#75C94B] uppercase text-[10px] bg-[#f0f9ed] px-2 py-0.5 rounded-full border border-[#75C94B]/30">
+                  {user?.status || 'Active'}
                 </span>
               </div>
             </div>
-          </Card>
 
-          {/* Help Desk Contact */}
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-hospital-navy-950 to-hospital-purple-950 text-white space-y-3 border border-white/10 shadow-md">
-            <div className="flex items-center gap-2 text-hospital-teal-300 font-semibold text-xs">
-              <PhoneCall className="w-4 h-4" />
-              <span>Questions About Your Assessments?</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Our clinical psychologists and front-desk team are available during hospital outpatient hours.
-            </p>
-            <div className="text-xs font-mono font-bold text-hospital-teal-300 pt-1">
-              {APP_CONFIG.PHONE}
+            <div className="pt-4 border-t border-slate-100">
+              <div className="text-[11px] text-[#52717A] space-y-1">
+                <span className="font-bold text-[#153C47] block">Hospital Contact:</span>
+                <p>{APP_CONFIG.HOSPITAL_NAME}</p>
+                <p>Phone: <a href={`tel:${APP_CONFIG.PHONE}`} className="text-[#00BFA6] font-bold hover:underline">{APP_CONFIG.PHONE_DISPLAY}</a></p>
+                <p>OPD: 10:00 AM – 1:00 PM (Sat & Tue Closed)</p>
+              </div>
             </div>
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 };
+
+export default PatientDashboardPage;

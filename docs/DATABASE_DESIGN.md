@@ -24,21 +24,32 @@ The persistence layer utilizes **MongoDB Atlas** managed clusters accessed via *
 
 ## 3. Detailed Proposed Collection Schemas
 
-### 3.1 `Users` Collection (Patients)
-Stores patient demographics, credentials, and contact details.
+### 3.1 `Users` Collection (Unified Authentication & RBAC)
+Stores hospital users across all three official roles: `MAIN_ADMIN`, `STAFF`, and `PATIENT`.
 
 | Field | Type | Attributes | Description |
 |---|---|---|---|
 | `_id` | ObjectId | Primary Key | Unique user identifier |
-| `hospitalPatientId` | String | Unique, Indexed | Optional hospital MRN (Medical Record Number) |
-| `fullName` | String | Required, Trim | Patient's legal full name |
-| `email` | String | Unique, Sparse, Lowercase | Patient's email for notices and receipts |
-| `phoneNumber` | String | Required, Indexed | 10-digit mobile number for OTP/login |
-| `passwordHash` | String | Required | Argon2id / Bcrypt hashed password |
-| `dateOfBirth` | Date | Optional | Required for age-normed psychological scoring |
-| `gender` | String | Enum: `male`, `female`, `other` | Clinical demographic profiling |
-| `role` | String | Default: `'patient'` | Fixed to patient role |
-| `isVerified` | Boolean | Default: `false` | Mobile/Email verification flag |
+| `fullName` | String | Required, Trim | Patient's legal full name or Staff name |
+| `username` | String | Required, Unique, Lowercase | Unique login identifier (e.g. `ram4989`, `dr.parag`, `nita.chaudhari`) |
+| `phoneNumber` | String | Unique, Sparse, Indexed | 10-digit Indian mobile number (`^[6-9]\d{9}$`) |
+| `email` | String | Unique, Sparse, Lowercase | Email address for alerts and notifications |
+| `passwordHash` | String | Required | Bcrypt Salt 12 hashed password (never exposed in API) |
+| `role` | String | Enum: `MAIN_ADMIN`, `STAFF`, `PATIENT` | Strict role authorization |
+| `status` | String | Enum: `ACTIVE`, `INACTIVE`, `LOCKED` | Account lifecycle state (default `ACTIVE`) |
+| `patientId` | String | Unique, Sparse, Uppercase | Official hospital MRN (e.g. `BNH-PAT-2026-002`) |
+| `staffId` | String | Unique, Sparse, Uppercase | Staff employee identifier (e.g. `BNH-STF-002`) |
+| `dob` | String | Optional, Trim | Date of birth string (`YYYY-MM-DD` or `DD/MM/YYYY`) |
+| `age` | Number | Optional | Patient age in years |
+| `gender` | String | Enum | `'Male'`, `'Female'`, `'Other'`, `'Prefer not to say'` |
+| `city` | String | Optional, Default: `'Bhusawal'` | Patient residence city/town |
+| `address` | String | Optional | Patient postal address |
+| `emergencyContactName` | String | Optional | Emergency contact full name |
+| `emergencyContactPhone` | String | Optional | 10-digit emergency contact phone |
+| `notes` | String | Optional | Administrative/intake notes only |
+| `passwordChangeRequired` | Boolean | Default: `false` | True for temporary handover passwords |
+| `failedLoginAttempts` | Number | Default: `0` | Lock threshold trigger (at 5 failed attempts) |
+| `lastLoginAt` | Date | Optional | Most recent session timestamp |
 | `createdAt` / `updatedAt` | Date | Timestamps | Automatic Mongoose timestamps |
 
 ---
@@ -59,27 +70,50 @@ Stores hospital staff, receptionists, clinical psychologists, and super-administ
 
 ---
 
-### 3.3 `Tests` Collection (Psychological Assessment Catalog)
-Defines each psychological assessment available, its clinical purpose, fee, and external integration configuration.
+### 3.3 `Tests` Collection (Psychological Assessment Catalog — Implemented Phase 6)
+Defines each psychological assessment available, its clinical purpose, category, and independently deployed application endpoint.
 
 | Field | Type | Attributes | Description |
 |---|---|---|---|
 | `_id` | ObjectId | Primary Key | Unique test ID |
-| `testCode` | String | Unique, Uppercase | e.g. `'BDI-II'`, `'MMPI'`, `'ADHD-ADULT'` |
-| `title` | String | Required | Clinical title of the assessment |
-| `shortDescription`| String | Required | Brief summary for patient portal |
-| `instructions` | String | Optional | Patient preparatory guidelines |
-| `category` | String | Enum | `'personality'`, `'depression_anxiety'`, `'neuropsychology'`, `'cognitive'`, `'pediatric'` |
-| `priceInINR` | Number | Required, Min: 0 | Fee in Indian Rupees (0 for free/complimentary) |
-| `estimatedDurationMinutes` | Number | Required | Expected time to complete |
-| `externalAppUrl` | String | Required | Base URL where external test application is hosted |
-| `integrationKeyId` | String | Required | Secret identifier for HMAC webhook handshake |
-| `isActive` | Boolean | Default: `true` | Whether test is publicly purchasable |
-| `requiresDoctorReferral` | Boolean | Default: `false` | Gate requiring clinical recommendation |
+| `name` | String | Required, Trim | Assessment display name (e.g. `'Adult Personality Assessment'`) |
+| `code` | String | Required, Unique, Indexed | Unique uppercase slug/identifier (e.g. `'PERS-ADULT-01'`) |
+| `shortDescription`| String | Required, Trim | Brief summary for clinical staff & dashboard (max 250 chars) |
+| `detailedDescription` | String | Optional, Trim | Psychiatric scope, clinical indicators, and indications (max 2000 chars) |
+| `category` | String | Required, Enum, Indexed | `'Cognitive Profiling'`, `'Affective Health'`, `'Executive Function'`, `'Personality Psychometry'`, `'Neuropsychological Battery'`, `'Pediatric Behavioral'`, `'General Psychological'` |
+| `applicationUrl` | String | Required, Trim | Secure HTTPS endpoint pointing to the independently deployed application |
+| `instructions` | String | Optional, Trim | Patient preparatory and pre-test instructions (max 1500 chars) |
+| `estimatedDuration` | String | Trim, Default: `'25-30 mins'` | Expected time to complete |
+| `version` | String | Trim, Default: `'1.0.0'` | Assessment battery version |
+| `thumbnail` | String | Optional, Trim | Optional icon or preview image URL |
+| `displayOrder` | Number | Default: `0` | Sequence order for dashboard and catalog |
+| `status` | String | Enum, Indexed | `'ACTIVE'`, `'INACTIVE'`, `'ARCHIVED'` (Default: `'ACTIVE'`) |
+| `createdBy` | ObjectId | Ref to `User` | Creator staff or admin ID |
+| `updatedBy` | ObjectId | Ref to `User` | Last modifier staff or admin ID |
+| `createdAt` / `updatedAt` | Date | Timestamps | Automatic Mongoose timestamps |
 
 ---
 
-### 3.4 `Orders` Collection
+### 3.4 `TestAssignments` Collection (Implemented Phase 7)
+Records clinical test prescriptions assigning registered assessments to specific patients.
+
+| Field | Type | Attributes | Description |
+|---|---|---|---|
+| `_id` | ObjectId | Primary Key | Unique assignment identifier |
+| `patientId` | ObjectId | Ref to `User`, Required, Indexed | Patient who owns the prescription |
+| `testId` | ObjectId | Ref to `Test`, Required, Indexed | Prescribed assessment battery |
+| `assignedBy` | ObjectId | Ref to `User`, Required | Clinician or coordinator who assigned the test |
+| `assignedAt` | Date | Default: `Date.now`, Indexed | Server UTC timestamp of assignment |
+| `expiresAt` | Date | Optional, Indexed | Expiration date/time after which test is inaccessible |
+| `status` | String | Enum, Indexed | `'ASSIGNED'`, `'REVOKED'`, `'EXPIRED'` (Default: `'ASSIGNED'`) |
+| `revokedAt` | Date | Optional | Timestamp when revoked |
+| `revokedBy` | ObjectId | Ref to `User`, Optional | Staff member who revoked access |
+| `staffNotes` | String | Optional | Confidential internal staff notes (never exposed to patient) |
+| `createdAt` / `updatedAt` | Date | Timestamps | Automatic Mongoose timestamps |
+
+---
+
+### 3.5 `Orders` Collection
 Represents a cart or request by a patient or front-desk staff to acquire one or more tests.
 
 | Field | Type | Attributes | Description |

@@ -70,7 +70,7 @@ export const AdminDashboardPage = () => {
 
         <div className="flex items-center gap-3 shrink-0 relative z-10 w-full sm:w-auto">
           <button
-            onClick={() => navigate('/admin/patients')}
+            onClick={() => navigate('/admin/patients?add=true')}
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-xs hover:scale-105 transform active:scale-95"
           >
             <UserPlus className="w-4 h-4" />
@@ -151,7 +151,7 @@ export const AdminDashboardPage = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <button
-            onClick={() => navigate('/admin/patients')}
+            onClick={() => navigate('/admin/patients?add=true')}
             className="p-4 rounded-2xl bg-[#F7FBF8] hover:bg-[#E5F8F4] border border-slate-200 hover:border-[#00BFA6]/40 transition text-left group flex flex-col justify-between space-y-3"
           >
             <div className="w-10 h-10 rounded-xl bg-white text-[#FF684A] flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
@@ -249,7 +249,7 @@ export const AdminDashboardPage = () => {
             title="No Patient Activity Logged"
             description="Patient records will appear here as in-person registrations occur at hospital reception."
             actionText="Open Patient Intake Form"
-            onAction={() => navigate('/admin/patients')}
+            onAction={() => navigate('/admin/patients?add=true')}
           />
         </div>
 

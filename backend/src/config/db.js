@@ -25,7 +25,7 @@ export const connectDB = async () => {
 
   try {
     const conn = await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 20000,
       autoIndex: env.isDevelopment
     });
 
