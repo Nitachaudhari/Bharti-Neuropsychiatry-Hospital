@@ -12,6 +12,10 @@ import apiRoutes from './routes/apiRoutes.js';
 
 const app = express();
 
+// Enable trust proxy for reverse proxies (Render, Cloudflare, Netlify, Nginx)
+// Ensures correct client IP detection for rate limiting and security logging
+app.set('trust proxy', true);
+
 // 1. Security Headers via Helmet
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }

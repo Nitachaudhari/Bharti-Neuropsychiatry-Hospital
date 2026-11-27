@@ -42,12 +42,15 @@ import {
 } from '../services/authService';
 import { APP_CONFIG } from '../config/constants';
 import { AdminStatusBadge } from '../components/admin/AdminStatusBadge';
+import { StaffAppointmentsManager } from '../components/common/StaffAppointmentsManager';
+import { DoctorAssessmentReviewManager } from '../components/common/DoctorAssessmentReviewManager';
 
 export const StaffDashboardPage = () => {
   const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
 
   // Patients state & pagination
+  const [activeView, setActiveView] = useState('PATIENTS');
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -488,6 +491,45 @@ export const StaffDashboardPage = () => {
           </button>
 
           <button
+            onClick={() => setActiveView('PATIENTS')}
+            className={`px-3.5 py-3 rounded-2xl border text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              activeView === 'PATIENTS'
+                ? 'bg-[#153C47] text-white border-[#153C47]'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+            title="Patients Directory"
+          >
+            <Users className="w-4 h-4 text-[#00BFA6]" />
+            <span>Patients</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('REVIEWS')}
+            className={`px-3.5 py-3 rounded-2xl border text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              activeView === 'REVIEWS'
+                ? 'bg-[#153C47] text-white border-[#153C47]'
+                : 'bg-[#E5F8F4] text-[#008e7b] border-[#00BFA6]/40 hover:bg-[#d0f3ec]'
+            }`}
+            title="Doctor Assessment Review & Approval"
+          >
+            <Brain className="w-4 h-4 text-[#00BFA6]" />
+            <span>Doctor Reviews</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('APPOINTMENTS')}
+            className={`px-3.5 py-3 rounded-2xl border text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              activeView === 'APPOINTMENTS'
+                ? 'bg-[#153C47] text-white border-[#153C47]'
+                : 'bg-[#fffbf0] text-[#b45309] border-[#fde68a] hover:bg-[#fef3c7]'
+            }`}
+            title="Appointments & Video Consultations"
+          >
+            <Calendar className="w-4 h-4 text-[#FFD43B]" />
+            <span>Appointments & Video</span>
+          </button>
+
+          <button
             onClick={() => setIsPasswordModalOpen(true)}
             className="px-3.5 py-3 rounded-2xl bg-white border border-slate-200 text-[#153C47] hover:bg-slate-50 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             title="Change Staff Password"
@@ -534,8 +576,14 @@ export const StaffDashboardPage = () => {
         </div>
       </div>
 
-      {/* Patient Intake Roster Section */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
+      {/* View Switcher: Assessment Reviews, Appointments, or Patient Roster */}
+      {activeView === 'REVIEWS' ? (
+        <DoctorAssessmentReviewManager currentUser={user} />
+      ) : activeView === 'APPOINTMENTS' ? (
+        <StaffAppointmentsManager />
+      ) : (
+        /* Patient Intake Roster Section */
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <h2 className="text-lg font-extrabold text-[#153C47]">
@@ -781,6 +829,7 @@ export const StaffDashboardPage = () => {
           </div>
         )}
       </div>
+      )}
 
       {/* ================================================================= */}
       {/* MODAL 1: REGISTER NEW PATIENT INTAKE                              */}

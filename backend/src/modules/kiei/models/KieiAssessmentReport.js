@@ -59,6 +59,28 @@ const kieiAssessmentReportSchema = new mongoose.Schema(
     generatedAt: {
       type: Date,
       default: Date.now
+    },
+    approvalStatus: {
+      type: String,
+      enum: ['PENDING_DOCTOR_APPROVAL', 'APPROVED', 'REJECTED'],
+      default: 'PENDING_DOCTOR_APPROVAL',
+      index: true
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    reviewedByName: {
+      type: String,
+      trim: true
+    },
+    reviewedAt: {
+      type: Date
+    },
+    reviewNote: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Review note cannot exceed 1000 characters']
     }
   },
   {

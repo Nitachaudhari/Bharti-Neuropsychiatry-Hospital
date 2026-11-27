@@ -65,14 +65,20 @@ export const MapsAssessmentRunner = () => {
         if (res?.success && isMounted) {
           setAttempt(res.data.attempt);
           setAssignment(res.data.assignment);
-          if (res.data.attempt.answers) {
-            setAnswers(res.data.attempt.answers);
-            // Resume at first unanswered question
-            const answeredIds = new Set(Object.keys(res.data.attempt.answers).map(Number));
-            const firstUnanswered = MAPS_QUESTIONS.findIndex(q => !answeredIds.has(q.id));
-            if (firstUnanswered >= 0) {
-              setCurrentIndex(firstUnanswered);
+          let loadedAnswers = res.data.attempt.answers || {};
+          try {
+            const cached = localStorage.getItem(`bnh_maps_answers_${assignmentId}`);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              loadedAnswers = { ...loadedAnswers, ...parsed };
             }
+          } catch (_) {}
+          setAnswers(loadedAnswers);
+          // Resume at first unanswered question
+          const answeredIds = new Set(Object.keys(loadedAnswers).map(Number));
+          const firstUnanswered = MAPS_QUESTIONS.findIndex(q => !answeredIds.has(q.id));
+          if (firstUnanswered >= 0) {
+            setCurrentIndex(firstUnanswered);
           }
           if (res.data.attempt.status === 'completed') {
             navigate(`/portal/assessments/maps/success/${assignmentId}`, { replace: true });
@@ -156,11 +162,14 @@ export const MapsAssessmentRunner = () => {
   const handleSelectOption = (optionValue) => {
     const updated = { ...answers, [currentQ.id]: optionValue };
     setAnswers(updated);
+    try {
+      localStorage.setItem(`bnh_maps_answers_${assignmentId}`, JSON.stringify(updated));
+    } catch (_) {}
 
-    // Queue for debounced batch save (600ms)
+    // Queue for debounced batch save (1200ms)
     pendingBatchRef.current[currentQ.id] = optionValue;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(flushSave, 600);
+    saveTimerRef.current = setTimeout(flushSave, 1200);
 
     // Auto-advance if not on last question
     if (currentIndex < totalQuestions - 1) {
@@ -236,6 +245,9 @@ export const MapsAssessmentRunner = () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       const res = await mapsApiService.submitAttempt(assignmentId, answers, language);
       if (res?.success) {
+        try {
+          localStorage.removeItem(`bnh_maps_answers_${assignmentId}`);
+        } catch (_) {}
         navigate(`/portal/assessments/maps/success/${assignmentId}`);
       } else {
         setError(res?.error?.message || 'Submission failed. Please check unanswered questions.');

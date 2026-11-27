@@ -22,7 +22,7 @@ export const env = Object.freeze({
   JWT_SECRET: process.env.JWT_SECRET || 'bharti_hospital_portal_jwt_secret_dev_key_2026_super_secure',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   RATE_LIMIT_WINDOW_MINUTES: parseInt(process.env.RATE_LIMIT_WINDOW_MINUTES, 10) || 15,
-  RATE_LIMIT_MAX_REQUESTS: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 10000,
+  RATE_LIMIT_MAX_REQUESTS: Math.max(parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 100000, 100000),
   LAUNCH_TOKEN_SECRET: process.env.LAUNCH_TOKEN_SECRET || 'bnh_launch_token_secret_2026_super_secure',
   MAPS_INTEGRATION_SECRET: process.env.MAPS_INTEGRATION_SECRET || 'bnh_maps_integration_secret_2026',
   KIEI_INTEGRATION_SECRET: process.env.KIEI_INTEGRATION_SECRET || 'bnh_kiei_integration_secret_2026',

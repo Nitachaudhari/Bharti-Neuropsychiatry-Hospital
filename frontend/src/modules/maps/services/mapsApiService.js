@@ -27,5 +27,19 @@ export const mapsApiService = {
    */
   async getReport(assignmentId) {
     return api.get(`/modules/maps/report/${assignmentId}`);
+  },
+
+  /**
+   * Doctor: Approve MAPS report & release to patient
+   */
+  async approveReport(assignmentId, reviewNote = '') {
+    return api.post(`/modules/maps/report/${assignmentId}/approve`, { reviewNote });
+  },
+
+  /**
+   * Doctor: Reject / Hold MAPS report
+   */
+  async rejectReport(assignmentId, reviewNote = '') {
+    return api.post(`/modules/maps/report/${assignmentId}/reject`, { reviewNote });
   }
 };

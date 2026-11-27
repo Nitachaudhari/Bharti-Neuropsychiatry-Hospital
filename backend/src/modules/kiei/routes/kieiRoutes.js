@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { authenticateUser } from '../../../middleware/authMiddleware.js';
+import { authenticateUser, requireDoctorOrApprovalPermission } from '../../../middleware/authMiddleware.js';
 import {
   getOrCreateSession,
   saveProgress,
   submitSession,
-  getReport
+  getReport,
+  approveReport,
+  rejectReport
 } from '../controllers/kieiController.js';
 
 const router = Router();
@@ -21,7 +23,11 @@ router.put('/session/:assignmentId/progress', saveProgress);
 // 3. Final submission and authoritative scoring evaluation
 router.post('/session/:assignmentId/submit', submitSession);
 
-// 4. Clinical Report view
+// 4. Clinical Report view (enforces doctor approval for patients)
 router.get('/report/:assignmentId', getReport);
+
+// 5. Doctor Report Approval and Rejection (Authorized Doctor / MAIN_ADMIN only)
+router.post('/report/:assignmentId/approve', requireDoctorOrApprovalPermission, approveReport);
+router.post('/report/:assignmentId/reject', requireDoctorOrApprovalPermission, rejectReport);
 
 export default router;

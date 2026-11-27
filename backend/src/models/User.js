@@ -138,6 +138,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  permissions: {
+    type: [String],
+    default: []
+  },
   lastLoginAt: {
     type: Date
   },

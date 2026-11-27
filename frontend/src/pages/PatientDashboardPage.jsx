@@ -290,26 +290,62 @@ export const PatientDashboardPage = () => {
 
                     {/* Card Action & Footer Area */}
                     {test.status === 'COMPLETED' ? (
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50/80 px-3.5 py-2 rounded-xl border border-emerald-200/80">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>Completed on {test.completedAt ? new Date(test.completedAt).toLocaleString() : 'Submitted'}</span>
-                        </div>
+                      <div className="pt-3 border-t border-slate-100 space-y-3">
+                        {test.approvalStatus === 'APPROVED' ? (
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span>Results Approved &bull; {test.completedAt ? new Date(test.completedAt).toLocaleDateString() : 'Released'}</span>
+                            </div>
 
-                        <button
-                          onClick={() => {
-                            const type = getAssessmentType(test);
-                            if (type === 'KIEI') {
-                              navigate(`/portal/assessments/kiei/report/${test.assignmentId}`);
-                            } else if (type === 'MAPS') {
-                              navigate(`/portal/assessments/maps/report/${test.assignmentId}`);
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#00BFA6]/40 text-[#008e7b] bg-[#E5F8F4] hover:bg-[#d0f3ec] text-xs font-bold transition cursor-pointer"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>View Assessment Summary</span>
-                        </button>
+                            <button
+                              onClick={() => {
+                                const type = getAssessmentType(test);
+                                if (type === 'KIEI') {
+                                  navigate(`/portal/assessments/kiei/report/${test.assignmentId}`);
+                                } else if (type === 'MAPS') {
+                                  navigate(`/portal/assessments/maps/report/${test.assignmentId}`);
+                                }
+                              }}
+                              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/40 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold transition shadow-xs cursor-pointer"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>View Approved Report</span>
+                            </button>
+                          </div>
+                        ) : test.approvalStatus === 'REJECTED' ? (
+                          <div className="p-3.5 bg-rose-50/80 rounded-2xl border border-rose-200 text-xs space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-rose-800 flex items-center gap-1.5 text-xs">
+                                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                                Doctor Review: Follow-Up Required
+                              </span>
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                                Doctor Review Complete
+                              </span>
+                            </div>
+                            <p className="text-rose-700 leading-relaxed text-[11px] pt-1">
+                              Your attending doctor has reviewed this assessment. Please attend your scheduled OPD consultation with Dr. Parag Mahajan to discuss these findings.
+                            </p>
+                          </div>
+                        ) : (
+                          /* PENDING_DOCTOR_APPROVAL (Strictly hides summary/results until doctor approval) */
+                          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                Assessment Submitted Successfully
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-300">
+                                <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                Pending Doctor Approval
+                              </span>
+                            </div>
+                            <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                              Your assessment has been submitted and is awaiting doctor review. Your results will become available after approval by the doctor.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">

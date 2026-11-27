@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { authenticateUser } from '../../../middleware/authMiddleware.js';
+import { authenticateUser, requireDoctorOrApprovalPermission } from '../../../middleware/authMiddleware.js';
 import {
   getOrCreateAttempt,
   saveProgress,
   submitAttempt,
-  getReport
+  getReport,
+  approveReport,
+  rejectReport
 } from '../controllers/mapsController.js';
 
 const router = Router();
@@ -21,7 +23,11 @@ router.put('/attempt/:assignmentId/progress', saveProgress);
 // 3. Final submission and authoritative scoring evaluation
 router.post('/attempt/:assignmentId/submit', submitAttempt);
 
-// 4. Clinical Report view
+// 4. Clinical Report view (enforces doctor approval for patients)
 router.get('/report/:assignmentId', getReport);
+
+// 5. Doctor Report Approval and Rejection (Authorized Doctor / MAIN_ADMIN only)
+router.post('/report/:assignmentId/approve', requireDoctorOrApprovalPermission, approveReport);
+router.post('/report/:assignmentId/reject', requireDoctorOrApprovalPermission, rejectReport);
 
 export default router;

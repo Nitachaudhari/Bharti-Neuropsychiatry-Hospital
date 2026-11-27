@@ -167,7 +167,7 @@ export async function downloadAssessmentPDF(patient, assessment) {
   const langObj = SUPPORTED_LANGUAGES.find(l => l.code === lang) || { name: 'English' };
   const langDisplay = langObj.nativeName && langObj.nativeName !== langObj.name ? `${langObj.name} (${langObj.nativeName})` : langObj.name;
 
-  const totalPages = 8;
+  const totalPages = 7;
   const pages = [];
 
   // ==========================================
@@ -271,24 +271,24 @@ export async function downloadAssessmentPDF(patient, assessment) {
   pages.push(page1);
 
   // ==========================================
-  // PAGES 2 - 6: Detailed 20-Dimension Interpretations (4 Dimensions per page)
+  // PAGES 2 - 5: Detailed 20-Dimension Interpretations (5 Dimensions per page)
   // ==========================================
-  for (let pIdx = 0; pIdx < 5; pIdx++) {
+  for (let pIdx = 0; pIdx < 4; pIdx++) {
     const pageNum = 2 + pIdx;
-    const pageDims = profile.slice(pIdx * 4, (pIdx + 1) * 4);
+    const pageDims = profile.slice(pIdx * 5, (pIdx + 1) * 5);
     const pageEl = createPageContainer();
     const subTitle = lang === 'mr' 
-      ? `सविस्तर व्यक्तिमत्त्व घटक विश्लेषण (घटक ${pIdx * 4 + 1} ते ${Math.min((pIdx + 1) * 4, 20)})`
+      ? `सविस्तर व्यक्तिमत्त्व घटक विश्लेषण (घटक ${pIdx * 5 + 1} ते ${Math.min((pIdx + 1) * 5, 20)})`
       : (lang === 'hi'
-        ? `विस्तृत व्यक्तित्व आयाम विश्लेषण (आयाम ${pIdx * 4 + 1} से ${Math.min((pIdx + 1) * 4, 20)})`
-        : `Detailed Dimension Interpretations (Dimensions ${pIdx * 4 + 1} to ${Math.min((pIdx + 1) * 4, 20)})`);
+        ? `विस्तृत व्यक्तित्व आयाम विश्लेषण (आयाम ${pIdx * 5 + 1} से ${Math.min((pIdx + 1) * 5, 20)})`
+        : `Detailed Dimension Interpretations (Dimensions ${pIdx * 5 + 1} to ${Math.min((pIdx + 1) * 5, 20)})`);
 
     pageEl.innerHTML = `
       <div>
         ${createRunningHeader(subTitle, testId, dateFormatted, lang)}
 
         ${pageDims.map((dim, idx) => {
-          const globalIdx = pIdx * 4 + idx + 1;
+          const globalIdx = pIdx * 5 + idx + 1;
           const rawInterp = dim.interpretation || getDimensionInterpretation(dim.code, dim.stenScore);
           const interp = getLocalizedDimInterpretation(dim.code, dim.stenScore, rawInterp, lang);
           const dimName = interp.name || dim.name;
@@ -299,44 +299,44 @@ export async function downloadAssessmentPDF(patient, assessment) {
           const levelStr = interp.displayLevel || (levelKey === 'high' ? 'HIGH' : levelKey === 'low' ? 'LOW' : 'AVERAGE');
 
           return `
-            <div style="background-color: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 9px; font-size: 12.5px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 5px;">
-                <div style="font-weight: 800; font-size: 14px; color: #0f172a;">
+            <div style="background-color: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 7px 11px; margin-bottom: 7px; font-size: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 2.5px; margin-bottom: 4px;">
+                <div style="font-weight: 800; font-size: 13.5px; color: #0f172a;">
                   ${globalIdx}. ${dimName} <span style="font-family: monospace; color: #64748b;">(${dim.code})</span>
                 </div>
-                <div style="font-size: 12.5px; font-weight: 700; color: #0f766e;">
-                  ${lang === 'mr' ? 'प्राप्तांक' : (lang === 'hi' ? 'कच्चा स्कोर' : 'Raw')}: <strong style="color: #0f172a;">${dim.rawScore !== undefined ? dim.rawScore : 'N/A'}</strong> | ${lang === 'mr' || lang === 'hi' ? 'स्टेन' : 'Sten'}: <span style="display: inline-block; padding: 1.5px 6px; background-color: #ccfbf1; color: #0f766e; border-radius: 4px; font-weight: 900; font-size: 13.5px;">${dim.stenScore !== null && dim.stenScore !== undefined ? dim.stenScore : 'N/A'}</span>
-                  <span style="display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 4px; background-color: ${levelBg}; color: ${levelColor}; font-size: 10px; font-weight: 800;">${levelStr}</span>
+                <div style="font-size: 12px; font-weight: 700; color: #0f766e;">
+                  ${lang === 'mr' ? 'प्राप्तांक' : (lang === 'hi' ? 'कच्चा स्कोर' : 'Raw')}: <strong style="color: #0f172a;">${dim.rawScore !== undefined ? dim.rawScore : 'N/A'}</strong> | ${lang === 'mr' || lang === 'hi' ? 'स्टेन' : 'Sten'}: <span style="display: inline-block; padding: 1px 5px; background-color: #ccfbf1; color: #0f766e; border-radius: 4px; font-weight: 900; font-size: 13px;">${dim.stenScore !== null && dim.stenScore !== undefined ? dim.stenScore : 'N/A'}</span>
+                  <span style="display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 4px; background-color: ${levelBg}; color: ${levelColor}; font-size: 9.5px; font-weight: 800;">${levelStr}</span>
                 </div>
               </div>
               
-              <p style="margin: 0 0 4px 0; font-weight: 700; color: #0f172a; font-size: 12.5px;">
-                <span style="color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 11px;">${getReportUIString('shortMeaningLabel', lang)} </span>${interp.shortMeaning}
+              <p style="margin: 0 0 3px 0; font-weight: 700; color: #0f172a; font-size: 12px;">
+                <span style="color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 10.5px;">${getReportUIString('shortMeaningLabel', lang)} </span>${interp.shortMeaning}
               </p>
 
-              <div style="margin: 0 0 5px 0; color: #1e293b; line-height: 1.45; font-size: 12px;">
-                <strong style="color: #4338ca; display: block; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px;">${getReportUIString('detailedExplanationLabel', lang)}</strong>
-                ${detailedExp.split('\n\n').slice(0, 2).map(p => `<p style="margin: 0 0 3px 0;">${p}</p>`).join('')}
+              <div style="margin: 0 0 4px 0; color: #1e293b; line-height: 1.4; font-size: 11.5px;">
+                <strong style="color: #4338ca; display: block; margin-bottom: 1.5px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px;">${getReportUIString('detailedExplanationLabel', lang)}</strong>
+                ${detailedExp.split('\n\n').slice(0, 2).map(p => `<p style="margin: 0 0 2px 0;">${p}</p>`).join('')}
               </div>
 
               ${(interp.behaviouralCharacteristics && interp.behaviouralCharacteristics.length > 0) ? `
-                <div style="color: #065f46; margin-bottom: 4px; font-size: 11.5px;">
-                  <strong style="text-transform: uppercase; font-size: 10.5px;">${getReportUIString('behaviouralCharacteristicsLabel', lang)}</strong>
+                <div style="color: #065f46; margin-bottom: 3px; font-size: 11px;">
+                  <strong style="text-transform: uppercase; font-size: 10px;">${getReportUIString('behaviouralCharacteristicsLabel', lang)}</strong>
                   <span style="color: #1e293b; margin-left: 4px;">${interp.behaviouralCharacteristics.slice(0, 3).join(' • ')}</span>
                 </div>
               ` : ''}
 
-              <div style="display: flex; gap: 8px;">
+              <div style="display: flex; gap: 6px;">
                 ${(interp.strengths && interp.strengths.length > 0) ? `
-                  <div style="flex: 1; background-color: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 8px; border-radius: 4px; color: #166534; font-size: 11.5px;">
-                    <strong style="display: block; font-size: 10.5px; text-transform: uppercase; margin-bottom: 1px;">${getReportUIString('strengthsLabel', lang)}</strong>
+                  <div style="flex: 1; background-color: #f0fdf4; border: 1px solid #bbf7d0; padding: 3px 7px; border-radius: 4px; color: #166534; font-size: 11px;">
+                    <strong style="display: block; font-size: 10px; text-transform: uppercase; margin-bottom: 1px;">${getReportUIString('strengthsLabel', lang)}</strong>
                     ${interp.strengths.slice(0, 2).map(s => `<div>✓ ${s}</div>`).join('')}
                   </div>
                 ` : ''}
 
                 ${(interp.areasForAttention && interp.areasForAttention.length > 0) ? `
-                  <div style="flex: 1; background-color: #fff1f2; border: 1px solid #fecdd3; padding: 4px 8px; border-radius: 4px; color: #9f1239; font-size: 11.5px;">
-                    <strong style="display: block; font-size: 10.5px; text-transform: uppercase; margin-bottom: 1px;">${getReportUIString('areasForAttentionLabel', lang)}</strong>
+                  <div style="flex: 1; background-color: #fff1f2; border: 1px solid #fecdd3; padding: 3px 7px; border-radius: 4px; color: #9f1239; font-size: 11px;">
+                    <strong style="display: block; font-size: 10px; text-transform: uppercase; margin-bottom: 1px;">${getReportUIString('areasForAttentionLabel', lang)}</strong>
                     ${interp.areasForAttention.slice(0, 2).map(a => `<div>• ${a}</div>`).join('')}
                   </div>
                 ` : ''}
@@ -436,12 +436,12 @@ export async function downloadAssessmentPDF(patient, assessment) {
         <span style="color: #1e293b; line-height: 1.45;">${overallAnalysis?.workTaskApproach || 'Methodical and structured approach.'}</span>
       </div>
     </div>
-    ${createPageFooter(7, totalPages, patient.fullName, testId, lang)}
+    ${createPageFooter(6, totalPages, patient.fullName, testId, lang)}
   `;
   pages.push(page7);
 
   // ==========================================
-  // PAGE 8: Overall Personality Analysis (Part 2 - Sections 8 to 14) + Notes & Signoff
+  // PAGE 7: Overall Personality Analysis (Part 2 - Sections 8 to 14) + Notes & Signoff
   // ==========================================
   const page8 = createPageContainer();
   const part2Title = lang === 'mr'
@@ -551,11 +551,11 @@ export async function downloadAssessmentPDF(patient, assessment) {
         </div>
       </div>
     </div>
-    ${createPageFooter(8, totalPages, patient.fullName, testId, lang)}
+    ${createPageFooter(7, totalPages, patient.fullName, testId, lang)}
   `;
   pages.push(page8);
 
-  // Render all 8 pages cleanly to PDF with zero clipping
+  // Render all 7 pages cleanly to PDF with zero clipping
   await renderPagesToPDF(pages, fileName);
 }
 

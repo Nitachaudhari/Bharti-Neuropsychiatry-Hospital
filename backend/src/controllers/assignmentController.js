@@ -5,6 +5,8 @@ import { TestAssignment, ASSIGNMENT_STATUSES } from '../models/TestAssignment.js
 import { User, USER_ROLES, ACCOUNT_STATUSES } from '../models/User.js';
 import { Test, TEST_STATUSES } from '../models/Test.js';
 import { LaunchTicket } from '../models/LaunchTicket.js';
+import { MapsReport } from '../modules/maps/models/MapsReport.js';
+import { KieiAssessmentReport } from '../modules/kiei/models/KieiAssessmentReport.js';
 import { logAuditEvent, AUDIT_ACTIONS } from '../models/AuditLog.js';
 import { env } from '../config/environment.js';
 
@@ -600,7 +602,11 @@ export const getMyAssignedTests = async (req, res) => {
           expiresAt: asg.expiresAt,
           launchedAt: asg.launchedAt,
           completedAt: asg.completedAt,
-          status: asg.status
+          status: asg.status,
+          approvalStatus: asg.approvalStatus || 'PENDING_DOCTOR_APPROVAL',
+          reviewedAt: asg.reviewedAt,
+          reviewedByName: asg.reviewedByName,
+          reviewNote: asg.reviewNote
           // Notice: applicationUrl, raw scores, and clinical interpretations are strictly excluded!
         };
       });
@@ -752,5 +758,192 @@ export const launchAssignment = async (req, res) => {
     });
   } catch (err) {
     return sendError(res, err.message || 'Failed to generate assessment launch authorization.', 500, 'SERVER_ERROR');
+  }
+};
+
+/**
+ * Staff / Doctor: List Completed Assessments Awaiting Clinical Review / Approval
+ * GET /api/assignments/pending-approvals
+ */
+export const listPendingApprovals = async (req, res) => {
+  try {
+    const { status = 'ALL' } = req.query;
+    const query = { status: ASSIGNMENT_STATUSES.COMPLETED };
+    if (status !== 'ALL') {
+      query.approvalStatus = status;
+    }
+    const assignments = await TestAssignment.find(query)
+      .populate('patientId', 'fullName patientId phoneNumber email age gender city')
+      .populate('testId', 'name code category shortDescription')
+      .populate('reviewedBy', 'fullName')
+      .sort({ completedAt: -1, updatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      data: assignments,
+      count: assignments.length
+    });
+  } catch (err) {
+    return sendError(res, err.message || 'Error listing pending approvals.', 500, 'SERVER_ERROR');
+  }
+};
+
+/**
+ * Doctor / Authorized Clinician: Approve Assignment Report & Release to Patient
+ * POST /api/assignments/:id/approve-report
+ */
+export const approveAssignmentReport = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reviewNote } = req.body;
+
+    const assignment = await TestAssignment.findById(id).populate('patientId').populate('testId');
+    if (!assignment) {
+      return sendError(res, 'Assignment record not found.', 404, 'NOT_FOUND');
+    }
+
+    if (assignment.status !== ASSIGNMENT_STATUSES.COMPLETED) {
+      return sendError(res, 'Only completed assessments can be approved for release.', 400, 'NOT_COMPLETED');
+    }
+
+    const reviewedAt = new Date();
+    const reviewerName = req.user.fullName || 'Authorized Doctor';
+
+    assignment.approvalStatus = 'APPROVED';
+    assignment.reviewedBy = req.user._id;
+    assignment.reviewedByName = reviewerName;
+    assignment.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) assignment.reviewNote = reviewNote;
+    await assignment.save();
+
+    // Synchronize linked MapsReport or KieiAssessmentReport
+    await MapsReport.updateMany(
+      { assignmentId: assignment._id },
+      {
+        $set: {
+          approvalStatus: 'APPROVED',
+          reviewedBy: req.user._id,
+          reviewedByName: reviewerName,
+          reviewedAt,
+          ...(reviewNote !== undefined ? { reviewNote } : {})
+        }
+      }
+    );
+
+    await KieiAssessmentReport.updateMany(
+      { assignmentId: assignment._id },
+      {
+        $set: {
+          approvalStatus: 'APPROVED',
+          reviewedBy: req.user._id,
+          reviewedByName: reviewerName,
+          reviewedAt,
+          ...(reviewNote !== undefined ? { reviewNote } : {})
+        }
+      }
+    );
+
+    await logAuditEvent({
+      actorId: req.user._id,
+      actorName: req.user.fullName,
+      actorRole: req.user.role,
+      action: AUDIT_ACTIONS.REPORT_APPROVED,
+      module: 'TEST_ASSIGNMENT',
+      recordRef: assignment._id.toString(),
+      details: `Assessment "${assignment.testId?.name}" for patient "${assignment.patientId?.fullName}" approved by ${reviewerName}. Results released to patient.`,
+      ipAddress: req.ip || req.connection?.remoteAddress,
+      userAgent: req.headers['user-agent']
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Assessment results approved and released to patient.',
+      data: {
+        assignmentId: assignment._id,
+        approvalStatus: 'APPROVED',
+        reviewedByName: reviewerName,
+        reviewedAt
+      }
+    });
+  } catch (err) {
+    return sendError(res, err.message || 'Error approving assessment report.', 500, 'SERVER_ERROR');
+  }
+};
+
+/**
+ * Doctor / Authorized Clinician: Reject / Hold Assignment Report
+ * POST /api/assignments/:id/reject-report
+ */
+export const rejectAssignmentReport = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reviewNote } = req.body;
+
+    const assignment = await TestAssignment.findById(id).populate('patientId').populate('testId');
+    if (!assignment) {
+      return sendError(res, 'Assignment record not found.', 404, 'NOT_FOUND');
+    }
+
+    const reviewedAt = new Date();
+    const reviewerName = req.user.fullName || 'Authorized Doctor';
+
+    assignment.approvalStatus = 'REJECTED';
+    assignment.reviewedBy = req.user._id;
+    assignment.reviewedByName = reviewerName;
+    assignment.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) assignment.reviewNote = reviewNote;
+    await assignment.save();
+
+    // Synchronize linked MapsReport or KieiAssessmentReport
+    await MapsReport.updateMany(
+      { assignmentId: assignment._id },
+      {
+        $set: {
+          approvalStatus: 'REJECTED',
+          reviewedBy: req.user._id,
+          reviewedByName: reviewerName,
+          reviewedAt,
+          ...(reviewNote !== undefined ? { reviewNote } : {})
+        }
+      }
+    );
+
+    await KieiAssessmentReport.updateMany(
+      { assignmentId: assignment._id },
+      {
+        $set: {
+          approvalStatus: 'REJECTED',
+          reviewedBy: req.user._id,
+          reviewedByName: reviewerName,
+          reviewedAt,
+          ...(reviewNote !== undefined ? { reviewNote } : {})
+        }
+      }
+    );
+
+    await logAuditEvent({
+      actorId: req.user._id,
+      actorName: req.user.fullName,
+      actorRole: req.user.role,
+      action: AUDIT_ACTIONS.REPORT_REJECTED,
+      module: 'TEST_ASSIGNMENT',
+      recordRef: assignment._id.toString(),
+      details: `Assessment "${assignment.testId?.name}" for patient "${assignment.patientId?.fullName}" marked as rejected/held by ${reviewerName}. Note: ${reviewNote || 'None'}`,
+      ipAddress: req.ip || req.connection?.remoteAddress,
+      userAgent: req.headers['user-agent']
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Assessment results marked as rejected/held. Patient access remains restricted.',
+      data: {
+        assignmentId: assignment._id,
+        approvalStatus: 'REJECTED',
+        reviewedByName: reviewerName,
+        reviewedAt
+      }
+    });
+  } catch (err) {
+    return sendError(res, err.message || 'Error rejecting assessment report.', 500, 'SERVER_ERROR');
   }
 };

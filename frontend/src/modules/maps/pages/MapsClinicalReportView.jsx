@@ -41,6 +41,57 @@ export const MapsClinicalReportView = () => {
   const [reportData, setReportData] = useState(null);
   const [selectedLang, setSelectedLang] = useState('en');
 
+  // Doctor Review & Approval state
+  const [approvalActionLoading, setApprovalActionLoading] = useState(false);
+  const [approvalMessage, setApprovalMessage] = useState(null);
+  const [reviewNoteInput, setReviewNoteInput] = useState('');
+
+  const handleApprove = async () => {
+    try {
+      setApprovalActionLoading(true);
+      setApprovalMessage(null);
+      const res = await mapsApiService.approveReport(assignmentId, reviewNoteInput);
+      if (res?.success) {
+        setReportData(prev => ({
+          ...prev,
+          approvalStatus: 'APPROVED',
+          reviewedByName: res.data?.reviewedByName || 'Doctor',
+          reviewedAt: res.data?.reviewedAt || new Date().toISOString()
+        }));
+        setApprovalMessage({ type: 'success', text: 'Results approved and released! The patient can now view their approved report in their dashboard.' });
+      } else {
+        setApprovalMessage({ type: 'error', text: res?.error?.message || 'Failed to approve report.' });
+      }
+    } catch (err) {
+      setApprovalMessage({ type: 'error', text: err.message || 'Error executing doctor approval.' });
+    } finally {
+      setApprovalActionLoading(false);
+    }
+  };
+
+  const handleReject = async () => {
+    try {
+      setApprovalActionLoading(true);
+      setApprovalMessage(null);
+      const res = await mapsApiService.rejectReport(assignmentId, reviewNoteInput);
+      if (res?.success) {
+        setReportData(prev => ({
+          ...prev,
+          approvalStatus: 'REJECTED',
+          reviewedByName: res.data?.reviewedByName || 'Doctor',
+          reviewedAt: res.data?.reviewedAt || new Date().toISOString()
+        }));
+        setApprovalMessage({ type: 'warning', text: 'Report marked as rejected/held. Patient access remains restricted.' });
+      } else {
+        setApprovalMessage({ type: 'error', text: res?.error?.message || 'Failed to update report status.' });
+      }
+    } catch (err) {
+      setApprovalMessage({ type: 'error', text: err.message || 'Error rejecting report.' });
+    } finally {
+      setApprovalActionLoading(false);
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
     const fetchReport = async () => {
@@ -81,18 +132,42 @@ export const MapsClinicalReportView = () => {
   }
 
   if (error || !reportData) {
+    const isPendingApproval = error && (error.includes('pending') || error.includes('awaiting doctor') || error.includes('approval'));
     return (
       <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-red-200 shadow-sm text-center space-y-5">
-          <AlertCircle className="w-14 h-14 text-rose-500 mx-auto" />
-          <h2 className="text-2xl font-extrabold text-[#153C47]">Report Unavailable</h2>
-          <p className="text-sm text-gray-600 leading-relaxed">{error || 'Report could not be found.'}</p>
-          <button
-            onClick={() => navigate(-1)}
-            className="w-full py-3 px-5 bg-[#00BFA6] text-white rounded-xl text-sm font-bold hover:bg-[#00a892] transition cursor-pointer"
-          >
-            Go Back
-          </button>
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center space-y-5">
+          {isPendingApproval ? (
+            <>
+              <div className="w-16 h-16 rounded-3xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+                <Clock className="w-8 h-8" />
+              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+                Pending Doctor Approval
+              </span>
+              <h2 className="text-xl font-extrabold text-[#153C47]">Assessment Submitted Successfully</h2>
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Your assessment has been submitted and is awaiting doctor review. Your results will become available after approval by the doctor.
+              </p>
+              <button
+                onClick={() => navigate('/patient/dashboard')}
+                className="w-full py-3 px-5 bg-[#00BFA6] text-white rounded-xl text-xs font-bold hover:bg-[#00a892] transition cursor-pointer"
+              >
+                Return to Patient Dashboard
+              </button>
+            </>
+          ) : (
+            <>
+              <AlertCircle className="w-14 h-14 text-rose-500 mx-auto" />
+              <h2 className="text-2xl font-extrabold text-[#153C47]">Report Unavailable</h2>
+              <p className="text-sm text-gray-600 leading-relaxed">{error || 'Report could not be found.'}</p>
+              <button
+                onClick={() => navigate(-1)}
+                className="w-full py-3 px-5 bg-[#00BFA6] text-white rounded-xl text-sm font-bold hover:bg-[#00a892] transition cursor-pointer"
+              >
+                Go Back
+              </button>
+            </>
+          )}
         </div>
       </div>
     );
@@ -136,8 +211,49 @@ export const MapsClinicalReportView = () => {
   const conscientiousnessRaw = ((orSten + duSten + amSten) / 3).toFixed(1);
 
   return (
-    <div className="min-h-screen bg-[#F7FBF8] text-[#153C47] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 print:p-0 print:bg-white">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#F7FBF8] text-[#153C47] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 print:p-0 print:bg-white print:text-black">
+      {/* High-Precision A4 Print Optimization Stylesheet */}
+      <style>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 10mm 10mm 10mm 10mm;
+          }
+          html, body {
+            background: #ffffff !important;
+            font-size: 11px !important;
+            color: #0f172a !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .print-avoid-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          .print-dim-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 6px !important;
+          }
+          .print-dim-item {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            padding: 6px 8px !important;
+            margin-bottom: 4px !important;
+            border-radius: 6px !important;
+            font-size: 10px !important;
+            line-height: 1.35 !important;
+            border: 1px solid #cbd5e1 !important;
+          }
+          .print-compact-card {
+            padding: 8px 12px !important;
+            margin-bottom: 8px !important;
+            border-radius: 8px !important;
+          }
+        }
+      `}</style>
+
+      <div className="max-w-5xl mx-auto space-y-8 print:space-y-4 print:max-w-none">
         {/* Navigation & Action Bar with Language Switcher (Hidden on Print) */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs print:hidden">
           <div className="flex items-center gap-3">
@@ -180,76 +296,162 @@ export const MapsClinicalReportView = () => {
           </div>
         </div>
 
+        {/* Doctor Review & Approval Action Card (Hidden on Print; Visible to Clinicians) */}
+        {isClinician && (
+          <div className="bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm print:hidden space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#00BFA6]" />
+                <div>
+                  <h3 className="text-base font-extrabold text-[#153C47]">Doctor Clinical Verification & Approval</h3>
+                  <p className="text-xs text-slate-500">Patient cannot view scores or report interpretations until doctor explicitly approves.</p>
+                </div>
+              </div>
+              <div>
+                {reportData.approvalStatus === 'APPROVED' ? (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    Status: Results Approved & Released
+                  </span>
+                ) : reportData.approvalStatus === 'REJECTED' ? (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-800 border border-rose-300">
+                    <AlertCircle className="w-4 h-4 text-rose-600" />
+                    Status: Results Held / Clinical Follow-Up
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300 animate-pulse">
+                    <Clock className="w-4 h-4 text-amber-600" />
+                    Status: Pending Doctor Review & Approval
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {approvalMessage && (
+              <div className={`p-3 rounded-xl text-xs font-bold border ${
+                approvalMessage.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : approvalMessage.type === 'warning'
+                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
+              }`}>
+                {approvalMessage.text}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-8 space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 block">
+                  Examiner Review Note / Clinical Recommendations (Optional):
+                </label>
+                <input
+                  type="text"
+                  value={reviewNoteInput}
+                  onChange={(e) => setReviewNoteInput(e.target.value)}
+                  placeholder="e.g., Valid Sten profile; suitable for supportive psychotherapy counseling."
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] focus:border-transparent bg-slate-50/50"
+                />
+              </div>
+
+              <div className="md:col-span-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={approvalActionLoading}
+                  onClick={handleApprove}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Approve & Release</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={approvalActionLoading}
+                  onClick={handleReject}
+                  className="py-2.5 px-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition disabled:opacity-50 cursor-pointer"
+                >
+                  Hold
+                </button>
+              </div>
+            </div>
+
+            {reportData.reviewedByName && (
+              <div className="text-[11px] text-slate-500 pt-1">
+                Last reviewed by: <strong className="text-slate-700">{reportData.reviewedByName}</strong> {reportData.reviewedAt ? `on ${new Date(reportData.reviewedAt).toLocaleString()}` : ''}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Clinical Report Sheet */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-12 print:border-none print:shadow-none space-y-10">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-12 print:border-none print:shadow-none print:p-0 space-y-8 print:space-y-4">
           {/* Hospital Header Banner */}
-          <div className="border-b-2 border-slate-100 pb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="space-y-2">
+          <div className="border-b-2 border-slate-100 pb-6 print:pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-6 print:gap-2 print-avoid-break">
+            <div className="space-y-1.5 print:space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30">
+                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30 print:px-2 print:py-0.5 print:text-[10px]">
                   {selectedLang === 'mr' ? 'अधिकृत मानसशास्त्रीय मूल्यमापन अहवाल' : selectedLang === 'hi' ? 'आधिकारिक मनोवैज्ञानिक मूल्यांकन रिपोर्ट' : 'Official Clinical Psychometry Report'}
                 </span>
                 <span className="text-gray-300">&bull;</span>
-                <span className="text-xs font-semibold text-gray-500">
+                <span className="text-xs font-semibold text-gray-500 print:text-[10px]">
                   {getReportUIString('normGroup', selectedLang)} {normGroup ? normGroup.toUpperCase() : 'COMBINED'}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight print:text-2xl">
                 Bharti Neuropsychiatry Hospital
               </h1>
-              <p className="text-sm sm:text-base text-gray-600 font-medium">
+              <p className="text-sm sm:text-base text-gray-600 font-medium print:text-xs">
                 The Mind Solutions Center & Hospital &bull; Medical Director: <strong className="text-[#153C47]">Dr. Parag Keshav Mahajan (M.D. Psychiatry)</strong>
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 print:text-[10px]">
                 Bhusawal, Jalgaon District, Maharashtra, India &bull; Helpline: +91 91434 30505
               </p>
             </div>
 
-            <div className="text-left sm:text-right sm:border-l sm:pl-8 border-slate-200 space-y-1.5 shrink-0">
-              <div className="text-base sm:text-lg font-extrabold text-[#153C47]">
+            <div className="text-left sm:text-right sm:border-l sm:pl-8 border-slate-200 space-y-1 print:space-y-0.5 shrink-0 print:border-none print:pl-0">
+              <div className="text-base sm:text-lg font-extrabold text-[#153C47] print:text-sm">
                 {ui.reportTitle}
               </div>
-              <div className="text-xs sm:text-sm text-gray-500 font-medium">
+              <div className="text-xs sm:text-sm text-gray-500 font-medium print:text-[10px]">
                 147-Item Standardized Adult Inventory
               </div>
-              <div className="text-xs sm:text-sm text-[#008e7b] font-bold bg-[#E5F8F4] px-3 py-1 rounded-xl inline-block">
+              <div className="text-xs sm:text-sm text-[#008e7b] font-bold bg-[#E5F8F4] px-3 py-1 rounded-xl inline-block print:px-2 print:py-0.5 print:text-[10px]">
                 {ui.assessmentDate} {completedAt ? new Date(completedAt).toLocaleDateString() : new Date().toLocaleDateString()}
               </div>
             </div>
           </div>
 
           {/* Patient Demographic Card */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 p-6 rounded-3xl bg-[#F7FBF8] border border-slate-200/90 text-sm">
-            <div className="space-y-1">
-              <span className="text-xs uppercase font-bold text-gray-500 tracking-wider block">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#F7FBF8] border border-slate-200/90 text-sm print:p-2.5 print:gap-2 print:rounded-xl print:text-xs print-avoid-break">
+            <div className="space-y-0.5">
+              <span className="text-[10px] sm:text-xs uppercase font-bold text-gray-500 tracking-wider block">
                 {getReportUIString('candidateName', selectedLang)}
               </span>
-              <strong className="text-base sm:text-lg font-extrabold text-[#153C47] block">
+              <strong className="text-sm sm:text-base font-extrabold text-[#153C47] block print:text-xs">
                 {patient?.fullName || 'N/A'}
               </strong>
             </div>
-            <div className="space-y-1">
-              <span className="text-xs uppercase font-bold text-gray-500 tracking-wider block">
+            <div className="space-y-0.5">
+              <span className="text-[10px] sm:text-xs uppercase font-bold text-gray-500 tracking-wider block">
                 {getReportUIString('candidateId', selectedLang)}
               </span>
-              <strong className="text-base sm:text-lg font-mono font-extrabold text-[#153C47] block">
+              <strong className="text-sm sm:text-base font-mono font-extrabold text-[#153C47] block print:text-xs">
                 {patient?.patientId || 'N/A'}
               </strong>
             </div>
-            <div className="space-y-1">
-              <span className="text-xs uppercase font-bold text-gray-500 tracking-wider block">
+            <div className="space-y-0.5">
+              <span className="text-[10px] sm:text-xs uppercase font-bold text-gray-500 tracking-wider block">
                 {getReportUIString('ageSex', selectedLang)}
               </span>
-              <strong className="text-base sm:text-lg font-extrabold text-[#153C47] block">
+              <strong className="text-sm sm:text-base font-extrabold text-[#153C47] block print:text-xs">
                 {patient?.age || 'N/A'} {getReportUIString('years', selectedLang)} / {(patient?.gender || 'N/A').toUpperCase()}
               </strong>
             </div>
-            <div className="space-y-1">
-              <span className="text-xs uppercase font-bold text-gray-500 tracking-wider block">
+            <div className="space-y-0.5">
+              <span className="text-[10px] sm:text-xs uppercase font-bold text-gray-500 tracking-wider block">
                 {selectedLang === 'mr' ? 'मूल्यमापन स्थिती' : selectedLang === 'hi' ? 'मूल्यांकन स्थिति' : 'Assessment Status'}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-emerald-700 font-extrabold text-sm sm:text-base">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <span className="inline-flex items-center gap-1 text-emerald-700 font-extrabold text-xs sm:text-sm print:text-xs">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{selectedLang === 'mr' ? 'सत्यापित पूर्ण' : selectedLang === 'hi' ? 'सत्यापित पूर्ण' : 'Verified Complete'}</span>
               </span>
             </div>
@@ -258,33 +460,33 @@ export const MapsClinicalReportView = () => {
           {/* ======================================================== */}
           {/* AI CLINICAL DIAGNOSTIC TOOLS & MULTI-AXIS MATRIX         */}
           {/* ======================================================== */}
-          <div className="space-y-5 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#E5F8F4]/40 via-white to-slate-50 border border-[#00BFA6]/30 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#00BFA6]/20 pb-4">
+          <div className="space-y-4 p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-linear-to-br from-[#E5F8F4]/40 via-white to-slate-50 border border-[#00BFA6]/30 shadow-xs print:p-2.5 print:space-y-2 print-avoid-break">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#00BFA6]/20 pb-4 print:pb-2">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-6 h-6 text-[#00BFA6]" />
-                <h2 className="text-lg sm:text-2xl font-extrabold text-[#153C47]">
+                <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#00BFA6]" />
+                <h2 className="text-base sm:text-2xl font-extrabold text-[#153C47] print:text-sm">
                   {selectedLang === 'mr' ? 'AI क्लिनिकल निदान साधने आणि बहु-आयामी विश्लेषण' : selectedLang === 'hi' ? 'AI नैदानिक विश्लेषण उपकरण एवं बहु-आयामी मैट्रिक्स' : 'AI Clinical Diagnostic Tools & Multi-Axis Synthesis'}
                 </h2>
               </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              <span className="text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 print:text-[10px] print:px-2 print:py-0.5">
                 {selectedLang === 'mr' ? 'डॉ. पराग महाजन क्लिनिकल अल्गोरिदम' : selectedLang === 'hi' ? 'डॉ. पराग महाजन नैदानिक एल्गोरिदम' : 'Dr. Parag Mahajan Clinical Engine'}
               </span>
             </div>
 
             {/* 3 Core Multi-Factor Indices */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 pt-1 print:grid-cols-3 print:gap-2">
               {/* Index 1: Emotional Vulnerability & Stress Reactivity */}
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1.5 print:p-2 print:space-y-1 print-avoid-break">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <HeartPulse className="w-4 h-4 text-rose-500" />
+                  <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 print:text-[10px]">
+                    <HeartPulse className="w-3.5 h-3.5 text-rose-500" />
                     <span>{selectedLang === 'mr' ? 'भावनिक ताण आणि संवेदनशीलता' : selectedLang === 'hi' ? 'भावनात्मक तनाव एवं संवेदनशीलता' : 'Emotional Strain Index'}</span>
                   </span>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${emotionalStrainRaw >= 7 ? 'bg-rose-100 text-rose-800' : emotionalStrainRaw <= 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
+                  <span className={`text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full ${emotionalStrainRaw >= 7 ? 'bg-rose-100 text-rose-800' : emotionalStrainRaw <= 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
                     {emotionalStrainRaw} / 10
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium print:text-[10px] print:leading-tight">
                   {emotionalStrainRaw >= 7
                     ? (selectedLang === 'mr' ? 'चिंता आणि अंतर्गत ताणाची उच्च संवेदनशीलता दिसून येते. विश्रांती तंत्र आणि समुपदेशन फायदेशीर ठरेल.' : selectedLang === 'hi' ? 'चिंता और आंतरिक तनाव की उच्च संवेदनशीलता दिखाई देती है। विश्राम तकनीक एवं परामर्श लाभकारी होगा।' : 'Elevated emotional sensitivity and stress vulnerability. Mindfulness and clinical stress mitigation recommended.')
                     : emotionalStrainRaw <= 4
@@ -294,17 +496,17 @@ export const MapsClinicalReportView = () => {
               </div>
 
               {/* Index 2: Social Assertiveness & Boldness */}
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1.5 print:p-2 print:space-y-1 print-avoid-break">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Compass className="w-4 h-4 text-indigo-500" />
+                  <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 print:text-[10px]">
+                    <Compass className="w-3.5 h-3.5 text-indigo-500" />
                     <span>{selectedLang === 'mr' ? 'सामाजिक आत्मविश्वास आणि धिटाई' : selectedLang === 'hi' ? 'सामाजिक आत्मविश्वास एवं मुखरता' : 'Social Assertiveness'}</span>
                   </span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                  <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
                     {socialAssertivenessRaw} / 10
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium print:text-[10px] print:leading-tight">
                   {socialAssertivenessRaw >= 7
                     ? (selectedLang === 'mr' ? 'सार्वजनिक संवाद आणि मोठ्या समूहात पुढाकार घेण्याची सशक्त क्षमता.' : selectedLang === 'hi' ? 'सार्वजनिक बातचीत और बड़े समूहों में पहल करने की सशक्त क्षमता।' : 'High social confidence, outgoing communication, and proactive group presence.')
                     : socialAssertivenessRaw <= 4
@@ -314,17 +516,17 @@ export const MapsClinicalReportView = () => {
               </div>
 
               {/* Index 3: Conscientiousness & Duty Orientation */}
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+              <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1.5 print:p-2 print:space-y-1 print-avoid-break">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-emerald-600" />
+                  <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 print:text-[10px]">
+                    <Award className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{selectedLang === 'mr' ? 'कर्तव्यदक्षता आणि उद्दिष्ट प्राप्ती' : selectedLang === 'hi' ? 'कर्तव्यनिष्ठा एवं लक्ष्य प्राप्ति' : 'Executive Discipline'}</span>
                   </span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                     {conscientiousnessRaw} / 10
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium print:text-[10px] print:leading-tight">
                   {conscientiousnessRaw >= 7
                     ? (selectedLang === 'mr' ? 'कामात उच्च शिस्त, काटेकोरपणा आणि ध्येयपूर्तीसाठी अथक परिश्रम.' : selectedLang === 'hi' ? 'कार्य में उच्च अनुशासन, सटीकता और लक्ष्य प्राप्ति के लिए निरंतर प्रयास।' : 'Exceptional organizational diligence, methodical execution, and high goal focus.')
                     : conscientiousnessRaw <= 4
@@ -335,12 +537,12 @@ export const MapsClinicalReportView = () => {
             </div>
 
             {/* Executive Synthesis Summary */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-3">
-              <h3 className="text-sm sm:text-base font-extrabold text-[#008e7b] uppercase tracking-wider flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#00BFA6]" />
+            <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 space-y-2 print:p-2.5 print:space-y-1 print-avoid-break">
+              <h3 className="text-xs sm:text-base font-extrabold text-[#008e7b] uppercase tracking-wider flex items-center gap-2 print:text-xs">
+                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[#00BFA6]" />
                 <span>{ui.overallSynthesisTitle}</span>
               </h3>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
+              <p className="text-xs sm:text-base text-slate-700 leading-relaxed font-normal print:text-[10.5px]">
                 {localizedOverall?.overallProfile?.summary || localizedOverall?.overallProfile?.description || analysis?.summaryText || (selectedLang === 'mr' ? 'सर्व २० घटकांचे एकत्रित मानसशास्त्रीय मूल्यमापन खालीलप्रमाणे नोंदवले गेले आहे.' : selectedLang === 'hi' ? 'सभी २० आयामों का एकीकृत मनोवैज्ञानिक मूल्यांकन नीचे दर्ज किया गया है।' : 'Comprehensive psychometric summary recorded.')}
               </p>
             </div>
@@ -470,18 +672,18 @@ export const MapsClinicalReportView = () => {
           {/* ======================================================== */}
           {/* DETAILED 20-DIMENSION CLINICAL INTERPRETATIONS           */}
           {/* ======================================================== */}
-          <div className="space-y-6 pt-6">
-            <div className="border-b-2 border-slate-100 pb-3">
-              <h3 className="text-lg sm:text-2xl font-extrabold text-[#153C47] flex items-center gap-2.5">
-                <Brain className="w-6 h-6 text-[#00BFA6]" />
+          <div className="space-y-4 sm:space-y-6 pt-4 sm:pt-6 print:space-y-2 print:pt-2">
+            <div className="border-b-2 border-slate-100 pb-3 print:pb-1.5 print-avoid-break">
+              <h3 className="text-base sm:text-2xl font-extrabold text-[#153C47] flex items-center gap-2.5 print:text-sm">
+                <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-[#00BFA6]" />
                 <span>{ui.detailedInterpretationsHeading}</span>
               </h3>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5 print:text-[10px]">
                 {selectedLang === 'mr' ? 'प्रत्येक घटकाचे मानसशास्त्रीय स्पष्टीकरण, वर्तणूक गुणविशेष आणि सल्ले' : selectedLang === 'hi' ? 'प्रत्येक आयाम का मनोवैज्ञानिक विवरण, व्यवहार संबंधी विशेषताएँ एवं परामर्श' : 'Comprehensive dimension-by-dimension clinical behavioral descriptions'}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 print:grid-cols-2 print:gap-2 print-dim-grid">
               {Array.isArray(profile) && profile.map((dim) => {
                 const sten = dim.stenScore || 5;
                 const level = getStenClassificationLevel(sten);
@@ -494,15 +696,15 @@ export const MapsClinicalReportView = () => {
                 return (
                   <div
                     key={dim.code}
-                    className="p-6 rounded-3xl border border-slate-200 bg-white hover:border-[#00BFA6]/50 shadow-xs transition space-y-4 text-sm"
+                    className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white hover:border-[#00BFA6]/50 shadow-xs transition space-y-2.5 sm:space-y-4 text-xs sm:text-sm print:p-2.5 print:space-y-1 print:rounded-lg print-dim-item print-avoid-break"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <div className="font-extrabold text-[#153C47] text-base sm:text-lg">
-                        <span className="text-[#00BFA6] mr-2">[{dim.code}]</span>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2 print:pb-1">
+                      <div className="font-extrabold text-[#153C47] text-sm sm:text-lg print:text-xs">
+                        <span className="text-[#00BFA6] mr-1.5">[{dim.code}]</span>
                         {localizedDim.name || dim.name}
                       </div>
                       <span
-                        className={`text-xs font-bold uppercase px-3 py-1 rounded-full border ${
+                        className={`text-[10px] sm:text-xs font-bold uppercase px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border ${
                           level === 'high'
                             ? 'bg-amber-50 text-amber-800 border-amber-200'
                             : level === 'low'
@@ -515,22 +717,22 @@ export const MapsClinicalReportView = () => {
                     </div>
 
                     {/* Short Meaning */}
-                    <div className="space-y-1">
-                      <span className="text-xs uppercase font-extrabold text-slate-500 tracking-wider">
+                    <div className="space-y-0.5">
+                      <span className="text-[10px] sm:text-xs uppercase font-extrabold text-slate-500 tracking-wider">
                         {ui.shortMeaningLabel}
                       </span>
-                      <p className="text-sm sm:text-base text-slate-800 font-semibold leading-relaxed">
+                      <p className="text-xs sm:text-base text-slate-800 font-semibold leading-relaxed print:text-[10.5px] print:leading-snug">
                         {localizedDim.shortMeaning || dim.highScoreDescription || 'Standard dimension profile recorded.'}
                       </p>
                     </div>
 
                     {/* Detailed Explanation */}
                     {localizedDim.detailedExplanation && (
-                      <div className="space-y-1 pt-1">
-                        <span className="text-xs uppercase font-extrabold text-slate-500 tracking-wider">
+                      <div className="space-y-0.5 pt-0.5">
+                        <span className="text-[10px] sm:text-xs uppercase font-extrabold text-slate-500 tracking-wider">
                           {ui.detailedExplanationLabel}
                         </span>
-                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                        <p className="text-[11px] sm:text-sm text-slate-700 leading-relaxed font-normal print:text-[10px] print:leading-snug">
                           {localizedDim.detailedExplanation}
                         </p>
                       </div>
@@ -538,14 +740,14 @@ export const MapsClinicalReportView = () => {
 
                     {/* Behavioural Characteristics */}
                     {Array.isArray(localizedDim.behaviouralCharacteristics) && localizedDim.behaviouralCharacteristics.length > 0 && (
-                      <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                        <span className="text-xs uppercase font-extrabold text-slate-500 tracking-wider">
+                      <div className="space-y-1 pt-1.5 border-t border-slate-100 print:pt-1">
+                        <span className="text-[10px] sm:text-xs uppercase font-extrabold text-slate-500 tracking-wider">
                           {ui.behaviouralCharacteristicsLabel}
                         </span>
-                        <ul className="space-y-1 text-xs sm:text-sm text-slate-700">
+                        <ul className="space-y-0.5 text-[11px] sm:text-sm text-slate-700 print:text-[9.5px]">
                           {localizedDim.behaviouralCharacteristics.map((trait, tIdx) => (
-                            <li key={tIdx} className="flex items-start gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#00BFA6] mt-1.5 shrink-0"></span>
+                            <li key={tIdx} className="flex items-start gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#00BFA6] mt-1 shrink-0"></span>
                               <span>{trait}</span>
                             </li>
                           ))}
@@ -559,7 +761,7 @@ export const MapsClinicalReportView = () => {
           </div>
 
           {/* Clinician Signature Section */}
-          <div className="pt-10 border-t-2 border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-sm text-gray-600">
+          <div className="pt-6 sm:pt-10 border-t-2 border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 text-xs sm:text-sm text-gray-600 print:pt-4 print:gap-2 print-avoid-break">
             <div className="space-y-1.5">
               <div className="font-extrabold text-base text-[#153C47]">Bharti Neuropsychiatry Hospital</div>
               <div className="text-sm">The Mind Solutions Center &bull; Bhusawal, Maharashtra, India</div>

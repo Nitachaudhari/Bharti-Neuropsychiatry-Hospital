@@ -73,6 +73,28 @@ const testAssignmentSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: [1000, 'Staff notes cannot exceed 1000 characters']
+    },
+    approvalStatus: {
+      type: String,
+      enum: ['PENDING_DOCTOR_APPROVAL', 'APPROVED', 'REJECTED'],
+      default: 'PENDING_DOCTOR_APPROVAL',
+      index: true
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    reviewedByName: {
+      type: String,
+      trim: true
+    },
+    reviewedAt: {
+      type: Date
+    },
+    reviewNote: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Review note cannot exceed 1000 characters']
     }
   },
   {

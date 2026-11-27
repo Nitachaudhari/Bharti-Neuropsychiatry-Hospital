@@ -547,6 +547,17 @@ export const AdminAssignmentsPage = () => {
                             Sub: {new Date(asg.completedAt).toLocaleDateString()}
                           </span>
                         )}
+                        {isCompleted && (
+                          <span className={`inline-block mt-1 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full border ${
+                            asg.approvalStatus === 'APPROVED'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : asg.approvalStatus === 'REJECTED'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}>
+                            {asg.approvalStatus === 'APPROVED' ? '✓ Approved' : asg.approvalStatus === 'REJECTED' ? '✕ Held' : '⏳ Pending Review'}
+                          </span>
+                        )}
                         {isInProgress && asg.launchedAt && (
                           <span className="block text-[10px] text-gray-400 mt-0.5">
                             Started: {new Date(asg.launchedAt).toLocaleDateString()}

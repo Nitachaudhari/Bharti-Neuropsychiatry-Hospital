@@ -6,6 +6,7 @@ import patientRoutes from './patientRoutes.js';
 import testRoutes from './testRoutes.js';
 import assignmentRoutes from './assignmentRoutes.js';
 import integrationRoutes from './integrationRoutes.js';
+import appointmentRoutes from './appointmentRoutes.js';
 import mapsRoutes from '../modules/maps/routes/mapsRoutes.js';
 import kieiRoutes from '../modules/kiei/routes/kieiRoutes.js';
 import { getMyAssignedTests } from '../controllers/assignmentController.js';
@@ -35,6 +36,9 @@ router.use('/assignments', assignmentRoutes);
 
 // Mount External Psychological Assessment Integration endpoints at /api/integrations
 router.use('/integrations', integrationRoutes);
+
+// Mount Appointment & Video Consultation Scheduling endpoints at /api/appointments
+router.use('/appointments', appointmentRoutes);
 
 // Mount Internal Clinical Assessment Modules (Phase 8 Unified Migration)
 router.use('/modules/maps', assessmentRateLimiter, mapsRoutes);

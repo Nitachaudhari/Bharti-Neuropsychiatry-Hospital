@@ -27,5 +27,19 @@ export const kieiApiService = {
    */
   async getReport(assignmentId) {
     return api.get(`/modules/kiei/report/${assignmentId}`);
+  },
+
+  /**
+   * Doctor: Approve KIEI report & release to patient
+   */
+  async approveReport(assignmentId, reviewNote = '') {
+    return api.post(`/modules/kiei/report/${assignmentId}/approve`, { reviewNote });
+  },
+
+  /**
+   * Doctor: Reject / Hold KIEI report
+   */
+  async rejectReport(assignmentId, reviewNote = '') {
+    return api.post(`/modules/kiei/report/${assignmentId}/reject`, { reviewNote });
   }
 };

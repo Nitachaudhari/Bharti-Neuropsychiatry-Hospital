@@ -72,6 +72,27 @@ export async function launchAssignment(id) {
   return api.post(`/assignments/${id}/launch`);
 }
 
+/**
+ * List completed assessments awaiting clinical review / approval
+ */
+export async function listPendingApprovals(status = 'ALL') {
+  return api.get(`/assignments/pending-approvals?status=${status}`);
+}
+
+/**
+ * Doctor / Authorized Clinician: Approve Assessment Report
+ */
+export async function approveAssignmentReport(id, reviewNote = '') {
+  return api.post(`/assignments/${id}/approve-report`, { reviewNote });
+}
+
+/**
+ * Doctor / Authorized Clinician: Reject / Hold Assessment Report
+ */
+export async function rejectAssignmentReport(id, reviewNote = '') {
+  return api.post(`/assignments/${id}/reject-report`, { reviewNote });
+}
+
 export const assignmentService = {
   getAssignments,
   getAssignmentById,

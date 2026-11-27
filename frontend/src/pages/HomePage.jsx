@@ -23,12 +23,25 @@ import {
   AlertCircle,
   Smile,
   Moon,
-  Sparkle
+  Sparkle,
+  Video
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
 import { api } from '../services/api';
+import { HOSPITAL_SERVICES, DIAGNOSTIC_FACILITIES } from '../data/hospitalServicesData';
+import { AppointmentBookingModal } from '../components/common/AppointmentBookingModal';
 
 export const HomePage = () => {
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingType, setBookingType] = useState('VIDEO_CONSULTATION');
+  const [bookingCategory, setBookingCategory] = useState('General Psychiatric Consultation');
+
+  const openBooking = (type = 'VIDEO_CONSULTATION', category = 'General Psychiatric Consultation') => {
+    setBookingType(type);
+    setBookingCategory(category);
+    setIsBookingModalOpen(true);
+  };
+
   const [inquirySent, setInquirySent] = useState(false);
   const [inquiryData, setInquiryData] = useState({
     name: '',
@@ -196,22 +209,32 @@ export const HomePage = () => {
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
+              <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#009e89] transition shadow-md hover:scale-105 transform active:scale-95 cursor-pointer"
+                >
+                  <Video className="w-4 h-4 text-[#FFD43B]" />
+                  <span>Book Video Consultation (व्हिडिओ सल्ला)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openBooking('IN_PERSON', 'In-Person OPD Visit')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-sm hover:scale-105 transform active:scale-95 cursor-pointer"
+                >
+                  <Building2 className="w-4 h-4 text-[#153C47]" />
+                  <span>Book In-Person Visit (दवाखान्यात ओपीडी)</span>
+                </button>
+
                 <a
                   href={`tel:${APP_CONFIG.PHONE}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full text-sm font-extrabold text-white bg-[#FF684A] hover:bg-[#e85538] transition-all shadow-md hover:scale-105 transform active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md hover:scale-105 transform active:scale-95"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call: {APP_CONFIG.PHONE_DISPLAY}</span>
                 </a>
-
-                <Link
-                  to="/login"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-extrabold text-[#153C47] bg-white hover:bg-slate-50 border-2 border-[#00BFA6] transition-all shadow-sm hover:scale-105 transform active:scale-95"
-                >
-                  <Lock className="w-4 h-4 text-[#00BFA6]" />
-                  <span>Patient Portal Login</span>
-                </Link>
               </div>
 
               {/* 3 Quick Highlights from the Visiting Card */}
@@ -348,6 +371,41 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* ============================================================ */}
+      {/* 1.5 NEW FEATURE: VIDEO CONSULTATION SPOTLIGHT BANNER         */}
+      {/* ============================================================ */}
+      <section className="bg-linear-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] text-white py-10 px-4 sm:px-6 lg:px-8 border-b-4 border-[#00BFA6]">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 text-center lg:text-left max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00BFA6] text-white text-xs font-black uppercase tracking-wider">
+              <Video className="w-3.5 h-3.5" />
+              <span>New Facility &bull; नवीन सुविधा</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              Online Video Consultation with Dr. Parag Mahajan
+            </h2>
+            <p className="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed">
+              घरी बसूनच मानसोपचार तज्ज्ञांशी सुरक्षित व्हिडिओ कॉलवर सल्ला घ्या. डिजिटल प्रिस्क्रिप्शन थेट व्हॉट्सॲपवर उपलब्ध. भुसावळ बाहेरील रुग्णांसाठी अत्यंत सोयीचे.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
+              className="px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-md hover:scale-105 transform active:scale-95 cursor-pointer"
+            >
+              Book Video Consultation &rarr;
+            </button>
+            <Link
+              to="/services"
+              className="px-6 py-3.5 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer"
+            >
+              View All Services
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ============================================================ */}
       {/* 2. ABOUT DOCTOR & CLINIC: Plain, Reassuring Language        */}
@@ -456,39 +514,40 @@ export const HomePage = () => {
 
 
       {/* ============================================================ */}
-      {/* 3. COMMON PROBLEMS WE TREAT: Clear, Simple Everyday Words   */}
+      {/* 3. COMMON PROBLEMS WE TREAT: Official Hospital Poster List   */}
       {/* ============================================================ */}
       <section className="bg-[#F7FBF8] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
         <div className="max-w-7xl mx-auto space-y-10">
 
-          <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#FF684A] bg-[#fff1ee] px-3.5 py-1 rounded-full border border-[#FF684A]/30">
-              Problems We Treat
+              Hospital Poster Services &bull; रुग्णालयीन सेवा
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#153C47]">
-              Common Conditions We Help With
+              Comprehensive Mental Health & Neuropsychiatric Services
             </h2>
             <p className="text-sm text-[#52717A] font-medium">
-              We provide treatment and supportive guidance for everyday emotional and psychological concerns.
+              सर्व प्रकारचे मानसिक आजार, मेंदू विकार, व्यसनाधीनता व बाल समस्यांवर डॉ. पराग महाजन यांच्याकडून शास्त्रीय निदान व उपचार.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {commonConditions.map((item, index) => {
-              const Icon = item.icon;
+            {HOSPITAL_SERVICES.slice(0, 6).map((item, index) => {
               return (
                 <div
                   key={index}
-                  className={`bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${item.accentBorder}`}
+                  className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                  style={{ borderTop: `4px solid ${item.accentColor}` }}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${item.iconBg}`}>
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.badgeBg}`}>
-                        {item.badge}
+                      <span
+                        className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full text-white"
+                        style={{ backgroundColor: item.accentColor }}
+                      >
+                        विभाग {item.code} &bull; {item.badge}
                       </span>
+                      <span className="text-[11px] font-bold text-slate-400">Dr. Parag Mahajan</span>
                     </div>
 
                     <div>
@@ -501,22 +560,57 @@ export const HomePage = () => {
                     </div>
 
                     <p className="text-xs text-[#52717A] leading-relaxed">
-                      {item.description}
+                      {item.shortDescMarathi}
                     </p>
+
+                    {/* Key Symptoms */}
+                    <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                      <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">
+                        प्रमुख लक्षणे:
+                      </span>
+                      {item.symptoms.slice(0, 3).map((sym, sIdx) => (
+                        <div key={sIdx} className="flex items-start gap-1.5 text-xs text-slate-700">
+                          <CheckCircle2
+                            className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                            style={{ color: item.accentColor }}
+                          />
+                          <span className="text-[11px] font-medium leading-tight">{sym.mr}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100">
-                    <Link
-                      to="/services"
-                      className="text-xs font-bold text-[#FF684A] hover:underline inline-flex items-center gap-1"
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openBooking('VIDEO_CONSULTATION', item.title)}
+                      className="text-xs font-bold text-[#008e7b] hover:underline cursor-pointer"
                     >
-                      <span>Learn about treatments</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                      व्हिडिओ सल्ला
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openBooking('IN_PERSON', item.title)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-white px-3 py-1.5 rounded-xl transition cursor-pointer shadow-xs"
+                      style={{ backgroundColor: item.accentColor }}
+                    >
+                      <span>ओपीडी भेट</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          {/* View All Services Callout */}
+          <div className="text-center pt-2">
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-black text-white bg-[#153C47] hover:bg-[#0f2c34] transition shadow-md hover:scale-105 transform active:scale-95"
+            >
+              <span>View All 10 Hospital Poster Categories & Diagnostic Facilities &rarr;</span>
+            </Link>
           </div>
 
         </div>
@@ -801,6 +895,14 @@ export const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Appointment Booking Modal */}
+      <AppointmentBookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        initialType={bookingType}
+        initialCategory={bookingCategory}
+      />
 
     </div>
   );

@@ -69,14 +69,20 @@ export const KieiAssessmentRunner = () => {
           if (res.data.session.testLanguage && ['en', 'hi', 'mr'].includes(res.data.session.testLanguage)) {
             setLanguage(res.data.session.testLanguage);
           }
-          if (res.data.session.answers) {
-            setAnswers(res.data.session.answers);
-            // Resume at first unanswered
-            const answeredNums = new Set(Object.keys(res.data.session.answers).map(Number));
-            const firstUnanswered = KIEI_QUESTIONS.findIndex(q => !answeredNums.has(q.number));
-            if (firstUnanswered >= 0) {
-              setCurrentIndex(firstUnanswered);
+          let loadedAnswers = res.data.session.answers || {};
+          try {
+            const cached = localStorage.getItem(`bnh_kiei_answers_${assignmentId}`);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              loadedAnswers = { ...loadedAnswers, ...parsed };
             }
+          } catch (_) {}
+          setAnswers(loadedAnswers);
+          // Resume at first unanswered
+          const answeredNums = new Set(Object.keys(loadedAnswers).map(Number));
+          const firstUnanswered = KIEI_QUESTIONS.findIndex(q => !answeredNums.has(q.number));
+          if (firstUnanswered >= 0) {
+            setCurrentIndex(firstUnanswered);
           }
           if (res.data.session.status === 'completed') {
             navigate(`/portal/assessments/kiei/success/${assignmentId}`, { replace: true });
@@ -171,11 +177,14 @@ export const KieiAssessmentRunner = () => {
   const handleSelectOption = (optionValue) => {
     const updated = { ...answers, [currentQ.number]: optionValue };
     setAnswers(updated);
+    try {
+      localStorage.setItem(`bnh_kiei_answers_${assignmentId}`, JSON.stringify(updated));
+    } catch (_) {}
 
-    // Queue for debounced batch save (600ms)
+    // Queue for debounced batch save (1200ms)
     pendingBatchRef.current[currentQ.number] = optionValue;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(flushSave, 600);
+    saveTimerRef.current = setTimeout(flushSave, 1200);
 
     if (currentIndex < totalQuestions - 1) {
       setTimeout(() => {
@@ -249,6 +258,9 @@ export const KieiAssessmentRunner = () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       const res = await kieiApiService.submitSession(assignmentId, answers, language);
       if (res?.success) {
+        try {
+          localStorage.removeItem(`bnh_kiei_answers_${assignmentId}`);
+        } catch (_) {}
         navigate(`/portal/assessments/kiei/success/${assignmentId}`);
       } else {
         setError(res?.error?.message || 'Submission failed. Please answer all 70 questions.');

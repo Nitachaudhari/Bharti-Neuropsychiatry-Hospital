@@ -249,7 +249,8 @@ export const submitSession = async (req, res) => {
       clinicalGuidance: scoreResult.clinicalGuidance,
       blockScores: scoreResult.blockScores,
       zScore: scoreResult.zScore,
-      generatedAt: new Date()
+      generatedAt: new Date(),
+      approvalStatus: 'PENDING_DOCTOR_APPROVAL'
     });
 
     await kieiReport.save();
@@ -267,6 +268,7 @@ export const submitSession = async (req, res) => {
     assignment.status = ASSIGNMENT_STATUSES.COMPLETED;
     assignment.completedAt = new Date();
     assignment.reportReference = kieiReport._id.toString();
+    assignment.approvalStatus = 'PENDING_DOCTOR_APPROVAL';
     assignment.scoringSummary = {
       rawScore: scoreResult.rawScore,
       cScaleScore: scoreResult.cScaleScore,
@@ -323,13 +325,24 @@ export const getReport = async (req, res) => {
       return sendError(res, 'Assignment not found.', 404, 'NOT_FOUND');
     }
 
-    // Role check
+    // Strict access control for PATIENT:
+    // Patients CANNOT view scores, interpretations, summaries, or reports until Doctor APPROVES!
     if (req.user.role === USER_ROLES.PATIENT) {
       if (assignment.patientId._id.toString() !== req.user._id.toString()) {
-        return sendError(res, 'Access denied.', 403, 'FORBIDDEN');
+        return sendError(res, 'Access denied. You can only view your own assessment report.', 403, 'FORBIDDEN');
       }
       if (assignment.status !== ASSIGNMENT_STATUSES.COMPLETED) {
         return sendError(res, 'Assessment is not completed yet.', 400, 'NOT_COMPLETED');
+      }
+      const currentApproval = report.approvalStatus || assignment.approvalStatus || 'PENDING_DOCTOR_APPROVAL';
+      if (currentApproval !== 'APPROVED') {
+        return sendError(
+          res,
+          'Your assessment has been submitted and is awaiting doctor review. Your results will become available after approval by the doctor.',
+          403,
+          'REPORT_PENDING_APPROVAL',
+          { approvalStatus: currentApproval }
+        );
       }
     }
 
@@ -343,6 +356,10 @@ export const getReport = async (req, res) => {
     return sendSuccess(res, 'KIEI clinical report retrieved successfully.', {
       reportId: report.reportId,
       assignmentId: assignment._id,
+      approvalStatus: report.approvalStatus || assignment.approvalStatus || 'PENDING_DOCTOR_APPROVAL',
+      reviewedByName: report.reviewedByName || assignment.reviewedByName,
+      reviewedAt: report.reviewedAt || assignment.reviewedAt,
+      reviewNote: isClinician ? (report.reviewNote || assignment.reviewNote) : undefined,
       patient: {
         fullName: assignment.patientId.fullName,
         patientId: assignment.patientId.patientId,
@@ -369,4 +386,125 @@ export const getReport = async (req, res) => {
   } catch (err) {
     return sendError(res, err.message || 'Error fetching KIEI report.', 500, 'SERVER_ERROR');
   }
+};
+
+/**
+ * Doctor / Authorized Clinician: Explicitly Approve KIEI Results
+ * POST /api/modules/kiei/report/:assignmentId/approve
+ */
+export const approveReport = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const { reviewNote } = req.body;
+
+    const assignment = await TestAssignment.findById(assignmentId).populate('patientId');
+    if (!assignment) {
+      return sendError(res, 'Assignment not found.', 404, 'NOT_FOUND');
+    }
+
+    const report = await KieiAssessmentReport.findOne({ assignmentId: assignment._id });
+    if (!report) {
+      return sendError(res, 'KIEI report not found.', 404, 'REPORT_NOT_FOUND');
+    }
+
+    const reviewedAt = new Date();
+    const reviewerName = req.user.fullName || 'Authorized Doctor';
+
+    report.approvalStatus = 'APPROVED';
+    report.reviewedBy = req.user._id;
+    report.reviewedByName = reviewerName;
+    report.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) report.reviewNote = reviewNote;
+    await report.save();
+
+    assignment.approvalStatus = 'APPROVED';
+    assignment.reviewedBy = req.user._id;
+    assignment.reviewedByName = reviewerName;
+    assignment.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) assignment.reviewNote = reviewNote;
+    await assignment.save();
+
+    await logAuditEvent({
+      actorId: req.user._id,
+      actorName: req.user.fullName,
+      actorRole: req.user.role,
+      action: AUDIT_ACTIONS.REPORT_APPROVED,
+      module: 'KIEI_ASSESSMENT',
+      recordRef: assignment._id.toString(),
+      details: `KIEI assessment results for ${assignment.patientId?.fullName} approved by ${reviewerName}. Results released to patient.`,
+      ipAddress: req.ip || req.connection?.remoteAddress,
+      userAgent: req.headers['user-agent']
+    });
+
+    return sendSuccess(res, 'KIEI assessment report approved and released to patient.', {
+      assignmentId: assignment._id,
+      reportId: report.reportId,
+      approvalStatus: 'APPROVED',
+      reviewedByName: reviewerName,
+      reviewedAt
+    });
+  } catch (err) {
+    return sendError(res, err.message || 'Error approving KIEI report.', 500, 'SERVER_ERROR');
+  }
+};
+
+/**
+ * Doctor / Authorized Clinician: Reject / Hold KIEI Results
+ * POST /api/modules/kiei/report/:assignmentId/reject
+ */
+export const rejectReport = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const { reviewNote } = req.body;
+
+    const assignment = await TestAssignment.findById(assignmentId).populate('patientId');
+    if (!assignment) {
+      return sendError(res, 'Assignment not found.', 404, 'NOT_FOUND');
+    }
+
+    const report = await KieiAssessmentReport.findOne({ assignmentId: assignment._id });
+    if (!report) {
+      return sendError(res, 'KIEI report not found.', 404, 'REPORT_NOT_FOUND');
+    }
+
+    const reviewedAt = new Date();
+    const reviewerName = req.user.fullName || 'Authorized Doctor';
+
+    report.approvalStatus = 'REJECTED';
+    report.reviewedBy = req.user._id;
+    report.reviewedByName = reviewerName;
+    report.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) report.reviewNote = reviewNote;
+    await report.save();
+
+    assignment.approvalStatus = 'REJECTED';
+    assignment.reviewedBy = req.user._id;
+    assignment.reviewedByName = reviewerName;
+    assignment.reviewedAt = reviewedAt;
+    if (reviewNote !== undefined) assignment.reviewNote = reviewNote;
+    await assignment.save();
+
+    await logAuditEvent({
+      actorId: req.user._id,
+      actorName: req.user.fullName,
+      actorRole: req.user.role,
+      action: AUDIT_ACTIONS.REPORT_REJECTED,
+      module: 'KIEI_ASSESSMENT',
+      recordRef: assignment._id.toString(),
+      details: `KIEI assessment results for ${assignment.patientId?.fullName} rejected/held by ${reviewerName}. Note: ${reviewNote || 'None'}`,
+      ipAddress: req.ip || req.connection?.remoteAddress,
+      userAgent: req.headers['user-agent']
+    });
+
+    return sendSuccess(res, 'KIEI assessment report marked as rejected/held. Patient access remains restricted.', {
+      assignmentId: assignment._id,
+      reportId: report.reportId,
+      approvalStatus: 'REJECTED',
+      reviewedByName: reviewerName,
+      reviewedAt
+    });
+  } catch (err) {
+    return sendError(res, err.message || 'Error rejecting KIEI report.', 500, 'SERVER_ERROR');
+  }
+};
 };
