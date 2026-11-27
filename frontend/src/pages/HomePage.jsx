@@ -29,18 +29,8 @@ import {
 import { APP_CONFIG } from '../config/constants';
 import { api } from '../services/api';
 import { HOSPITAL_SERVICES, DIAGNOSTIC_FACILITIES } from '../data/hospitalServicesData';
-import { AppointmentBookingModal } from '../components/common/AppointmentBookingModal';
 
 export const HomePage = () => {
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [bookingType, setBookingType] = useState('VIDEO_CONSULTATION');
-  const [bookingCategory, setBookingCategory] = useState('General Psychiatric Consultation');
-
-  const openBooking = (type = 'VIDEO_CONSULTATION', category = 'General Psychiatric Consultation') => {
-    setBookingType(type);
-    setBookingCategory(category);
-    setIsBookingModalOpen(true);
-  };
 
   const [inquirySent, setInquirySent] = useState(false);
   const [inquiryData, setInquiryData] = useState({
@@ -208,33 +198,37 @@ export const HomePage = () => {
                 Compassionate, confidential, and professional psychiatric care in Bhusawal. We help you and your family overcome stress, anxiety, depression, sleep issues, memory concerns, and emotional difficulties.
               </p>
 
-              {/* Action Buttons */}
+              {/* Informational Video Consultation Notice (No booking buttons provided) */}
+              <div className="p-4 rounded-2xl bg-[#E5F8F4] border-2 border-[#00BFA6]/40 text-[#153C47] space-y-1.5 max-w-2xl">
+                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-[#008e7b]">
+                  <Video className="w-4 h-4 text-[#00BFA6]" />
+                  <span>महत्त्वाची सूचना &bull; Important Notice</span>
+                </div>
+                <p className="text-sm sm:text-base font-extrabold text-[#153C47] leading-snug">
+                  Video consultations are available. Please note that consultations can be conducted via video call.
+                </p>
+                <p className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">
+                  व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी कृपया खालील दूरध्वनीवर थेट संपर्क साधावा).
+                </p>
+              </div>
+
+              {/* Contact Actions (No booking or consultation buttons) */}
               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#009e89] transition shadow-md hover:scale-105 transform active:scale-95 cursor-pointer"
-                >
-                  <Video className="w-4 h-4 text-[#FFD43B]" />
-                  <span>Book Video Consultation (व्हिडिओ सल्ला)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => openBooking('IN_PERSON', 'In-Person OPD Visit')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-sm hover:scale-105 transform active:scale-95 cursor-pointer"
-                >
-                  <Building2 className="w-4 h-4 text-[#153C47]" />
-                  <span>Book In-Person Visit (दवाखान्यात ओपीडी)</span>
-                </button>
-
                 <a
                   href={`tel:${APP_CONFIG.PHONE}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md hover:scale-105 transform active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#009e89] transition shadow-md hover:scale-105 transform active:scale-95"
                 >
-                  <Phone className="w-4 h-4" />
-                  <span>Call: {APP_CONFIG.PHONE_DISPLAY}</span>
+                  <Phone className="w-4 h-4 text-[#FFD43B]" />
+                  <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
                 </a>
+
+                <Link
+                  to="/services"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-sm hover:scale-105 transform active:scale-95"
+                >
+                  <Stethoscope className="w-4 h-4 text-[#153C47]" />
+                  <span>Our Hospital Services (सर्व सेवा पहा) &rarr;</span>
+                </Link>
               </div>
 
               {/* 3 Quick Highlights from the Visiting Card */}
@@ -382,21 +376,24 @@ export const HomePage = () => {
               <span>New Facility &bull; नवीन सुविधा</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white">
-              Online Video Consultation with Dr. Parag Mahajan
+              Consultation via Video Call with Dr. Parag Mahajan
             </h2>
+            <p className="text-[#FFD43B] text-xs sm:text-sm font-extrabold leading-snug">
+              Video consultations are available. Please note that consultations can be conducted via video call.
+            </p>
             <p className="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed">
               घरी बसूनच मानसोपचार तज्ज्ञांशी सुरक्षित व्हिडिओ कॉलवर सल्ला घ्या. डिजिटल प्रिस्क्रिप्शन थेट व्हॉट्सॲपवर उपलब्ध. भुसावळ बाहेरील रुग्णांसाठी अत्यंत सोयीचे.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
-              className="px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-md hover:scale-105 transform active:scale-95 cursor-pointer"
+            <a
+              href={`tel:${APP_CONFIG.PHONE}`}
+              className="px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-md hover:scale-105 transform active:scale-95 inline-flex items-center gap-2"
             >
-              Book Video Consultation &rarr;
-            </button>
+              <Phone className="w-4 h-4" />
+              <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
+            </a>
             <Link
               to="/services"
               className="px-6 py-3.5 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer"
@@ -581,22 +578,18 @@ export const HomePage = () => {
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openBooking('VIDEO_CONSULTATION', item.title)}
-                      className="text-xs font-bold text-[#008e7b] hover:underline cursor-pointer"
-                    >
-                      व्हिडिओ सल्ला
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openBooking('IN_PERSON', item.title)}
+                    <span className="text-[11px] font-bold text-[#008e7b] flex items-center gap-1">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>व्हिडिओ व ओपीडी सल्ला उपलब्ध</span>
+                    </span>
+                    <Link
+                      to="/services"
                       className="inline-flex items-center gap-1 text-xs font-bold text-white px-3 py-1.5 rounded-xl transition cursor-pointer shadow-xs"
                       style={{ backgroundColor: item.accentColor }}
                     >
-                      <span>ओपीडी भेट</span>
+                      <span>सविस्तर माहिती</span>
                       <ArrowRight className="w-3 h-3" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
               );
@@ -895,14 +888,6 @@ export const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* Appointment Booking Modal */}
-      <AppointmentBookingModal
-        isOpen={isBookingModalOpen}
-        onClose={() => setIsBookingModalOpen(false)}
-        initialType={bookingType}
-        initialCategory={bookingCategory}
-      />
 
     </div>
   );

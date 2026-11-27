@@ -30,20 +30,10 @@ import {
   DIAGNOSTIC_FACILITIES,
   VIDEO_CONSULTATION_INFO
 } from '../data/hospitalServicesData';
-import { AppointmentBookingModal } from '../components/common/AppointmentBookingModal';
 
 export const ServicesPage = () => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [lang, setLang] = useState('mr'); // Default Marathi for local patient accessibility
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalType, setModalType] = useState('VIDEO_CONSULTATION');
-  const [modalCategory, setModalCategory] = useState('General Psychiatric Consultation');
-
-  const openBooking = (type = 'VIDEO_CONSULTATION', category = 'General Psychiatric Consultation') => {
-    setModalType(type);
-    setModalCategory(category);
-    setIsModalOpen(true);
-  };
 
   const categories = [
     { id: 'all', nameEn: 'All Services', nameMr: 'सर्व सेवा व उपचार' },
@@ -159,25 +149,27 @@ export const ServicesPage = () => {
               </div>
             </div>
 
-            {/* CTA Action Buttons */}
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3.5 w-full sm:w-auto shrink-0">
-              <button
-                type="button"
-                onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-[#00BFA6] hover:bg-[#00a892] text-white font-black text-sm shadow-lg shadow-[#00BFA6]/30 transition transform hover:-translate-y-0.5 cursor-pointer text-center"
-              >
-                <Video className="w-5 h-5" />
-                <span>{lang === 'mr' ? 'व्हिडिओ कन्सल्टेशन बुक करा' : 'Book Video Consultation'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openBooking('IN_PERSON', 'In-Person OPD Consultation')}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-sm border border-white/20 transition cursor-pointer text-center"
-              >
-                <Building2 className="w-4 h-4 text-[#FFD43B]" />
-                <span>{lang === 'mr' ? 'दवाखान्यात ओपीडी भेट बुक करा' : 'Book In-Person Appointment'}</span>
-              </button>
+            {/* Informational Callout & Contact Notice (No booking buttons provided) */}
+            <div className="bg-white/10 backdrop-blur-xs rounded-2xl p-5 border border-white/20 space-y-3 w-full lg:w-96 shrink-0">
+              <div className="flex items-center gap-2 text-[#FFD43B] font-black text-xs uppercase tracking-wider">
+                <Video className="w-4 h-4" />
+                <span>Important Information &bull; महत्त्वाची नोंद</span>
+              </div>
+              <p className="text-white text-sm font-extrabold leading-snug">
+                Video consultations are available. Please note that consultations can be conducted via video call.
+              </p>
+              <p className="text-emerald-100 text-xs font-semibold leading-relaxed">
+                व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी दवाखान्याशी थेट संपर्क साधावा).
+              </p>
+              <div className="pt-2">
+                <a
+                  href={`tel:${APP_CONFIG.PHONE}`}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#00BFA6] hover:bg-[#00a892] text-white font-black text-xs shadow-md transition"
+                >
+                  <Phone className="w-4 h-4 text-[#FFD43B]" />
+                  <span>Call Hospital: {APP_CONFIG.PHONE}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -289,26 +281,20 @@ export const ServicesPage = () => {
                   </div>
                 </div>
 
-                {/* Card Bottom CTA */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => openBooking('VIDEO_CONSULTATION', svc.title)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#008e7b] hover:text-[#005f52] transition cursor-pointer"
-                  >
+                {/* Card Bottom Info (No booking buttons) */}
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                  <span className="font-bold text-[#008e7b] flex items-center gap-1.5">
                     <Video className="w-3.5 h-3.5" />
-                    <span>{lang === 'mr' ? 'व्हिडिओ सल्ला' : 'Video Consult'}</span>
-                  </button>
+                    <span>{lang === 'mr' ? 'व्हिडिओ व ओपीडी सल्ला उपलब्ध' : 'Video & In-Person Consultations Available'}</span>
+                  </span>
 
-                  <button
-                    type="button"
-                    onClick={() => openBooking('IN_PERSON', svc.title)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold text-white transition cursor-pointer shadow-xs"
-                    style={{ backgroundColor: svc.accentColor }}
+                  <a
+                    href={`tel:${APP_CONFIG.PHONE}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
                   >
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>{lang === 'mr' ? 'अपॉइंटमेंट बुक करा' : 'Book Slot'}</span>
-                  </button>
+                    <Phone className="w-3 h-3 text-[#FF684A]" />
+                    <span>{APP_CONFIG.PHONE}</span>
+                  </a>
                 </div>
               </div>
             ))}
@@ -370,14 +356,13 @@ export const ServicesPage = () => {
                     </div>
 
                     <div className="pt-2 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => openBooking('IN_PERSON', facility.name)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00BFA6] hover:text-[#52e7d3] transition cursor-pointer"
+                      <a
+                        href={`tel:${APP_CONFIG.PHONE}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00BFA6] hover:text-[#52e7d3] transition"
                       >
-                        <span>{lang === 'mr' ? 'तपासणीसाठी वेळ बुक करा' : 'Inquire for Diagnostic'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{lang === 'mr' ? 'अधिक माहितीसाठी संपर्क: ' + APP_CONFIG.PHONE : 'Inquire: ' + APP_CONFIG.PHONE}</span>
+                      </a>
                     </div>
                   </div>
                 );
@@ -405,31 +390,16 @@ export const ServicesPage = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => openBooking('VIDEO_CONSULTATION', 'Online Video Consultation')}
-              className="px-6 py-3 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#00a892] transition shadow-md cursor-pointer"
-            >
-              व्हिडिओ सल्ला बुक करा
-            </button>
             <a
               href={`tel:${APP_CONFIG.PHONE}`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md"
             >
               <Phone className="w-4 h-4" />
-              <span>Call: {APP_CONFIG.PHONE}</span>
+              <span>Call Hospital: {APP_CONFIG.PHONE}</span>
             </a>
           </div>
         </div>
       </section>
-
-      {/* Booking Modal */}
-      <AppointmentBookingModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        initialType={modalType}
-        initialCategory={modalCategory}
-      />
 
     </div>
   );

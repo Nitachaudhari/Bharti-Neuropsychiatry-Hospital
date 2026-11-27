@@ -18,11 +18,9 @@ import {
 } from 'lucide-react';
 import { APP_CONFIG } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
-import { AppointmentBookingModal } from './AppointmentBookingModal';
 
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
@@ -152,15 +150,14 @@ export const Header = () => {
               );
             })}
 
-            {/* Book Consultation Button */}
-            <button
-              type="button"
-              onClick={() => setIsAppointmentModalOpen(true)}
-              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold text-[#153C47] bg-[#FFD43B] hover:bg-[#ebd432] transition shadow-xs cursor-pointer"
+            {/* Call Helpline Link */}
+            <a
+              href={`tel:${APP_CONFIG.PHONE}`}
+              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold text-[#153C47] bg-[#FFD43B] hover:bg-[#ebd432] transition shadow-xs"
             >
-              <Video className="w-3.5 h-3.5 text-[#153C47]" />
-              <span>Book Consult</span>
-            </button>
+              <Phone className="w-3.5 h-3.5 text-[#153C47]" />
+              <span>{APP_CONFIG.PHONE_DISPLAY}</span>
+            </a>
 
             {/* Dynamic Auth Button in Nav: Admin Dashboard / Staff Console / Login */}
             {isAuthenticated ? (
@@ -262,14 +259,13 @@ export const Header = () => {
 
           {/* Mobile Auth Actions */}
           <div className="pt-3 border-t border-slate-200 space-y-2">
-            <button
-              type="button"
-              onClick={() => { setIsAppointmentModalOpen(true); setMobileMenuOpen(false); }}
-              className="w-full text-center py-3 rounded-xl text-xs font-black bg-[#FFD43B] text-[#153C47] shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+            <a
+              href={`tel:${APP_CONFIG.PHONE}`}
+              className="w-full text-center py-3 rounded-xl text-xs font-black bg-[#FFD43B] text-[#153C47] shadow-sm flex items-center justify-center gap-2"
             >
-              <Video className="w-4 h-4 text-[#153C47]" />
-              <span>Book Video / OPD Consultation</span>
-            </button>
+              <Phone className="w-4 h-4 text-[#153C47]" />
+              <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
+            </a>
             {isAuthenticated ? (
               <>
                 <Link
@@ -305,12 +301,6 @@ export const Header = () => {
           </div>
         </div>
       )}
-      {/* Appointment Booking Modal */}
-      <AppointmentBookingModal
-        isOpen={isAppointmentModalOpen}
-        onClose={() => setIsAppointmentModalOpen(false)}
-        initialType="VIDEO_CONSULTATION"
-      />
     </header>
   );
 };

@@ -291,6 +291,10 @@ export const VIDEO_CONSULTATION_INFO = {
   titleMarathi: 'व्हिडिओ कन्सल्टेशन — घरी बसून तज्ज्ञ डॉक्टरांचा सल्ला',
   doctorName: 'Dr. Parag Keshav Mahajan',
   doctorDegree: 'M.D. (Psychiatry), Medical Director',
+  notice: {
+    en: 'Video consultations are available. Please note that consultations can be conducted via video call. (No booking or consultation buttons are provided; please contact the hospital directly to arrange a consultation).',
+    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी थेट दवाखान्याशी दूरध्वनीद्वारे संपर्क साधावा).'
+  },
   features: [
     { en: 'Direct face-to-face video consultation with Dr. Parag Mahajan', mr: 'डॉ. पराग महाजन यांच्याशी थेट व्हिडिओ कॉलवर सविस्तर संवाद' },
     { en: 'No travel required — ideal for outstation patients across Maharashtra and India', mr: 'प्रवासाची गरज नाही — भुसावळ बाहेर राहणाऱ्या रुग्णांसाठी अत्यंत सोयीचे' },
@@ -299,7 +303,7 @@ export const VIDEO_CONSULTATION_INFO = {
     { en: 'Consultation available in Marathi, Hindi, and English', mr: 'मराठी, हिंदी व इंग्रजी भाषेत सहज सल्लामसलत' }
   ],
   instructions: {
-    en: 'Book your slot online. Hospital staff will confirm the timing and share a secure video link via WhatsApp/SMS.',
-    mr: 'आपली वेळ बुक करा. हॉस्पिटल कर्मचारी आपली वेळ निश्चित करून सुरक्षित व्हिडिओ लिंक पाठवतील.'
+    en: 'Video consultations are available. Please note that consultations can be conducted via video call. For appointment scheduling and details, please call the hospital reception directly.',
+    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. सविस्तर माहिती व वेळेसाठी कृपया दवाखान्याशी थेट संपर्क साधा.'
   }
 };
