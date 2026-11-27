@@ -39,8 +39,7 @@ export const Header = () => {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
-    { name: 'Assessments', path: '/assessments' },
-    { name: 'Patient', path: '/patient' },
+    { name: 'Assessments', path: '/assessments' }
   ];
 
   const isActive = (path) => {
@@ -150,15 +149,6 @@ export const Header = () => {
               );
             })}
 
-            {/* Call Helpline Link */}
-            <a
-              href={`tel:${APP_CONFIG.PHONE}`}
-              className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold text-[#153C47] bg-[#FFD43B] hover:bg-[#ebd432] transition shadow-xs"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#153C47]" />
-              <span>{APP_CONFIG.PHONE_DISPLAY}</span>
-            </a>
-
             {/* Dynamic Auth Button in Nav: Admin Dashboard / Staff Console / Login */}
             {isAuthenticated ? (
               <Link
@@ -259,13 +249,6 @@ export const Header = () => {
 
           {/* Mobile Auth Actions */}
           <div className="pt-3 border-t border-slate-200 space-y-2">
-            <a
-              href={`tel:${APP_CONFIG.PHONE}`}
-              className="w-full text-center py-3 rounded-xl text-xs font-black bg-[#FFD43B] text-[#153C47] shadow-sm flex items-center justify-center gap-2"
-            >
-              <Phone className="w-4 h-4 text-[#153C47]" />
-              <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
-            </a>
             {isAuthenticated ? (
               <>
                 <Link
