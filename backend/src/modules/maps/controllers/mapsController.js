@@ -486,4 +486,3 @@ export const rejectReport = async (req, res) => {
     return sendError(res, err.message || 'Error rejecting MAPS report.', 500, 'SERVER_ERROR');
   }
 };
-};
