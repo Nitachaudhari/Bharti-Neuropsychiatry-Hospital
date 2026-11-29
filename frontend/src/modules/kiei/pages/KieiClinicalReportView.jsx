@@ -18,7 +18,8 @@ import {
   Compass,
   Check,
   TrendingUp,
-  Stethoscope
+  Stethoscope,
+  Clock
 } from 'lucide-react';
 import { kieiApiService } from '../services/kieiApiService';
 import {

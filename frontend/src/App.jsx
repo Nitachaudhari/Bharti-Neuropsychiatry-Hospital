@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/common/Layout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Public Landing Pages (fast initial load)
 import { HomePage } from './pages/HomePage';
@@ -51,9 +52,10 @@ const ModuleLoadingFallback = () => (
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Suspense fallback={<ModuleLoadingFallback />}>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense fallback={<ModuleLoadingFallback />}>
           <Routes>
             {/* ======================================================== */}
             {/* PUBLIC WEBSITE ROUTES (Wrapped in Public Layout)         */}
@@ -220,5 +222,6 @@ export default function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+  </ErrorBoundary>
   );
 }

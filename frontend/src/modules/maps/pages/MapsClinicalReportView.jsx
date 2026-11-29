@@ -19,7 +19,8 @@ import {
   Compass,
   Stethoscope,
   TrendingUp,
-  Check
+  Check,
+  Clock
 } from 'lucide-react';
 import { mapsApiService } from '../services/mapsApiService';
 import { getStenClassificationLevel } from '../data/mapsPersonalityInterpretations';
