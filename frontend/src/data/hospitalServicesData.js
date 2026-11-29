@@ -1,9 +1,9 @@
 /**
- * Official Hospital Services Data — Bharti Neuropsychiatry Hospital
- * Tagline: The Mind Solutions Center & Hospital, Bhusawal
+ * Official Clinic Services Data — Bharti Neuropsychiatry Clinic
+ * Tagline: The Mind Solutions Center & Clinic, Bhusawal
  * Medical Director: Dr. Parag Keshav Mahajan, M.D. (Psychiatry)
  * 
- * Based directly on the official hospital services poster.
+ * Based directly on the official clinic services poster.
  */
 
 export const HOSPITAL_SERVICES = [
@@ -292,8 +292,8 @@ export const VIDEO_CONSULTATION_INFO = {
   doctorName: 'Dr. Parag Keshav Mahajan',
   doctorDegree: 'M.D. (Psychiatry), Medical Director',
   notice: {
-    en: 'Video consultations are available. Please note that consultations can be conducted via video call. (No booking or consultation buttons are provided; please contact the hospital directly to arrange a consultation).',
-    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी थेट दवाखान्याशी दूरध्वनीद्वारे संपर्क साधावा).'
+    en: 'Video consultations are available. Please note that consultations can be conducted via video call. (No booking or consultation buttons are provided; please contact the clinic directly to arrange a consultation).',
+    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी थेट क्लिनिकशी दूरध्वनीद्वारे संपर्क साधावा).'
   },
   features: [
     { en: 'Direct face-to-face video consultation with Dr. Parag Mahajan', mr: 'डॉ. पराग महाजन यांच्याशी थेट व्हिडिओ कॉलवर सविस्तर संवाद' },
@@ -303,7 +303,7 @@ export const VIDEO_CONSULTATION_INFO = {
     { en: 'Consultation available in Marathi, Hindi, and English', mr: 'मराठी, हिंदी व इंग्रजी भाषेत सहज सल्लामसलत' }
   ],
   instructions: {
-    en: 'Video consultations are available. Please note that consultations can be conducted via video call. For appointment scheduling and details, please call the hospital reception directly.',
-    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. सविस्तर माहिती व वेळेसाठी कृपया दवाखान्याशी थेट संपर्क साधा.'
+    en: 'Video consultations are available. Please note that consultations can be conducted via video call. For appointment scheduling and details, please call the clinic reception directly.',
+    mr: 'व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. सविस्तर माहिती व वेळेसाठी कृपया क्लिनिकशी थेट संपर्क साधा.'
   }
 };

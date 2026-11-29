@@ -257,11 +257,10 @@ export const KieiClinicalReportView = () => {
               <button
                 key={l}
                 onClick={() => setSelectedLang(l)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
-                  selectedLang === l
-                    ? 'bg-[#00BFA6] text-white shadow-sm ring-1 ring-[#00BFA6]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-                }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${selectedLang === l
+                  ? 'bg-[#00BFA6] text-white shadow-sm ring-1 ring-[#00BFA6]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                  }`}
               >
                 {langLabels[l].native}
               </button>
@@ -311,13 +310,12 @@ export const KieiClinicalReportView = () => {
             </div>
 
             {approvalMessage && (
-              <div className={`p-3 rounded-xl text-xs font-bold border ${
-                approvalMessage.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : approvalMessage.type === 'warning'
+              <div className={`p-3 rounded-xl text-xs font-bold border ${approvalMessage.type === 'success'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : approvalMessage.type === 'warning'
                   ? 'bg-amber-50 text-amber-900 border-amber-200'
                   : 'bg-rose-50 text-rose-800 border-rose-200'
-              }`}>
+                }`}>
                 {approvalMessage.text}
               </div>
             )}
@@ -380,10 +378,10 @@ export const KieiClinicalReportView = () => {
                 </span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight print:text-2xl">
-                Bharti Neuropsychiatry Hospital
+                Bharti Neuropsychiatry Clinic
               </h1>
               <p className="text-sm sm:text-base text-gray-600 font-medium print:text-xs">
-                The Mind Solutions Center & Hospital &bull; Medical Director: <strong className="text-[#153C47]">Dr. Parag Keshav Mahajan (M.D. Psychiatry)</strong>
+                The Mind Solutions Center & Clinic &bull; Medical Director: <strong className="text-[#153C47]">Dr. Parag Keshav Mahajan (M.D. Psychiatry)</strong>
               </p>
               <p className="text-xs text-gray-500 print:text-[10px]">
                 Bhusawal, Jalgaon District, Maharashtra, India &bull; Helpline: +91 91434 30505
@@ -488,17 +486,16 @@ export const KieiClinicalReportView = () => {
                     num <= 3
                       ? 'bg-amber-100 text-amber-900 border border-amber-200'
                       : num <= 6
-                      ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
-                      : 'bg-indigo-100 text-indigo-900 border border-indigo-200';
+                        ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
+                        : 'bg-indigo-100 text-indigo-900 border border-indigo-200';
 
                   return (
                     <div
                       key={num}
-                      className={`h-8 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-black text-xs sm:text-base transition print:h-7 print:text-xs ${
-                        isCurrent
-                          ? 'ring-2 sm:ring-4 ring-[#00BFA6] bg-[#00BFA6] text-white shadow-sm scale-105'
-                          : zoneColor
-                      }`}
+                      className={`h-8 sm:h-12 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-black text-xs sm:text-base transition print:h-7 print:text-xs ${isCurrent
+                        ? 'ring-2 sm:ring-4 ring-[#00BFA6] bg-[#00BFA6] text-white shadow-sm scale-105'
+                        : zoneColor
+                        }`}
                     >
                       <span>{num}</span>
                     </div>
@@ -642,8 +639,8 @@ export const KieiClinicalReportView = () => {
           {/* Clinician Signature Section */}
           <div className="pt-6 sm:pt-10 border-t-2 border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 text-xs sm:text-sm text-gray-600 print:pt-4 print:gap-2 print-avoid-break">
             <div className="space-y-1.5">
-              <div className="font-extrabold text-base text-[#153C47]">Bharti Neuropsychiatry Hospital</div>
-              <div className="text-sm">The Mind Solutions Center &bull; Bhusawal, Maharashtra, India</div>
+              <div className="font-extrabold text-base text-[#153C47]">Bharti Neuropsychiatry Clinic</div>
+              <div className="text-sm">The Mind Solutions Center & Clinic &bull; Bhusawal, Maharashtra, India</div>
               <div className="text-xs text-gray-500 font-medium">
                 {ui.clinicalNotice}
               </div>

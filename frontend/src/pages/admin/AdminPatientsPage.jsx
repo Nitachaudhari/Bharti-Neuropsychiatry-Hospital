@@ -372,7 +372,7 @@ export const AdminPatientsPage = () => {
   // Copy Handover Slip
   const copyHandoverSlip = () => {
     if (!handoverSlip) return;
-    const text = `Bharti Neuropsychiatry Hospital — Patient Intake Credentials\nPatient Name: ${handoverSlip.fullName || ''}\nPatient MRN / ID: ${handoverSlip.patientId}\nUsername: ${handoverSlip.username}\nRegistered Phone: ${handoverSlip.phoneNumber}\nTemporary Password: ${handoverSlip.initialPassword}\nPortal Login URL: ${window.location.origin}/login\nNotice: Password change required upon first sign-in.`;
+    const text = `Bharti Neuropsychiatry Clinic — Patient Intake Credentials\nPatient Name: ${handoverSlip.fullName || ''}\nPatient MRN / ID: ${handoverSlip.patientId}\nUsername: ${handoverSlip.username}\nRegistered Phone: ${handoverSlip.phoneNumber}\nTemporary Password: ${handoverSlip.initialPassword}\nPortal Login URL: ${window.location.origin}/login\nNotice: Password change required upon first sign-in.`;
     navigator.clipboard.writeText(text);
     setSlipCopied(true);
     setTimeout(() => setSlipCopied(false), 3000);
@@ -490,7 +490,7 @@ export const AdminPatientsPage = () => {
               {searchTerm ? 'No matching patients found' : 'No patients registered yet'}
             </h3>
             <p className="text-xs text-[#52717A] max-w-sm mx-auto">
-              Click "+ Create Patient" above to register walk-in patients during hospital clinic consultations.
+              Click "+ Create Patient" above to register walk-in patients during clinic consultations.
             </p>
             <button
               onClick={handleOpenAdd}
@@ -1009,7 +1009,7 @@ export const AdminPatientsPage = () => {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         title="Patient Profile Overview"
-        subtitle={`Hospital MRN: ${selectedPatient?.patientId || selectedPatient?.id}`}
+        subtitle={`Clinic MRN: ${selectedPatient?.patientId || selectedPatient?.id}`}
       >
         {selectedPatient && (
           <div className="space-y-4 text-xs">
@@ -1182,7 +1182,7 @@ export const AdminPatientsPage = () => {
 
             <div className="p-4 rounded-2xl bg-[#F7FBF8] border border-slate-200 font-mono text-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-[#52717A]">Hospital MRN / ID:</span>
+                <span className="text-[#52717A]">Clinic MRN / ID:</span>
                 <strong className="text-[#00BFA6] text-sm font-bold">{handoverSlip.patientId}</strong>
               </div>
               <div className="flex justify-between items-center">

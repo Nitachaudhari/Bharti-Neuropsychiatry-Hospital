@@ -296,7 +296,7 @@ export const AdminAssignmentsPage = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E5F8F4] text-[#008e7b]">
-              Bharti Neuropsychiatry Hospital
+              Bharti Neuropsychiatry Clinic
             </span>
             <span className="text-xs text-gray-500">• Prescription & Access Management</span>
           </div>
@@ -304,7 +304,7 @@ export const AdminAssignmentsPage = () => {
             Patient Assessment Assignments
           </h1>
           <p className="text-sm text-gray-600 mt-1">
-            Prescribe registered psychological assessment batteries to admitted and walk-in hospital patients.
+            Prescribe registered psychological assessment batteries to admitted and walk-in clinic patients.
           </p>
         </div>
 
@@ -488,7 +488,7 @@ export const AdminAssignmentsPage = () => {
                       {/* Assigned By */}
                       <td className="py-4 px-4 whitespace-nowrap text-xs text-gray-600">
                         <span className="font-medium text-[#153C47]">
-                          {asg.assignedBy?.fullName || 'Hospital Staff'}
+                          {asg.assignedBy?.fullName || 'Clinic Staff'}
                         </span>
                         <span className="block text-[11px] text-gray-400">
                           {asg.assignedBy?.role === 'MAIN_ADMIN' ? 'Medical Director' : 'Clinic Staff'}
@@ -672,7 +672,7 @@ export const AdminAssignmentsPage = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Prescribe Assessment Battery"
-        subtitle="Assign active psychological evaluations to an admitted hospital patient."
+        subtitle="Assign active psychological evaluations to an admitted clinic patient."
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
@@ -946,7 +946,7 @@ export const AdminAssignmentsPage = () => {
                 {selectedAssignment.patientId?.fullName}
               </p>
               <p className="text-xs text-gray-600">
-                Hospital MRN: <strong className="font-mono">{selectedAssignment.patientId?.patientId}</strong> &bull; Phone: {selectedAssignment.patientId?.phoneNumber}
+                Clinic MRN: <strong className="font-mono">{selectedAssignment.patientId?.patientId}</strong> &bull; Phone: {selectedAssignment.patientId?.phoneNumber}
               </p>
             </div>
 
@@ -976,7 +976,7 @@ export const AdminAssignmentsPage = () => {
               </div>
               <div>
                 <span className="font-semibold block text-gray-700">Prescribed By:</span>
-                {selectedAssignment.assignedBy?.fullName || 'Hospital Staff'}
+                {selectedAssignment.assignedBy?.fullName || 'Clinic Staff'}
               </div>
               {selectedAssignment.revokedAt && (
                 <div>

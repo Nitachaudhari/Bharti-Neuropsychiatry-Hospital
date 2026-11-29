@@ -84,7 +84,7 @@ export const ServicesPage = () => {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-            Comprehensive Hospital Services & Diagnostic Care
+            Comprehensive Clinic Services & Diagnostic Care
           </h1>
           <p className="text-white/95 text-base sm:text-lg leading-relaxed max-w-3xl mx-auto font-medium">
             सर्व प्रकारचे मानसिक, मेंदू, व्यसनाधीनता आणि बाल समस्यांवर डॉ. पराग केशव महाजन (M.D. मानसोपचार) यांच्या मार्गदर्शनाखाली आधुनिक वैद्यकीय उपचार.
@@ -135,7 +135,7 @@ export const ServicesPage = () => {
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
                 {lang === 'mr'
                   ? 'तुम्ही भुसावळ बाहेर राहत असाल किंवा दवाखान्यात येणे शक्य नसेल, तर आता घरात बसूनच थेट डॉ. पराग महाजन यांच्याशी सुरक्षित व्हिडिओ कॉलवर मानसोपचार सल्ला घेऊ शकता.'
-                  : 'Can’t visit our hospital in Bhusawal in person? Book a confidential, direct face-to-face video consultation with Dr. Parag Mahajan and receive your digital prescription online.'}
+                  : 'Can’t visit our clinic in Bhusawal in person? Book a confidential, direct face-to-face video consultation with Dr. Parag Mahajan and receive your digital prescription online.'}
               </p>
 
               {/* Feature Points */}
@@ -167,7 +167,7 @@ export const ServicesPage = () => {
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#00BFA6] hover:bg-[#00a892] text-white font-black text-xs shadow-md transition"
                 >
                   <Phone className="w-4 h-4 text-[#FFD43B]" />
-                  <span>Call Hospital: {APP_CONFIG.PHONE}</span>
+                  <span>Call Clinic: {APP_CONFIG.PHONE}</span>
                 </a>
               </div>
             </div>
@@ -319,7 +319,7 @@ export const ServicesPage = () => {
               </h2>
               <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
                 {lang === 'mr'
-                  ? 'भारती हॉस्पिटलमध्ये डिजिटल ई.ई.जी., बायोफीडबॅक, बुद्धिमत्ता व व्यक्तिमत्त्व मूल्यमापनासाठी अत्याधुनिक उपकरणांची सुविधा उपलब्ध आहे.'
+                  ? 'भारती क्लिनिकमध्ये डिजिटल ई.ई.जी., बायोफीडबॅक, बुद्धिमत्ता व व्यक्तिमत्त्व मूल्यमापनासाठी अत्याधुनिक उपकरणांची सुविधा उपलब्ध आहे.'
                   : 'Equipped with digital video neuro-diagnostic tools, biofeedback apparatus, standardized cognitive tests, and automated psychometric evaluation.'}
               </p>
             </div>
@@ -379,7 +379,7 @@ export const ServicesPage = () => {
         <div className="bg-[#E5F8F4] rounded-3xl p-8 sm:p-10 border-2 border-[#00BFA6]/40 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
             <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b] bg-white px-3 py-1 rounded-full border border-[#00BFA6]/30">
-              Hospital Timings &bull; दवाखाना वेळ
+              Clinic Timings &bull; दवाखाना वेळ
             </span>
             <h3 className="text-xl sm:text-2xl font-black text-[#153C47]">
               OPD: Daily 10:00 AM – 1:00 PM
@@ -395,7 +395,7 @@ export const ServicesPage = () => {
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md"
             >
               <Phone className="w-4 h-4" />
-              <span>Call Hospital: {APP_CONFIG.PHONE}</span>
+              <span>Call Clinic: {APP_CONFIG.PHONE}</span>
             </a>
           </div>
         </div>

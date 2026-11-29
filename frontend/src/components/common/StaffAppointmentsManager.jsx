@@ -468,7 +468,7 @@ export const StaffAppointmentsManager = () => {
 
             <div id="staff-printable-slip" className="p-4 bg-slate-50 border rounded-2xl space-y-3 text-xs sm:text-sm">
               <div className="border-b pb-2">
-                <div className="font-black text-base text-[#153C47]">Bharti Neuropsychiatry Hospital</div>
+                <div className="font-black text-base text-[#153C47]">Bharti Neuropsychiatry Clinic</div>
                 <div className="text-xs text-slate-500">The Mind Solutions Center &bull; Bhusawal, Maharashtra</div>
                 <div className="font-mono font-bold text-xs text-[#00BFA6] mt-1">
                   ID: {slipAppointment.appointmentId} &bull; Type: {slipAppointment.consultationType}

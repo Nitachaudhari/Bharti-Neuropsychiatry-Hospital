@@ -350,7 +350,7 @@ export const AdminStaffPage = () => {
             </span>
           </div>
           <p className="text-sm text-[#52717A] mt-1">
-            Manage authorized hospital personnel, provision accounts, and reset credentials with database audit logging.
+            Manage authorized clinic personnel, provision accounts, and reset credentials with database audit logging.
           </p>
         </div>
 
@@ -464,7 +464,7 @@ export const AdminStaffPage = () => {
         {loading ? (
           <div className="py-16 text-center space-y-3">
             <RefreshCw className="w-8 h-8 text-[#00BFA6] animate-spin mx-auto" />
-            <p className="text-xs font-bold text-[#52717A]">Loading verified hospital staff roster...</p>
+            <p className="text-xs font-bold text-[#52717A]">Loading verified clinic staff roster...</p>
           </div>
         ) : error ? (
           <div className="p-8 text-center space-y-3">
@@ -628,7 +628,7 @@ export const AdminStaffPage = () => {
       <AdminModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
-        title="Register New Hospital Staff Account"
+        title="Register New Clinic Staff Account"
       >
         <form onSubmit={handleAddStaffSubmit} className="space-y-4 text-xs">
           <div className="p-3 rounded-xl bg-[#E5F8F4] border border-[#00BFA6]/30 text-[#153C47]">
@@ -906,7 +906,7 @@ export const AdminStaffPage = () => {
                 type="button"
                 onClick={() =>
                   copyToClipboard(
-                    `Bharti Hospital Staff Portal Credentials\nUsername: ${tempCredsModal.username}\nTemporary Password: ${tempCredsModal.temporaryPassword}\nLogin URL: ${window.location.origin}/login`
+                    `Bharti Clinic Staff Portal Credentials\nUsername: ${tempCredsModal.username}\nTemporary Password: ${tempCredsModal.temporaryPassword}\nLogin URL: ${window.location.origin}/login`
                   )
                 }
                 className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-[#153C47] hover:bg-slate-50 font-bold flex items-center gap-2 cursor-pointer"

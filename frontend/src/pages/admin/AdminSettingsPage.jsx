@@ -29,10 +29,10 @@ export const AdminSettingsPage = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Hospital Profile State (Matches Official Visiting Card & Hospital Identity)
+  // Clinic Profile State (Matches Official Visiting Card & Clinic Identity)
   const [clinicProfile, setClinicProfile] = useState({
-    clinicName: 'Bharti Neuropsychiatry Hospital',
-    hospitalName: 'The Mind Solutions Center & Hospital',
+    clinicName: 'Bharti Neuropsychiatry Clinic',
+    hospitalName: 'The Mind Solutions Center & Clinic',
     doctorName: 'डॉ. पराग केशव महाजन (Dr. Parag Keshav Mahajan)',
     doctorTitleMarathi: 'मानसोपचार तज्ज्ञ',
     doctorTitleEnglish: 'Psychiatrist & De-addiction Specialist',
@@ -77,7 +77,7 @@ export const AdminSettingsPage = () => {
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
-    showToast('Hospital profile and visiting card details saved successfully.');
+    showToast('Clinic profile and visiting card details saved successfully.');
   };
 
   const handleSaveGeneral = (e) => {
@@ -110,14 +110,14 @@ export const AdminSettingsPage = () => {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#153C47] tracking-tight">
-            Hospital & System Settings
+            Clinic & System Settings
           </h1>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E5F8F4] text-[#00BFA6] border border-[#00BFA6]/30">
             Configuration
           </span>
         </div>
         <p className="text-sm text-[#52717A] mt-1">
-          Manage official hospital visiting card data, clinical assessment rules, and administrative preferences.
+          Manage official clinic visiting card data, clinical assessment rules, and administrative preferences.
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export const AdminSettingsPage = () => {
           }`}
         >
           <Building2 className="w-4 h-4" />
-          <span>Hospital Profile</span>
+          <span>Clinic Profile</span>
         </button>
 
         <button
@@ -184,11 +184,11 @@ export const AdminSettingsPage = () => {
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-14 h-14 rounded-2xl bg-white p-2 flex items-center justify-center shrink-0 shadow-xs">
-                  <img src="/logo.png" alt="Hospital Logo" className="w-full h-full object-contain" />
+                  <img src="/logo.png" alt="Clinic Logo" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <span className="text-[11px] font-bold tracking-widest text-[#00BFA6] uppercase">
-                    Official Hospital Identity
+                    Official Clinic Identity
                   </span>
                   <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
                     {clinicProfile.clinicName}
@@ -215,12 +215,12 @@ export const AdminSettingsPage = () => {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs space-y-5">
-            <h3 className="text-base font-bold text-[#153C47]">Official Hospital Identity Details</h3>
+            <h3 className="text-base font-bold text-[#153C47]">Official Clinic Identity Details</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#153C47] mb-1">
-                  Official Hospital Name
+                  Official Clinic Name
                 </label>
                 <input
                   type="text"
@@ -232,7 +232,7 @@ export const AdminSettingsPage = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[#153C47] mb-1">
-                  Center & Hospital Name
+                  Center & Clinic Name
                 </label>
                 <input
                   type="text"
@@ -351,7 +351,7 @@ export const AdminSettingsPage = () => {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white bg-[#00BFA6] hover:bg-[#009b86] shadow-sm shadow-[#00BFA6]/30 transition cursor-pointer text-sm"
               >
                 <Save className="w-4 h-4" />
-                <span>Save Hospital Profile</span>
+                <span>Save Clinic Profile</span>
               </button>
             </div>
           </div>

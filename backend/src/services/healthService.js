@@ -11,7 +11,8 @@ export const getSystemHealth = () => {
   return {
     server: {
       status: 'operational',
-      hospital: 'Bharti Neuropsychiatry Hospital',
+      clinic: 'Bharti Neuropsychiatry Clinic',
+      hospital: 'Bharti Neuropsychiatry Clinic',
       portal: 'Online Psychological Assessment Portal',
       environment: env.NODE_ENV,
       version: '1.0.0-phase1',

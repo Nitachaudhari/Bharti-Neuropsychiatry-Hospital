@@ -170,7 +170,7 @@ export const LoginPage = () => {
         <div className="inline-block p-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-2">
           <img
             src="/logo.png"
-            alt="Bharti Neuropsychiatry Hospital"
+            alt="Bharti Neuropsychiatry Clinic"
             className="h-16 w-auto object-contain rounded-xl"
           />
         </div>
@@ -179,7 +179,7 @@ export const LoginPage = () => {
           <span>{APP_CONFIG.HOSPITAL_NAME}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight">
-          Secure Hospital Portal Sign-In
+          Secure Clinic Portal Sign-In
         </h1>
         <p className="text-[#52717A] text-sm font-medium">
           Select your authorized access area. Credentials and roles are verified server-side.
@@ -207,7 +207,7 @@ export const LoginPage = () => {
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
-                  For patients with credentials issued in-person during clinical consultation at Bharti Neuropsychiatry Hospital.
+                  For patients with credentials issued in-person during clinical consultation at Bharti Neuropsychiatry Clinic.
                 </p>
 
                 <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
@@ -217,7 +217,7 @@ export const LoginPage = () => {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
-                    <span>Credentials issued in-person by hospital staff</span>
+                    <span>Credentials issued in-person by clinic staff</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0" />
@@ -250,7 +250,7 @@ export const LoginPage = () => {
 
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#008e7b]">
-                    Hospital Staff & Leadership
+                    Clinic Staff & Leadership
                   </span>
                   <h2 className="text-2xl font-extrabold text-[#153C47] mt-1">
                     Staff / Admin Login
@@ -258,7 +258,7 @@ export const LoginPage = () => {
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
-                  For Medical Director Dr. Parag Mahajan, clinical psychologists, receptionists, and authorized hospital staff.
+                  For Medical Director Dr. Parag Mahajan, clinical psychologists, receptionists, and authorized clinic staff.
                 </p>
 
                 <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
@@ -268,7 +268,7 @@ export const LoginPage = () => {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
-                    <span>Hospital administration & clinical management</span>
+                    <span>Clinic administration & clinical management</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
@@ -297,7 +297,7 @@ export const LoginPage = () => {
           <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center text-xs text-[#52717A] max-w-2xl mx-auto flex items-center justify-center gap-2 shadow-sm">
             <Info className="w-4 h-4 text-[#00BFA6] shrink-0" />
             <span className="font-medium">
-              Patients cannot self-register online. Accounts are provisioned exclusively by hospital staff during in-person intake.
+              Patients cannot self-register online. Accounts are provisioned exclusively by clinic staff during in-person intake.
             </span>
           </div>
         </div>
@@ -412,7 +412,7 @@ export const LoginPage = () => {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E5F8F4] text-[#008e7b] text-[10px] font-bold border border-[#00BFA6]/30">
               <Stethoscope className="w-3 h-3 text-[#00BFA6]" />
-              <span>Hospital Staff & Administration</span>
+              <span>Clinic Staff & Administration</span>
             </div>
             <h2 className="text-2xl font-extrabold text-[#153C47]">
               Staff & Admin Sign-In
@@ -476,7 +476,7 @@ export const LoginPage = () => {
 
           <div className="pt-4 border-t border-slate-100 text-center space-y-2">
             <span className="text-[11px] text-[#52717A] font-medium block">
-              Internal access strictly restricted to registered hospital personnel.
+              Internal access strictly restricted to registered clinic personnel.
             </span>
             <span className="text-[11px] text-[#52717A] font-medium block">
               Sessions are persisted via encrypted HttpOnly cookies with CSRF defense.
@@ -498,7 +498,7 @@ export const LoginPage = () => {
                 Set Your Personal Password
               </h3>
               <p className="text-xs text-[#52717A] leading-relaxed">
-                Hospital security policy requires changing your temporary password upon first login.
+                Clinic security policy requires changing your temporary password upon first login.
               </p>
             </div>
 

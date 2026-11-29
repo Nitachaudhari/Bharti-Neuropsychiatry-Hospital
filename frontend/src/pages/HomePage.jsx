@@ -219,7 +219,7 @@ export const HomePage = () => {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#009e89] transition shadow-md hover:scale-105 transform active:scale-95"
                 >
                   <Phone className="w-4 h-4 text-[#FFD43B]" />
-                  <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
+                  <span>Call Clinic: {APP_CONFIG.PHONE_DISPLAY}</span>
                 </a>
 
                 <Link
@@ -227,7 +227,7 @@ export const HomePage = () => {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-sm hover:scale-105 transform active:scale-95"
                 >
                   <Stethoscope className="w-4 h-4 text-[#153C47]" />
-                  <span>Our Hospital Services (सर्व सेवा पहा) &rarr;</span>
+                  <span>Our Clinic Services (सर्व सेवा पहा) &rarr;</span>
                 </Link>
               </div>
 
@@ -276,7 +276,7 @@ export const HomePage = () => {
                       <div className="h-14 w-auto p-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm shrink-0">
                         <img
                           src="/logo.png"
-                          alt="The Mind Solutions Center & Hospital"
+                          alt="The Mind Solutions Center & Clinic"
                           className="h-12 w-auto object-contain rounded-xl"
                         />
                       </div>
@@ -285,7 +285,7 @@ export const HomePage = () => {
                           THE MIND SOLUTIONS
                         </span>
                         <h3 className="text-xs font-bold text-[#153C47]">
-                          CENTER & HOSPITAL
+                          CENTER & CLINIC
                         </h3>
                         <p className="text-[11px] text-[#52717A]">Bhusawal, Maharashtra</p>
                       </div>
@@ -392,7 +392,7 @@ export const HomePage = () => {
               className="px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-md hover:scale-105 transform active:scale-95 inline-flex items-center gap-2"
             >
               <Phone className="w-4 h-4" />
-              <span>Call Hospital: {APP_CONFIG.PHONE_DISPLAY}</span>
+              <span>Call Clinic: {APP_CONFIG.PHONE_DISPLAY}</span>
             </a>
             <Link
               to="/services"
@@ -441,7 +441,7 @@ export const HomePage = () => {
                     <strong className="text-[#153C47] font-bold">{APP_CONFIG.DOCTOR_REG_NO}</strong>
                   </div>
                   <div className="flex items-center justify-between py-1">
-                    <span className="text-[#52717A] font-medium">Hospital Center:</span>
+                    <span className="text-[#52717A] font-medium">Clinic Center:</span>
                     <strong className="text-[#153C47] font-bold">{APP_CONFIG.SUB_BRAND}</strong>
                   </div>
                 </div>
@@ -518,7 +518,7 @@ export const HomePage = () => {
 
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#FF684A] bg-[#fff1ee] px-3.5 py-1 rounded-full border border-[#FF684A]/30">
-              Hospital Poster Services &bull; रुग्णालयीन सेवा
+              Clinic Services &bull; क्लिनिक सेवा
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#153C47]">
               Comprehensive Mental Health & Neuropsychiatric Services
@@ -602,7 +602,7 @@ export const HomePage = () => {
               to="/services"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-black text-white bg-[#153C47] hover:bg-[#0f2c34] transition shadow-md hover:scale-105 transform active:scale-95"
             >
-              <span>View All 10 Hospital Poster Categories & Diagnostic Facilities &rarr;</span>
+              <span>View All 10 Clinic Categories & Diagnostic Facilities &rarr;</span>
             </Link>
           </div>
 

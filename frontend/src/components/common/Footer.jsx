@@ -68,7 +68,7 @@ export const Footer = () => {
               <div className="p-1.5 bg-white rounded-2xl shadow-sm shrink-0">
                 <img
                   src="/logo.png"
-                  alt="The Mind Solutions Center & Hospital"
+                  alt="The Mind Solutions Center & Clinic"
                   className="h-11 w-auto object-contain rounded-xl"
                 />
               </div>

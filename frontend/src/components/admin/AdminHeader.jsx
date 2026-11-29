@@ -30,7 +30,7 @@ export const AdminHeader = ({ onOpenMobileMenu, currentTitle }) => {
     if (path.includes('/admin/staff')) return 'Staff Management';
     if (path.includes('/admin/reports')) return 'Results & Clinical Reports';
     if (path.includes('/admin/audit-logs')) return 'Security Audit Logs';
-    if (path.includes('/admin/settings')) return 'Hospital & System Settings';
+    if (path.includes('/admin/settings')) return 'Clinic & System Settings';
     return 'Dashboard Overview';
   };
 

@@ -83,7 +83,7 @@ export const AboutPage = () => {
               <div className="p-1 bg-white rounded-xl border border-slate-200/80 shadow-sm shrink-0">
                 <img
                   src="/logo.png"
-                  alt="The Mind Solutions Center & Hospital"
+                  alt="The Mind Solutions Center & Clinic"
                   className="h-12 w-auto object-contain rounded-lg"
                 />
               </div>

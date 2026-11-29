@@ -24,7 +24,7 @@ export const PatientInfoPage = () => {
       number: '01',
       title: 'Consult Dr. Parag Mahajan',
       titleMarathi: 'डॉक्टरांशी प्रत्यक्ष भेट',
-      description: 'Visit Bharti Neuropsychiatry Hospital during morning OPD hours (10 AM to 1 PM, closed Sat/Tue) or book an evening slot by phone.',
+      description: 'Visit Bharti Neuropsychiatry Clinic during morning OPD hours (10 AM to 1 PM, closed Sat/Tue) or book an evening slot by phone.',
       badge: 'In-Person Consultation',
       badgeColor: 'bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30',
       borderAccent: 'border-t-4 border-t-[#00BFA6]'

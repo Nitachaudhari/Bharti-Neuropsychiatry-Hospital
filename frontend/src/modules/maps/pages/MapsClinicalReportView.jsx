@@ -398,10 +398,10 @@ export const MapsClinicalReportView = () => {
                 </span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight print:text-2xl">
-                Bharti Neuropsychiatry Hospital
+                Bharti Neuropsychiatry Clinic
               </h1>
               <p className="text-sm sm:text-base text-gray-600 font-medium print:text-xs">
-                The Mind Solutions Center & Hospital &bull; Medical Director: <strong className="text-[#153C47]">Dr. Parag Keshav Mahajan (M.D. Psychiatry)</strong>
+                The Mind Solutions Center & Clinic &bull; Medical Director: <strong className="text-[#153C47]">Dr. Parag Keshav Mahajan (M.D. Psychiatry)</strong>
               </p>
               <p className="text-xs text-gray-500 print:text-[10px]">
                 Bhusawal, Jalgaon District, Maharashtra, India &bull; Helpline: +91 91434 30505
@@ -767,8 +767,8 @@ export const MapsClinicalReportView = () => {
           {/* Clinician Signature Section */}
           <div className="pt-6 sm:pt-10 border-t-2 border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 text-xs sm:text-sm text-gray-600 print:pt-4 print:gap-2 print-avoid-break">
             <div className="space-y-1.5">
-              <div className="font-extrabold text-base text-[#153C47]">Bharti Neuropsychiatry Hospital</div>
-              <div className="text-sm">The Mind Solutions Center &bull; Bhusawal, Maharashtra, India</div>
+              <div className="font-extrabold text-base text-[#153C47]">Bharti Neuropsychiatry Clinic</div>
+              <div className="text-sm">The Mind Solutions Center & Clinic &bull; Bhusawal, Maharashtra, India</div>
               <div className="text-xs text-gray-500 font-medium">
                 Official Clinical Psychometry Evaluation Record &bull; Digitally Signed
               </div>

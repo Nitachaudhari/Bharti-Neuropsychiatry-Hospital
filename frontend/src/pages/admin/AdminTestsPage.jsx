@@ -358,7 +358,7 @@ export const AdminTestsPage = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E5F8F4] text-[#008e7b]">
-              Bharti Neuropsychiatry Hospital
+              Bharti Neuropsychiatry Clinic
             </span>
             <span className="text-xs text-gray-500">• Test Management Module</span>
           </div>
@@ -460,7 +460,7 @@ export const AdminTestsPage = () => {
         {loading ? (
           <div className="py-20 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-[#00BFA6] border-t-transparent mb-3"></div>
-            <p className="text-sm text-gray-500 font-medium">Loading hospital assessment registry...</p>
+            <p className="text-sm text-gray-500 font-medium">Loading clinic assessment registry...</p>
           </div>
         ) : error ? (
           <div className="py-16 text-center text-red-500">
@@ -702,7 +702,7 @@ export const AdminTestsPage = () => {
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         title="Register New Assessment Application"
-        subtitle="Connect an independently deployed psychological battery into the hospital registry."
+        subtitle="Connect an independently deployed psychological battery into the clinic registry."
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleAddSubmit} className="space-y-4">

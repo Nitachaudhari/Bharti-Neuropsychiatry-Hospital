@@ -58,7 +58,7 @@ export const AdminDashboardPage = () => {
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F8F4] text-[#008e7b] text-xs font-bold border border-[#00BFA6]/30">
             <Sparkles className="w-3.5 h-3.5 text-[#FFD43B]" />
-            <span>Hospital Administration Console</span>
+            <span>Clinic Administration Console</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#153C47] tracking-tight">
             Welcome, Dr. Parag Mahajan
@@ -247,7 +247,7 @@ export const AdminDashboardPage = () => {
           <AdminEmptyState
             icon={Users}
             title="No Patient Activity Logged"
-            description="Patient records will appear here as in-person registrations occur at hospital reception."
+            description="Patient records will appear here as in-person registrations occur at clinic reception."
             actionText="Open Patient Intake Form"
             onAction={() => navigate('/admin/patients?add=true')}
           />
@@ -324,7 +324,7 @@ export const AdminDashboardPage = () => {
         <div className="p-4 rounded-2xl bg-[#E5F8F4] border border-[#00BFA6]/30 flex items-start gap-3 text-xs text-[#153C47]">
           <Info className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>Clinical Integrity Protocol:</strong> Patients can access and start only assessments authorized and prescribed to them by hospital staff. Test data is protected under medical confidentiality and results are never automatically scored without qualified physician oversight.
+            <strong>Clinical Integrity Protocol:</strong> Patients can access and start only assessments authorized and prescribed to them by clinic staff. Test data is protected under medical confidentiality and results are never automatically scored without qualified physician oversight.
           </p>
         </div>
       </div>

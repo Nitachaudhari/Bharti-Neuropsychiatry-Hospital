@@ -420,7 +420,7 @@ export const StaffDashboardPage = () => {
 
   const copySlip = () => {
     if (!createdSlip) return;
-    const text = `Bharti Neuropsychiatry Hospital — Patient Intake Credentials\nPatient Name: ${createdSlip.fullName || ''}\nPatient MRN / ID: ${createdSlip.patientId}\nUsername: ${createdSlip.username}\nRegistered Mobile: ${createdSlip.phoneNumber}\nTemporary Password: ${createdSlip.initialPassword}\nPortal Login URL: ${window.location.origin}/login\nNotice: Password change required upon first sign-in.`;
+    const text = `Bharti Neuropsychiatry Clinic — Patient Intake Credentials\nPatient Name: ${createdSlip.fullName || ''}\nPatient MRN / ID: ${createdSlip.patientId}\nUsername: ${createdSlip.username}\nRegistered Mobile: ${createdSlip.phoneNumber}\nTemporary Password: ${createdSlip.initialPassword}\nPortal Login URL: ${window.location.origin}/login\nNotice: Password change required upon first sign-in.`;
     navigator.clipboard.writeText(text);
     setSlipCopied(true);
     setTimeout(() => setSlipCopied(false), 3000);
@@ -441,7 +441,7 @@ export const StaffDashboardPage = () => {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-[#E5F8F4] text-[#008e7b] text-[11px] font-bold uppercase px-3 py-1 rounded-full tracking-wider border border-[#00BFA6]/30">
-              Hospital Staff Console
+              Clinic Staff Console
             </span>
             <span className="text-xs text-[#52717A]">
               Staff ID: <strong className="text-[#153C47] font-mono">{user?.staffId || 'BNH-STF-002'}</strong>
@@ -554,7 +554,7 @@ export const StaffDashboardPage = () => {
         <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
           <span className="text-xs font-bold text-[#52717A] uppercase tracking-wider">Total Patients</span>
           <p className="text-2xl font-black text-[#153C47] mt-1">{loading ? '—' : pagination.total}</p>
-          <span className="text-[11px] text-[#52717A]">Hospital MRN Registry</span>
+          <span className="text-[11px] text-[#52717A]">Clinic MRN Registry</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
@@ -587,7 +587,7 @@ export const StaffDashboardPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <h2 className="text-lg font-extrabold text-[#153C47]">
-              Registered Hospital Patients
+              Registered Clinic Patients
             </h2>
             <p className="text-xs text-[#52717A]">
               Patients admitted or registered for psychiatric evaluation and psychological testing.
@@ -683,7 +683,7 @@ export const StaffDashboardPage = () => {
               <thead className="bg-[#F7FBF8] border-b border-slate-100 text-[10px] font-extrabold text-[#52717A] uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Patient Name</th>
-                  <th className="py-3 px-4">Hospital MRN / ID</th>
+                  <th className="py-3 px-4">Clinic MRN / ID</th>
                   <th className="py-3 px-4">Mobile Number</th>
                   <th className="py-3 px-4">Portal Password</th>
                   <th className="py-3 px-4">Demographics</th>
@@ -1366,7 +1366,7 @@ export const StaffDashboardPage = () => {
 
             <div className="p-4 rounded-2xl bg-[#F7FBF8] border border-slate-200 font-mono text-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-[#52717A]">Hospital MRN / ID:</span>
+                <span className="text-[#52717A]">Clinic MRN / ID:</span>
                 <strong className="text-[#00BFA6] text-sm font-bold">{createdSlip.patientId}</strong>
               </div>
               <div className="flex justify-between items-center">

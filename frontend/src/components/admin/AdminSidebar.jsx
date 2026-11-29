@@ -221,7 +221,7 @@ export const AdminSidebar = ({
           <Link
             to="/"
             onClick={onCloseMobile}
-            title="View Public Hospital Website"
+            title="View Public Clinic Website"
             className={`flex items-center justify-center gap-1.5 p-2 rounded-xl text-xs font-bold text-[#52717A] hover:text-[#00BFA6] hover:bg-white border border-transparent hover:border-slate-200 transition ${
               collapsed && !isMobile ? 'w-full' : 'flex-1'
             }`}

@@ -633,7 +633,7 @@ export const KieiAssessmentRunner = () => {
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-100 py-3 text-center text-[11px] text-gray-500">
-        Bharti Neuropsychiatry Hospital &bull; The Mind Solutions Center &bull; Medical Director: Dr. Parag Keshav Mahajan
+        Bharti Neuropsychiatry Clinic &bull; The Mind Solutions Center &bull; Medical Director: Dr. Parag Keshav Mahajan
       </footer>
     </div>
   );

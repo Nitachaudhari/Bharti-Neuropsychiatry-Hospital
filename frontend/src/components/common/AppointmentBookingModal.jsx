@@ -138,7 +138,7 @@ export const AppointmentBookingModal = ({
                 {confirmedAppointment ? 'Appointment Scheduled!' : 'Book Consultation'}
               </h2>
               <p className="text-xs text-slate-300 font-medium">
-                Bharti Neuropsychiatry Hospital &bull; The Mind Solutions Center
+                Bharti Neuropsychiatry Clinic &bull; The Mind Solutions Center
               </p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export const AppointmentBookingModal = ({
                   Appointment Request Received
                 </h3>
                 <p className="text-sm text-slate-600 max-w-md mx-auto">
-                  आपली अपॉइंटमेंट नोंदवली गेली आहे. हॉस्पिटल टीम लवकरच आपल्या मोबाईलवर संपर्क करून वेळ निश्चित करेल.
+                  आपली अपॉइंटमेंट नोंदवली गेली आहे. क्लिनिक टीम लवकरच आपल्या मोबाईलवर संपर्क करून वेळ निश्चित करेल.
                 </p>
               </div>
 
@@ -192,7 +192,7 @@ export const AppointmentBookingModal = ({
                     ) : (
                       <>
                         <Building2 className="w-3.5 h-3.5" />
-                        <span>In-Person Hospital Visit</span>
+                        <span>In-Person Clinic Visit</span>
                       </>
                     )}
                   </div>
@@ -231,14 +231,14 @@ export const AppointmentBookingModal = ({
                   <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-900 space-y-1">
                     <strong className="block font-bold">व्हिडिओ कन्सल्टेशन सूचना:</strong>
                     <p>
-                      हॉस्पिटल प्रतिनिधी आपल्या <strong>{confirmedAppointment.phoneNumber}</strong> या क्रमांकावर संपर्क करतील व अधिकृत व्हिडिओ कॉल लिंक पाठवतील. कृपया कॉलच्या वेळेपूर्वी जुनी प्रिस्क्रिप्शन सोबत ठेवावी.
+                      क्लिनिक प्रतिनिधी आपल्या <strong>{confirmedAppointment.phoneNumber}</strong> या क्रमांकावर संपर्क करतील व अधिकृत व्हिडिओ कॉल लिंक पाठवतील. कृपया कॉलच्या वेळेपूर्वी जुनी प्रिस्क्रिप्शन सोबत ठेवावी.
                     </p>
                   </div>
                 ) : (
                   <div className="p-3 bg-blue-50 rounded-xl border border-blue-200 text-xs text-blue-900 space-y-1">
-                    <strong className="block font-bold">हॉस्पिटल पत्ता व वेळ:</strong>
+                    <strong className="block font-bold">क्लिनिक पत्ता व वेळ:</strong>
                     <p>
-                      भारती न्यूरोसायकियाट्री हॉस्पिटल, सी-२, श्रीराम कॉलनी, भुसावळ (महाराष्ट्र). ओपीडी वेळ: सकाळी १० ते दुपारी १ (शनिवार व मंगळवार बंद).
+                      भारती न्यूरोसायकियाट्री क्लिनिक, सी-२, श्रीराम कॉलनी, भुसावळ (महाराष्ट्र). ओपीडी वेळ: सकाळी १० ते दुपारी १ (शनिवार व मंगळवार बंद).
                     </p>
                   </div>
                 )}
@@ -330,7 +330,7 @@ export const AppointmentBookingModal = ({
                     </div>
                     <div>
                       <div className="font-extrabold text-sm text-[#153C47]">
-                        In-Person Hospital Visit
+                        In-Person Clinic Visit
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         दवाखान्यात प्रत्यक्ष तपासणी (भुसावळ ओपीडी)

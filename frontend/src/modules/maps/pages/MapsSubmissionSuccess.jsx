@@ -26,7 +26,7 @@ export const MapsSubmissionSuccess = () => {
               Assessment Submitted Successfully
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              Your responses for the <strong>MAPS Adult Personality Assessment</strong> have been securely recorded into the Bharti Neuropsychiatry Hospital clinical registry.
+              Your responses for the <strong>MAPS Adult Personality Assessment</strong> have been securely recorded into the Bharti Neuropsychiatry Clinic clinical registry.
             </p>
           </div>
 
@@ -63,7 +63,7 @@ export const MapsSubmissionSuccess = () => {
       </div>
 
       <footer className="bg-white border-t border-slate-100 py-4 text-center text-xs text-gray-500">
-        Bharti Neuropsychiatry Hospital &bull; Medical Director: Dr. Parag Keshav Mahajan
+        Bharti Neuropsychiatry Clinic &bull; Medical Director: Dr. Parag Keshav Mahajan
       </footer>
     </div>
   );

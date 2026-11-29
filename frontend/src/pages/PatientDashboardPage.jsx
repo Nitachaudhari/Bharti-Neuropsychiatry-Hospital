@@ -144,7 +144,7 @@ export const PatientDashboardPage = () => {
               Welcome, {user?.fullName || 'Patient'}
             </h1>
             <p className="text-xs sm:text-sm text-[#52717A]">
-              Bharti Neuropsychiatry Hospital &bull; Medical Director: {APP_CONFIG.DOCTOR_NAME}
+              Bharti Neuropsychiatry Clinic &bull; Medical Director: {APP_CONFIG.DOCTOR_NAME}
             </p>
           </div>
 
@@ -226,10 +226,10 @@ export const PatientDashboardPage = () => {
                   <Brain className="w-7 h-7" />
                 </div>
                 <h3 className="font-extrabold text-[#153C47] text-base">
-                  No assessments have been assigned yet. Please contact hospital staff.
+                  No assessments have been assigned yet. Please contact clinic staff.
                 </h3>
                 <p className="text-xs text-[#52717A] max-w-md mx-auto leading-relaxed font-medium">
-                  Please contact hospital staff (Nita Chaudhari) or attending psychiatrist Dr. Parag Mahajan to have your psychological test battery prescribed.
+                  Please contact clinic staff (Nita Chaudhari) or attending psychiatrist Dr. Parag Mahajan to have your psychological test battery prescribed.
                 </p>
               </div>
             ) : (
@@ -409,7 +409,7 @@ export const PatientDashboardPage = () => {
                   Patient Profile Summary
                 </h3>
                 <p className="text-xs text-[#52717A]">
-                  Confidential hospital intake record
+                  Confidential clinic intake record
                 </p>
               </div>
             </div>
@@ -447,7 +447,7 @@ export const PatientDashboardPage = () => {
 
             <div className="pt-4 border-t border-slate-100">
               <div className="text-[11px] text-[#52717A] space-y-1">
-                <span className="font-bold text-[#153C47] block">Hospital Contact:</span>
+                <span className="font-bold text-[#153C47] block">Clinic Contact:</span>
                 <p>{APP_CONFIG.HOSPITAL_NAME}</p>
                 <p>Phone: <a href={`tel:${APP_CONFIG.PHONE}`} className="text-[#00BFA6] font-bold hover:underline">{APP_CONFIG.PHONE_DISPLAY}</a></p>
                 <p>OPD: 10:00 AM – 1:00 PM (Sat & Tue Closed)</p>

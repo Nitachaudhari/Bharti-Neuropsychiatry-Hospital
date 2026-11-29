@@ -399,7 +399,7 @@ export const AdminReportsPage = () => {
                 <p className="font-bold text-[#153C47] mt-0.5">{selectedReport.patientName}</p>
               </div>
               <div>
-                <span className="text-[#52717A] text-[11px]">Hospital ID</span>
+                <span className="text-[#52717A] text-[11px]">Clinic ID / MRN</span>
                 <p className="font-mono font-bold text-[#153C47] mt-0.5">{selectedReport.patientId}</p>
               </div>
               <div>
@@ -480,7 +480,7 @@ export const AdminReportsPage = () => {
 
             {/* Clinic Details Footer */}
             <div className="text-[11px] text-[#52717A] pt-2 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span>Bharti Neuropsychiatry Hospital • The Mind Solutions Center & Hospital, Bhusawal</span>
+              <span>Bharti Neuropsychiatry Clinic • The Mind Solutions Center & Clinic, Bhusawal</span>
               <span>Reg. No. 2008/10/3670</span>
             </div>
 

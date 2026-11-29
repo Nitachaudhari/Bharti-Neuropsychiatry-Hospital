@@ -112,7 +112,7 @@ export const Header = () => {
             <div className="h-14 w-auto flex items-center justify-center p-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform duration-200 shrink-0">
               <img
                 src="/logo.png"
-                alt="Bharti Neuropsychiatry Hospital"
+                alt="Bharti Neuropsychiatry Clinic"
                 className="h-12 w-auto object-contain rounded-xl"
               />
             </div>
