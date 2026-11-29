@@ -56,172 +56,172 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <Suspense fallback={<ModuleLoadingFallback />}>
-          <Routes>
-            {/* ======================================================== */}
-            {/* PUBLIC WEBSITE ROUTES (Wrapped in Public Layout)         */}
-            {/* ======================================================== */}
-            <Route element={<Layout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/assessments" element={<AssessmentsCatalogPreview />} />
-              <Route path="/patient" element={<PatientInfoPage />} />
-              <Route path="/patient-info" element={<PatientInfoPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/unauthorized" element={<UnauthorizedPage />} />
+            <Routes>
+              {/* ======================================================== */}
+              {/* PUBLIC WEBSITE ROUTES (Wrapped in Public Layout)         */}
+              {/* ======================================================== */}
+              <Route element={<Layout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/assessments" element={<AssessmentsCatalogPreview />} />
+                <Route path="/patient" element={<PatientInfoPage />} />
+                <Route path="/patient-info" element={<PatientInfoPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-              {/* Protected Patient Portal: PATIENT role only */}
+                {/* Protected Patient Portal: PATIENT role only */}
+                <Route
+                  path="/patient/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['PATIENT']}>
+                      <PatientDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Protected Staff & Clinical Console: STAFF or MAIN_ADMIN */}
+                <Route
+                  path="/staff/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
+                      <StaffDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Test Management Module for Staff & Clinical Coordinators */}
+                <Route
+                  path="/staff/tests"
+                  element={
+                    <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
+                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <AdminTestsPage />
+                      </div>
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Test Assignment Module for Staff & Clinical Coordinators */}
+                <Route
+                  path="/staff/assignments"
+                  element={
+                    <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
+                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <AdminAssignmentsPage />
+                      </div>
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Diagnostics: MAIN_ADMIN only */}
+                <Route
+                  path="/admin/diagnostics"
+                  element={
+                    <ProtectedRoute allowedRoles={['MAIN_ADMIN']}>
+                      <SystemStatusPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Catch-All 404 */}
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+
+              {/* ======================================================== */}
+              {/* PSYCHOLOGICAL ASSESSMENT RUNNERS (Unified Internal Modules) */}
+              {/* ======================================================== */}
               <Route
-                path="/patient/dashboard"
+                path="/portal/assessments/maps/:assignmentId"
                 element={
-                  <ProtectedRoute allowedRoles={['PATIENT']}>
-                    <PatientDashboardPage />
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <MapsAssessmentRunner />
                   </ProtectedRoute>
                 }
               />
-
-              {/* Protected Staff & Clinical Console: STAFF or MAIN_ADMIN */}
               <Route
-                path="/staff/dashboard"
+                path="/portal/assessments/maps/success/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <MapsSubmissionSuccess />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/portal/assessments/maps/report/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <MapsClinicalReportView />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/staff/assessments/maps/report/:assignmentId"
                 element={
                   <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
-                    <StaffDashboardPage />
+                    <MapsClinicalReportView />
                   </ProtectedRoute>
                 }
               />
 
-              {/* Test Management Module for Staff & Clinical Coordinators */}
               <Route
-                path="/staff/tests"
+                path="/portal/assessments/kiei/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <KieiAssessmentRunner />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/portal/assessments/kiei/success/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <KieiSubmissionSuccess />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/portal/assessments/kiei/report/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
+                    <KieiClinicalReportView />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/staff/assessments/kiei/report/:assignmentId"
                 element={
                   <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                      <AdminTestsPage />
-                    </div>
+                    <KieiClinicalReportView />
                   </ProtectedRoute>
                 }
               />
 
-              {/* Test Assignment Module for Staff & Clinical Coordinators */}
+              {/* ======================================================== */}
+              {/* ADMIN DASHBOARD (Strictly protected: MAIN_ADMIN only)    */}
+              {/* ======================================================== */}
               <Route
-                path="/staff/assignments"
-                element={
-                  <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                      <AdminAssignmentsPage />
-                    </div>
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Diagnostics: MAIN_ADMIN only */}
-              <Route
-                path="/admin/diagnostics"
                 element={
                   <ProtectedRoute allowedRoles={['MAIN_ADMIN']}>
-                    <SystemStatusPage />
+                    <AdminLayout />
                   </ProtectedRoute>
                 }
-              />
-
-              {/* Catch-All 404 */}
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-
-            {/* ======================================================== */}
-            {/* PSYCHOLOGICAL ASSESSMENT RUNNERS (Unified Internal Modules) */}
-            {/* ======================================================== */}
-            <Route
-              path="/portal/assessments/maps/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <MapsAssessmentRunner />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/assessments/maps/success/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <MapsSubmissionSuccess />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/assessments/maps/report/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <MapsClinicalReportView />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/staff/assessments/maps/report/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
-                  <MapsClinicalReportView />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/portal/assessments/kiei/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <KieiAssessmentRunner />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/assessments/kiei/success/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <KieiSubmissionSuccess />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/portal/assessments/kiei/report/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'STAFF', 'MAIN_ADMIN']}>
-                  <KieiClinicalReportView />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/staff/assessments/kiei/report/:assignmentId"
-              element={
-                <ProtectedRoute allowedRoles={['STAFF', 'MAIN_ADMIN']}>
-                  <KieiClinicalReportView />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* ======================================================== */}
-            {/* ADMIN DASHBOARD (Strictly protected: MAIN_ADMIN only)    */}
-            {/* ======================================================== */}
-            <Route
-              element={
-                <ProtectedRoute allowedRoles={['MAIN_ADMIN']}>
-                  <AdminLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-              <Route path="/admin/patients" element={<AdminPatientsPage />} />
-              <Route path="/admin/tests" element={<AdminTestsPage />} />
-              <Route path="/admin/assignments" element={<AdminAssignmentsPage />} />
-              <Route path="/admin/staff" element={<AdminStaffPage />} />
-              <Route path="/admin/reports" element={<AdminReportsPage />} />
-              <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
-              <Route path="/admin/settings" element={<AdminSettingsPage />} />
-            </Route>
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </AuthProvider>
-  </ErrorBoundary>
+              >
+                <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                <Route path="/admin/patients" element={<AdminPatientsPage />} />
+                <Route path="/admin/tests" element={<AdminTestsPage />} />
+                <Route path="/admin/assignments" element={<AdminAssignmentsPage />} />
+                <Route path="/admin/staff" element={<AdminStaffPage />} />
+                <Route path="/admin/reports" element={<AdminReportsPage />} />
+                <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
+                <Route path="/admin/settings" element={<AdminSettingsPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

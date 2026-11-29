@@ -611,7 +611,7 @@ export const MapsClinicalReportView = () => {
               </div>
             </div>
 
-            <div className="space-y-3.5 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 pt-2 print:grid-cols-2 print:gap-1.5">
               {Array.isArray(profile) && profile.map((dim) => {
                 const sten = dim.stenScore || 5;
                 const level = getStenClassificationLevel(sten);
@@ -631,34 +631,37 @@ export const MapsClinicalReportView = () => {
                     : 'bg-emerald-100 text-emerald-800 border-emerald-300';
 
                 return (
-                  <div key={dim.code} className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#00BFA6]/40 transition space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-mono font-black text-white bg-[#153C47] px-2.5 py-1 rounded-lg">
+                  <div
+                    key={dim.code}
+                    className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#00BFA6]/40 transition space-y-1.5 shadow-2xs print:p-1.5 print:space-y-1 print:rounded-lg"
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[11px] font-mono font-bold text-white bg-[#153C47] px-1.5 py-0.5 rounded shrink-0">
                           {dim.code}
                         </span>
-                        <strong className="text-sm sm:text-base font-bold text-[#153C47]">
+                        <strong className="text-xs sm:text-sm font-bold text-[#153C47] truncate">
                           {localizedName}
                         </strong>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         {isClinician && (
-                          <span className="text-xs font-mono font-semibold text-gray-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                          <span className="text-[10px] font-mono font-semibold text-gray-500 bg-slate-100 px-1.5 py-0.5 rounded">
                             Raw: {dim.rawScore}
                           </span>
                         )}
-                        <span className="text-base sm:text-lg font-black text-[#153C47]">
-                          Sten {sten} / 10
+                        <span className="text-xs sm:text-sm font-extrabold text-[#153C47]">
+                          Sten {sten}/10
                         </span>
-                        <span className={`text-xs font-extrabold uppercase px-3 py-1 rounded-full border ${levelBadgeClass}`}>
+                        <span className={`text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full border ${levelBadgeClass}`}>
                           {level === 'high' ? ui.levelHigh : level === 'low' ? ui.levelLow : ui.levelAverage}
                         </span>
                       </div>
                     </div>
 
                     {/* Sten Bar 1-10 */}
-                    <div className="w-full bg-slate-100 rounded-full h-4 overflow-hidden relative flex items-center">
+                    <div className="w-full bg-slate-100 rounded-full h-2 sm:h-2.5 overflow-hidden relative flex items-center print:h-2">
                       <div
                         className={`h-full ${colorClass} rounded-full transition-all duration-500`}
                         style={{ width: `${Math.max(10, (sten / 10) * 100)}%` }}
