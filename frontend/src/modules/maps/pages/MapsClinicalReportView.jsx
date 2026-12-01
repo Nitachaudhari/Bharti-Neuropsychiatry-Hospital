@@ -108,8 +108,8 @@ export const MapsClinicalReportView = () => {
         }
       } catch (err) {
         if (isMounted) {
-          console.error('Failed to load MAPS report:', err);
-          setError(err.message || 'Could not load MAPS clinical report.');
+          console.error('Failed to load Personality Test report:', err);
+          setError(err.message || 'Could not load Personality Test clinical report.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -126,7 +126,7 @@ export const MapsClinicalReportView = () => {
     return (
       <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-14 h-14 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <h2 className="text-xl font-bold text-[#153C47]">Generating MAPS Clinical Report...</h2>
+        <h2 className="text-xl font-bold text-[#153C47]">Generating Personality Test Report...</h2>
         <p className="text-sm text-gray-500 mt-2">Retrieving standardized 20-factor psychometric profile and clinical scoring</p>
       </div>
     );
@@ -595,7 +595,7 @@ export const MapsClinicalReportView = () => {
                   <span>{ui.dimensionsTableTitle}</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                  {ui.scaleNote} &bull; Standardized Calcutta University & MAPS Norms
+                  {ui.scaleNote} &bull; Standardized Personality Test Norms
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs sm:text-sm font-semibold text-gray-600">

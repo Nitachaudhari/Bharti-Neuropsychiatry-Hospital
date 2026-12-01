@@ -14,7 +14,7 @@ export const SUPPORTED_LANGUAGES = [
 
 export const UI_TRANSLATIONS = {
   en: {
-    testTitle: "MAPS Adult Personality Assessment",
+    testTitle: "Personality Test",
     selectLanguage: "Assessment Language",
     chooseLanguageHeading: "Select Assessment Language",
     chooseLanguageSub: "Choose the language in which you wish to read and answer the 147 questions.",
@@ -35,7 +35,7 @@ export const UI_TRANSLATIONS = {
     uncertain: "UNCERTAIN"
   },
   hi: {
-    testTitle: "एमएपीएस वयस्क व्यक्तित्व मूल्यांकन (MAPS)",
+    testTitle: "व्यक्तित्व परीक्षण (Personality Test)",
     selectLanguage: "परीक्षण की भाषा चुनें",
     chooseLanguageHeading: "कृपया परीक्षण की भाषा चुनें",
     chooseLanguageSub: "वह भाषा चुनें जिसमें आप १४७ प्रश्नों को पढ़ना और उत्तर देना चाहते हैं।",
@@ -56,7 +56,7 @@ export const UI_TRANSLATIONS = {
     uncertain: "अनिश्चित"
   },
   mr: {
-    testTitle: "एमएपीएस प्रौढ व्यक्तिमत्त्व मूल्यमापन (MAPS)",
+    testTitle: "व्यक्तिमत्त्व चाचणी (Personality Test)",
     selectLanguage: "चाचणीची भाषा निवडा",
     chooseLanguageHeading: "कृपया चाचणीची भाषा निवडा",
     chooseLanguageSub: "ज्या भाषेत तुम्हाला १४७ प्रश्न वाचायचे आणि सोडवायचे आहेत ती भाषा निवडा.",

@@ -90,8 +90,8 @@ export const KieiAssessmentRunner = () => {
         }
       } catch (err) {
         if (isMounted) {
-          console.error('Failed to load KIEI session:', err);
-          setError(err.message || 'Could not load KIEI assessment session.');
+          console.error('Failed to load Introvert-Extrovert Test session:', err);
+          setError(err.message || 'Could not load Introvert-Extrovert Test session.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -267,7 +267,7 @@ export const KieiAssessmentRunner = () => {
       }
     } catch (err) {
       console.error('Submit error:', err);
-      setError(err.message || 'Error finalizing KIEI submission.');
+      setError(err.message || 'Error finalizing test submission.');
     } finally {
       setSubmitting(false);
       setShowConfirmModal(false);
@@ -278,8 +278,8 @@ export const KieiAssessmentRunner = () => {
     return (
       <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-12 h-12 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <h2 className="text-lg font-bold text-[#153C47]">Loading K.I.E.I. Assessment...</h2>
-        <p className="text-xs text-gray-500 mt-1">Kundu Introversion Extraversion Inventory (70-Item Battery)</p>
+        <h2 className="text-lg font-bold text-[#153C47]">Loading Introvert-Extrovert Test...</h2>
+        <p className="text-xs text-gray-500 mt-1">Introvert-Extrovert Assessment (70-Item Battery)</p>
       </div>
     );
   }
@@ -318,7 +318,7 @@ export const KieiAssessmentRunner = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30">
-                  K.I.E.I. Inventory
+                  Introvert-Extrovert Test
                 </span>
                 <span className="text-xs text-gray-400">|</span>
                 <span className="text-xs font-semibold text-[#153C47]">
@@ -326,7 +326,7 @@ export const KieiAssessmentRunner = () => {
                 </span>
               </div>
               <h1 className="text-sm sm:text-base font-extrabold text-[#153C47]">
-                {ui.testTitle || 'Introvert–Extrovert Assessment (Kundu 1976)'}
+                {ui.testTitle || 'Introvert-Extrovert Test'}
               </h1>
             </div>
           </div>
@@ -546,7 +546,7 @@ export const KieiAssessmentRunner = () => {
         {/* Question Navigator Sidebar (Visible on desktop / laptop screens) */}
         <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
           <QuestionNavigatorPanel
-            title="K.I.E.I. Item Navigator"
+            title="Question Navigator"
             items={KIEI_QUESTIONS}
             currentIndex={currentIndex}
             onSelectIndex={(idx) => setCurrentIndex(idx)}
@@ -565,7 +565,7 @@ export const KieiAssessmentRunner = () => {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 lg:hidden">
           <div className="w-full max-w-lg max-h-[85vh] overflow-hidden">
             <QuestionNavigatorPanel
-              title="K.I.E.I. Item Navigator"
+              title="Question Navigator"
               items={KIEI_QUESTIONS}
               currentIndex={currentIndex}
               onSelectIndex={(idx) => setCurrentIndex(idx)}
@@ -590,7 +590,7 @@ export const KieiAssessmentRunner = () => {
                 <Send className="w-6 h-6" />
               </div>
               <h3 className="text-center font-extrabold text-[#153C47] text-lg">
-                {ui.reviewTitle || 'Submit K.I.E.I. Assessment'}
+                {ui.reviewTitle || 'Submit Introvert-Extrovert Test'}
               </h3>
               <p className="text-xs text-gray-600 text-center leading-relaxed">
                 {answeredCount < totalQuestions ? (

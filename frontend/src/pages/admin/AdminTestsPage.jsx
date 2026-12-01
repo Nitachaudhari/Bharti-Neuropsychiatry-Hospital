@@ -28,6 +28,7 @@ import {
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
+import { getFriendlyTestName, getFriendlyTestCode, sanitizeTestDescription } from '../../utils/testDisplay';
 import {
   getTests,
   getTestById,
@@ -515,14 +516,14 @@ export const AdminTestsPage = () => {
                           </div>
                           <div>
                             <span className="font-semibold text-[#153C47] block group-hover:text-[#00BFA6] transition">
-                              {test.name}
+                              {getFriendlyTestName(test)}
                             </span>
                             <div className="flex items-center gap-2 mt-0.5">
                               <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                                {test.code}
+                                {getFriendlyTestCode(test)}
                               </span>
                               <span className="text-xs text-gray-500 line-clamp-1 max-w-xs">
-                                {test.shortDescription}
+                                {sanitizeTestDescription(test.shortDescription)}
                               </span>
                             </div>
                           </div>
@@ -1058,8 +1059,8 @@ export const AdminTestsPage = () => {
       <AdminModal
         isOpen={isDetailsModalOpen}
         onClose={() => setIsDetailsModalOpen(false)}
-        title={selectedTest?.name || 'Assessment Details'}
-        subtitle={`Clinical Specifications & Deployment Metadata [${selectedTest?.code}]`}
+        title={selectedTest ? getFriendlyTestName(selectedTest) : 'Assessment Details'}
+        subtitle={`Clinical Specifications & Deployment Metadata [${selectedTest ? getFriendlyTestCode(selectedTest) : ''}]`}
         maxWidth="max-w-2xl"
       >
         {selectedTest && (
@@ -1067,7 +1068,7 @@ export const AdminTestsPage = () => {
             {/* Top Stat Pills */}
             <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 rounded-xl border border-gray-200/60">
               <span className="text-xs font-bold font-mono px-2 py-1 bg-white border border-gray-200 rounded text-gray-700">
-                Code: {selectedTest.code}
+                Code: {getFriendlyTestCode(selectedTest)}
               </span>
               <span className="text-xs px-2.5 py-1 bg-[#E5F8F4] text-[#008e7b] font-medium rounded-full">
                 {selectedTest.category}

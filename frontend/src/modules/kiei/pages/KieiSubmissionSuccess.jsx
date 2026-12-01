@@ -23,10 +23,10 @@ export const KieiSubmissionSuccess = () => {
               Psychometric Battery Completed
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#153C47]">
-              K.I.E.I. Assessment Submitted
+              Introvert-Extrovert Test Submitted
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              Your responses for the <strong>Introvert–Extrovert Assessment (K.I.E.I.)</strong> have been securely transferred to Bharti Neuropsychiatry Clinic.
+              Your responses for the <strong>Introvert-Extrovert Test</strong> have been securely transferred to Bharti Neuropsychiatry Clinic.
             </p>
           </div>
 

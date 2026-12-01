@@ -72,7 +72,7 @@ export function checkAgeNormValidity(age) {
   if (parsedAge < MAPS_CONFIG.ageRange.min || parsedAge > MAPS_CONFIG.ageRange.max) {
     return {
       isValid: false,
-      warning: `The supplied MAPS adult norms cover ages ${MAPS_CONFIG.ageRange.min}–${MAPS_CONFIG.ageRange.max} years. The patient (age ${parsedAge}) is outside the provided norm range.`
+      warning: `The supplied Personality Test norms cover ages ${MAPS_CONFIG.ageRange.min}–${MAPS_CONFIG.ageRange.max} years. The patient (age ${parsedAge}) is outside the provided norm range.`
     };
   }
   return { isValid: true, warning: null };

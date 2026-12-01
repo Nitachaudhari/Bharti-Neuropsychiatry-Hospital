@@ -103,8 +103,8 @@ export const KieiClinicalReportView = () => {
         }
       } catch (err) {
         if (isMounted) {
-          console.error('Failed to load KIEI report:', err);
-          setError(err.message || 'Could not load KIEI clinical report.');
+          console.error('Failed to load Introvert-Extrovert Test report:', err);
+          setError(err.message || 'Could not load Introvert-Extrovert Test report.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -121,7 +121,7 @@ export const KieiClinicalReportView = () => {
     return (
       <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-14 h-14 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <h2 className="text-xl font-bold text-[#153C47]">Generating K.I.E.I. Clinical Report...</h2>
+        <h2 className="text-xl font-bold text-[#153C47]">Generating Introvert-Extrovert Test Report...</h2>
         <p className="text-sm text-gray-500 mt-2">Calculating C-Scale conversion, normative distributions and behavioral guidance</p>
       </div>
     );

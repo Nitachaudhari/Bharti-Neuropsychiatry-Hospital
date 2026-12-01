@@ -118,7 +118,7 @@ const C_SCALE_TABLE = [
     severityLevel: 'Central Population Median (Optimal Balance)',
     interpretation: 'Central population median; characteristic of Ambiversion.',
     detailedExplanation:
-      'The candidate sits directly at the central statistical baseline of the Kundu (1976) standardization sample (Mean 144.88). They demonstrate balanced emotional regulation and behavioral equilibrium between internal reflection and external engagement.',
+      'The candidate sits directly at the central statistical baseline of the standardization sample (Mean 144.88). They demonstrate balanced emotional regulation and behavioral equilibrium between internal reflection and external engagement.',
     dailyLifeImpact:
       'Pragmatic, flexible, and steady. Relates comfortably to both extroverted and introverted peers. Demonstrates healthy tolerance for both group activities and independent tasks.',
     potentialVulnerabilities: [
@@ -342,7 +342,7 @@ function calculateKIEIScore(answersInput) {
 
   // Generate verified psychological interpretation
   const clinicalInterpretation =
-    `The candidate achieved an overall K.I.E.I. Raw Score of ${rawScore} ` +
+    `The candidate achieved an overall Introvert-Extrovert Test Raw Score of ${rawScore} ` +
     `corresponding to C-Scale Point ${matchedCScale.cScale} (${matchedCScale.classification}). ` +
     `${matchedCScale.interpretation} ` +
     `Severity Classification: ${matchedCScale.severityLevel}. ` +

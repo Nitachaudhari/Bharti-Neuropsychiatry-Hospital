@@ -24,6 +24,7 @@ import {
   approveAssignmentReport,
   rejectAssignmentReport
 } from '../../services/assignmentService';
+import { getFriendlyTestName, getFriendlyTestCode } from '../../utils/testDisplay';
 
 export const DoctorAssessmentReviewManager = ({ currentUser }) => {
   const navigate = useNavigate();
@@ -352,9 +353,9 @@ export const DoctorAssessmentReviewManager = ({ currentUser }) => {
 
                       {/* Assessment Test */}
                       <td className="py-3.5 px-4">
-                        <span className="font-bold text-[#153C47] block">{asg.testId?.name || 'Assessment'}</span>
+                        <span className="font-bold text-[#153C47] block">{getFriendlyTestName(asg.testId)}</span>
                         <span className="inline-block mt-0.5 text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold border border-slate-200">
-                          {asg.testId?.code || 'TEST'}
+                          {getFriendlyTestCode(asg.testId)}
                         </span>
                       </td>
 
@@ -481,7 +482,7 @@ export const DoctorAssessmentReviewManager = ({ currentUser }) => {
                 Patient: <strong className="text-slate-900">{selectedAssignment.patientId?.fullName}</strong> (MRN: {selectedAssignment.patientId?.patientId})
               </p>
               <p>
-                Assessment: <strong className="text-slate-900">{selectedAssignment.testId?.name}</strong>
+                Assessment: <strong className="text-slate-900">{getFriendlyTestName(selectedAssignment.testId)}</strong>
               </p>
               <p className="text-[11px] text-slate-500 pt-1 leading-relaxed">
                 {actionType === 'APPROVE'

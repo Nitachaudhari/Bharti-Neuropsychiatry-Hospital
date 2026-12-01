@@ -10,7 +10,7 @@
 
 export const REPORT_UI = {
   en: {
-    reportTitle: "MAPS Adult Personality Assessment",
+    reportTitle: "Personality Test Report",
     reportSubtitle: "Psychometric Evaluation & Detailed Personality Analysis Report",
     candidateDetailsHeading: "Patient Demographics & Test Configuration",
     candidateDetailsAnswerSheet: "Candidate Details & Scoring Summary",
@@ -61,7 +61,7 @@ export const REPORT_UI = {
     diagnosticItem: "Diagnostic (0 pts)"
   },
   mr: {
-    reportTitle: "एमएपीएस प्रौढ व्यक्तिमत्त्व मूल्यमापन (MAPS)",
+    reportTitle: "व्यक्तिमत्त्व चाचणी अहवाल (Personality Test)",
     reportSubtitle: "अधिकृत मानसशास्त्रीय मूल्यमापन आणि सविस्तर व्यक्तिमत्त्व विश्लेषण अहवाल",
     candidateDetailsHeading: "उमेदवाराची माहिती आणि चाचणी तपशील (Patient Demographics)",
     candidateDetailsAnswerSheet: "उमेदवाराचा तपशील आणि गुण सारांश (Candidate Details & Summary)",
@@ -112,7 +112,7 @@ export const REPORT_UI = {
     diagnosticItem: "निदानात्मक प्रश्न (० गुण)"
   },
   hi: {
-    reportTitle: "एमएपीएस वयस्क व्यक्तित्व मूल्यांकन (MAPS)",
+    reportTitle: "व्यक्तित्व परीक्षण रिपोर्ट (Personality Test)",
     reportSubtitle: "आधिकारिक मनोवैज्ञानिक मूल्यांकन एवं विस्तृत व्यक्तित्व विश्लेषण रिपोर्ट",
     candidateDetailsHeading: "उम्मीदवार का विवरण एवं परीक्षण कॉन्फ़िगरेशन",
     candidateDetailsAnswerSheet: "उम्मीदवार विवरण एवं स्कोर सारांश",
@@ -1404,8 +1404,8 @@ export function getLocalizedOverallAnalysis(overallAnalysis, lang = 'en', profil
 
   // 14. Balanced Overall Summary
   const balancedSummary = isMr
-    ? "एमएपीएस प्रौढ व्यक्तिमत्त्व मूल्यमापनानुसार उमेदवाराचे व्यक्तिमत्त्व संतुलित, कार्यक्षम आणि परिस्थितीशी जुळवून घेणारे निष्कर्षित होते."
-    : "एमएपीएस वयस्क व्यक्तित्व मूल्यांकन के अनुसार उम्मीदवार का व्यक्तित्व संतुलित, कार्यकुशल और परिस्थितियों के अनुकूल निष्कर्ष रूप में प्रमाणित होता है।";
+    ? "व्यक्तिमत्त्व चाचणीनुसार उमेदवाराचे व्यक्तिमत्त्व संतुलित, कार्यक्षम आणि परिस्थितीशी जुळवून घेणारे निष्कर्षित होते."
+    : "व्यक्तित्व परीक्षण के अनुसार उम्मीदवार का व्यक्तित्व संतुलित, कार्यकुशल और परिस्थितियों के अनुकूल निष्कर्ष रूप में प्रमाणित होता है।";
 
   return {
     ...overallAnalysis,

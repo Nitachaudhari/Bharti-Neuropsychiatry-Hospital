@@ -266,11 +266,11 @@ export const DIAGNOSTIC_FACILITIES = [
   },
   {
     id: 'personality_assessment',
-    name: 'Personality Assessment (MAPS & KIEI)',
-    nameMarathi: 'सायकोमेट्रिक व्यक्तिमत्त्व चाचणी (MAPS व KIEI)',
+    name: 'Personality & Introvert-Extrovert Tests',
+    nameMarathi: 'सायकोमेट्रिक व्यक्तिमत्त्व व अंतर्मुखता-बहिर्मुखता चाचण्या',
     badge: 'Standardized Psychometry',
-    desc: 'Standardized computerized MAPS 20-Dimension Psychometric Profile and Kundu Introversion-Extraversion Inventory (KIEI) for comprehensive behavioral profiling.',
-    descMarathi: '२०-घटकीय मॅप्स व्यक्तिमत्त्व चाचणी व कुंदू अंतर्मुखता-बहिर्मुखता विश्लेषण, सविस्तर क्लिनिकल अहवालासह.',
+    desc: 'Standardized computerized 20-Dimension Personality Profile test and Introvert-Extrovert test for comprehensive behavioral profiling.',
+    descMarathi: '२०-घटकीय व्यक्तिमत्त्व चाचणी व अंतर्मुखता-बहिर्मुखता विश्लेषण, सविस्तर क्लिनिकल अहवालासह.',
     iconName: 'Layers',
     color: '#D65DB1'
   },

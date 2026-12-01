@@ -26,7 +26,7 @@ export const MapsSubmissionSuccess = () => {
               Assessment Submitted Successfully
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              Your responses for the <strong>MAPS Adult Personality Assessment</strong> have been securely recorded into the Bharti Neuropsychiatry Clinic clinical registry.
+              Your responses for the <strong>Personality Test</strong> have been securely recorded into the Bharti Neuropsychiatry Clinic clinical registry.
             </p>
           </div>
 

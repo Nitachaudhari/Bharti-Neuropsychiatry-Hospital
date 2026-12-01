@@ -21,6 +21,7 @@ import {
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
+import { getFriendlyTestName } from '../../utils/testDisplay';
 
 export const AdminReportsPage = () => {
   // Empty initial reports list - no fabricated test scores or fake clinical approvals (Phase 3 Requirements 2 & 5)
@@ -286,7 +287,7 @@ export const AdminReportsPage = () => {
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-[#153C47] text-xs sm:text-sm">{rep.testName}</div>
+                        <div className="font-semibold text-[#153C47] text-xs sm:text-sm">{getFriendlyTestName(rep.testName)}</div>
                         <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[#E5F8F4] text-[#00BFA6]">
                           {rep.category}
                         </span>
@@ -378,7 +379,7 @@ export const AdminReportsPage = () => {
                   Report ID: {selectedReport.id}
                 </span>
                 <h3 className="text-base font-bold text-[#153C47] mt-0.5">
-                  {selectedReport.testName}
+                  {getFriendlyTestName(selectedReport.testName)}
                 </h3>
                 <p className="text-xs text-[#52717A]">
                   Category: <span className="font-semibold text-[#153C47]">{selectedReport.category}</span>

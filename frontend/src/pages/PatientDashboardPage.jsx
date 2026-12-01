@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { APP_CONFIG } from '../config/constants';
 import { getMyAssignedTests, launchAssignment } from '../services/assignmentService';
+import { sanitizeTestDescription } from '../utils/testDisplay';
 
 export const PatientDashboardPage = () => {
   const { user, logout } = useAuth();
@@ -77,6 +78,20 @@ export const PatientDashboardPage = () => {
     }
 
     return 'OTHER';
+  };
+
+  const getFriendlyTestName = (test) => {
+    const type = getAssessmentType(test);
+    if (type === 'KIEI') return 'Introvert-Extrovert Test';
+    if (type === 'MAPS') return 'Personality Test';
+    return test?.name || 'Psychological Assessment';
+  };
+
+  const getFriendlyTestCode = (test) => {
+    const type = getAssessmentType(test);
+    if (type === 'KIEI') return 'INTRO-EXTRO-TEST';
+    if (type === 'MAPS') return 'PERSONALITY-TEST';
+    return test?.code || 'TEST';
   };
 
   const handleStartTest = async (test) => {
@@ -244,7 +259,7 @@ export const PatientDashboardPage = () => {
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
-                            {test.code}
+                            {getFriendlyTestCode(test)}
                           </span>
                           <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E5F8F4] text-[#008e7b] font-medium">
                             {test.category}
@@ -253,7 +268,7 @@ export const PatientDashboardPage = () => {
                             ⏱ {test.estimatedDuration || '25-30 mins'}
                           </span>
                         </div>
-                        <h3 className="text-base font-bold text-[#153C47]">{test.name}</h3>
+                        <h3 className="text-base font-bold text-[#153C47]">{getFriendlyTestName(test)}</h3>
                       </div>
 
                       {/* Status Badge */}
@@ -276,7 +291,7 @@ export const PatientDashboardPage = () => {
                     </div>
 
                     <p className="text-xs text-gray-600 leading-relaxed">
-                      {test.shortDescription}
+                      {sanitizeTestDescription(test.shortDescription)}
                     </p>
 
                     {test.instructions && (
@@ -284,7 +299,7 @@ export const PatientDashboardPage = () => {
                         <span className="font-bold text-[#008e7b] flex items-center gap-1 text-[11px] uppercase tracking-wider">
                           <Info className="w-3.5 h-3.5" /> Instructions for Patient:
                         </span>
-                        <p className="whitespace-pre-line text-[#153C47]">{test.instructions}</p>
+                        <p className="whitespace-pre-line text-[#153C47]">{sanitizeTestDescription(test.instructions)}</p>
                       </div>
                     )}
 

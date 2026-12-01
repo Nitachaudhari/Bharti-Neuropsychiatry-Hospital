@@ -6,7 +6,7 @@
 
 export const UI_TRANSLATIONS = {
   en: {
-    testTitle: 'K.I.E.I. Personality Assessment',
+    testTitle: 'Introvert-Extrovert Test',
     candidate: 'Candidate',
     questionOf: 'Question',
     ofTotal: 'of 70',
@@ -29,7 +29,7 @@ export const UI_TRANSLATIONS = {
     langLabel: 'Language / भाषा / भाषा:',
   },
   hi: {
-    testTitle: 'के.आई.ई.आई. व्यक्तित्व परीक्षण',
+    testTitle: 'अंतर्मुखता-बहिर्मुखता परीक्षण (Introvert-Extrovert Test)',
     candidate: 'परीक्षार्थी',
     questionOf: 'प्रश्न',
     ofTotal: 'कुल 70 में से',
@@ -52,7 +52,7 @@ export const UI_TRANSLATIONS = {
     langLabel: 'भाषा / Language:',
   },
   mr: {
-    testTitle: 'के.आय.ई.आय. व्यक्तिमत्त्व चाचणी',
+    testTitle: 'अंतर्मुखता-बहिर्मुखता चाचणी (Introvert-Extrovert Test)',
     candidate: 'परीक्षार्थी',
     questionOf: 'प्रश्न',
     ofTotal: 'एकूण 70 पैकी',

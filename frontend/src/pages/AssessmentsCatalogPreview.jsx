@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { APP_CONFIG } from '../config/constants';
+import { getFriendlyTestName, sanitizeTestDescription } from '../utils/testDisplay';
 
 export const AssessmentsCatalogPreview = () => {
   const [tests, setTests] = useState([]);
@@ -108,7 +109,7 @@ export const AssessmentsCatalogPreview = () => {
                 Clinical Access Protocol
               </h3>
               <p className="text-xs text-[#52717A] leading-relaxed max-w-2xl font-medium">
-                These assessment descriptions are published for informational purposes. To undertake an assessment, a patient must be registered by hospital medical staff and assigned the test under clinical supervision.
+                These assessment descriptions are published for informational purposes. To undertake an assessment, a patient must be registered by clinic medical staff and assigned the test under clinical supervision.
               </p>
             </div>
           </div>
@@ -189,7 +190,7 @@ export const AssessmentsCatalogPreview = () => {
                 Active Assessment Catalog Registry
               </h3>
               <p className="text-xs text-[#52717A] mt-0.5 font-medium">
-                Real-time registry synced with hospital assessment servers.
+                Real-time registry synced with clinic assessment servers.
               </p>
             </div>
             <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#f2faed] text-[#66b43e] border border-[#75C94B]/30">
@@ -206,8 +207,8 @@ export const AssessmentsCatalogPreview = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {tests.map((t, i) => (
                 <div key={i} className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-                  <h4 className="text-xs font-bold text-[#153C47]">{t.name || t.title}</h4>
-                  <p className="text-[11px] text-[#52717A] leading-normal">{t.description}</p>
+                  <h4 className="text-xs font-bold text-[#153C47]">{getFriendlyTestName(t)}</h4>
+                  <p className="text-[11px] text-[#52717A] leading-normal">{sanitizeTestDescription(t.description || t.shortDescription)}</p>
                   <div className="pt-2 flex items-center justify-between text-[10px]">
                     <span className="text-[#00BFA6] font-bold">{t.category || 'General'}</span>
                     <span className="text-[#52717A]">Active in Portal</span>

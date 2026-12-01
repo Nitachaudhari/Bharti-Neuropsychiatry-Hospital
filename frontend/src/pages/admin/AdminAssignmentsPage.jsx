@@ -25,6 +25,7 @@ import {
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
+import { getFriendlyTestName, getFriendlyTestCode } from '../../utils/testDisplay';
 import {
   getAssignments,
   createAssignment,
@@ -345,7 +346,7 @@ export const AdminAssignmentsPage = () => {
               <option value="ALL">All Psychological Tests</option>
               {availableTests.map((t) => (
                 <option key={t._id} value={t._id}>
-                  {t.name}
+                  {getFriendlyTestName(t)}
                 </option>
               ))}
             </select>
@@ -476,10 +477,10 @@ export const AdminAssignmentsPage = () => {
                           <Brain className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
                           <div>
                             <span className="font-medium text-[#153C47] block">
-                              {asg.testId?.name || 'Assessment'}
+                              {getFriendlyTestName(asg.testId)}
                             </span>
                             <span className="text-[11px] text-gray-500 font-mono">
-                              {asg.testId?.code} &bull; {asg.testId?.category}
+                              {getFriendlyTestCode(asg.testId)} &bull; {asg.testId?.category}
                             </span>
                           </div>
                         </div>
@@ -745,9 +746,9 @@ export const AdminAssignmentsPage = () => {
                           {isChecked && <Check className="w-3 h-3" />}
                         </div>
                         <div>
-                          <span className="font-semibold text-xs block">{t.name}</span>
+                          <span className="font-semibold text-xs block">{getFriendlyTestName(t)}</span>
                           <span className="text-[11px] text-gray-500">
-                            {t.code} &bull; {t.category} &bull; {t.estimatedDuration || '25-30 mins'}
+                            {getFriendlyTestCode(t)} &bull; {t.category} &bull; {t.estimatedDuration || '25-30 mins'}
                           </span>
                         </div>
                       </div>
@@ -954,10 +955,10 @@ export const AdminAssignmentsPage = () => {
             <div className="p-3 bg-white rounded-xl border border-gray-200 space-y-1">
               <span className="text-[11px] font-bold text-gray-500 uppercase">Assessment Battery</span>
               <p className="font-semibold text-sm text-[#153C47]">
-                {selectedAssignment.testId?.name}
+                {getFriendlyTestName(selectedAssignment.testId)}
               </p>
               <p className="text-xs text-gray-600">
-                Code: <strong className="font-mono">{selectedAssignment.testId?.code}</strong> &bull; Category: {selectedAssignment.testId?.category}
+                Code: <strong className="font-mono">{getFriendlyTestCode(selectedAssignment.testId)}</strong> &bull; Category: {selectedAssignment.testId?.category}
               </p>
               <p className="text-xs text-gray-500">
                 Duration: {selectedAssignment.testId?.estimatedDuration || '25-30 mins'} &bull; Version: v{selectedAssignment.testId?.version || '1.0.0'}

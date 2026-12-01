@@ -86,8 +86,8 @@ export const MapsAssessmentRunner = () => {
         }
       } catch (err) {
         if (isMounted) {
-          console.error('Failed to load MAPS attempt:', err);
-          setError(err.message || 'Could not load MAPS assessment attempt.');
+          console.error('Failed to load assessment attempt:', err);
+          setError(err.message || 'Could not load Personality Test attempt.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -265,7 +265,7 @@ export const MapsAssessmentRunner = () => {
     return (
       <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-12 h-12 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <h2 className="text-lg font-bold text-[#153C47]">Loading MAPS Adult Assessment...</h2>
+        <h2 className="text-lg font-bold text-[#153C47]">Loading Personality Test...</h2>
         <p className="text-xs text-gray-500 mt-1">Preparing your psychometric evaluation battery</p>
       </div>
     );
@@ -305,7 +305,7 @@ export const MapsAssessmentRunner = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30">
-                  MAPS Adult Psychometry
+                  Personality Assessment
                 </span>
                 <span className="text-xs text-gray-400">|</span>
                 <span className="text-xs font-semibold text-[#153C47]">
@@ -313,7 +313,7 @@ export const MapsAssessmentRunner = () => {
                 </span>
               </div>
               <h1 className="text-sm sm:text-base font-extrabold text-[#153C47]">
-                MAPS Adult Personality Assessment
+                Personality Test
               </h1>
             </div>
           </div>
@@ -529,7 +529,7 @@ export const MapsAssessmentRunner = () => {
         {/* Question Navigator Sidebar (Visible on desktop / laptop screens) */}
         <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
           <QuestionNavigatorPanel
-            title="MAPS Question Navigator"
+            title="Question Navigator"
             items={MAPS_QUESTIONS}
             currentIndex={currentIndex}
             onSelectIndex={(idx) => setCurrentIndex(idx)}
@@ -548,7 +548,7 @@ export const MapsAssessmentRunner = () => {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 lg:hidden">
           <div className="w-full max-w-lg max-h-[85vh] overflow-hidden">
             <QuestionNavigatorPanel
-              title="MAPS Question Navigator"
+              title="Question Navigator"
               items={MAPS_QUESTIONS}
               currentIndex={currentIndex}
               onSelectIndex={(idx) => setCurrentIndex(idx)}
