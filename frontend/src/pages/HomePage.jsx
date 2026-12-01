@@ -313,7 +313,7 @@ export const HomePage = () => {
                   </div>
 
                   {/* Visual: Glowing Brain with "Your Mental Health Matters" */}
-                  <div className="relative rounded-2xl bg-gradient-to-r from-[#153C47] to-[#1e4d5b] text-white p-4 text-center overflow-hidden">
+                  <div className="relative rounded-2xl bg-[#153C47] bg-gradient-to-r from-[#153C47] to-[#1e4d5b] text-white p-4 text-center overflow-hidden">
                     <div className="relative z-10 space-y-1">
                       <p className="text-xs text-[#FFD43B] font-bold uppercase tracking-widest">
                         Clinic Motto
@@ -368,7 +368,7 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 1.5 NEW FEATURE: VIDEO CONSULTATION SPOTLIGHT BANNER         */}
       {/* ============================================================ */}
-      <section className="bg-linear-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] text-white py-10 px-4 sm:px-6 lg:px-8 border-b-4 border-[#00BFA6]">
+      <section className="bg-[#153C47] bg-gradient-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] text-white py-10 px-4 sm:px-6 lg:px-8 border-b-4 border-[#00BFA6]">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center lg:text-left max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00BFA6] text-white text-xs font-black uppercase tracking-wider">

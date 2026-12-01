@@ -440,7 +440,7 @@ export const KieiClinicalReportView = () => {
           {/* ======================================================== */}
           {/* C-SCALE STANDARDIZED DIAGNOSTIC DISPOSITION CARD         */}
           {/* ======================================================== */}
-          <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 bg-linear-to-br from-slate-50 via-white to-[#E5F8F4]/30 space-y-4 sm:space-y-6 shadow-xs print:p-3 print:space-y-2 print:rounded-xl print-avoid-break">
+          <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-50 bg-gradient-to-br from-slate-50 via-white to-[#E5F8F4]/30 space-y-4 sm:space-y-6 shadow-sm print:p-3 print:space-y-2 print:rounded-xl print-avoid-break">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 border-b border-slate-200/80 pb-4 sm:pb-6 print:pb-2">
               <div className="space-y-1">
                 <span className="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider text-slate-500 block">

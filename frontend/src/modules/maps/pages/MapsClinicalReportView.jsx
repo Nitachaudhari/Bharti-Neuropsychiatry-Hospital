@@ -461,7 +461,7 @@ export const MapsClinicalReportView = () => {
           {/* ======================================================== */}
           {/* AI CLINICAL DIAGNOSTIC TOOLS & MULTI-AXIS MATRIX         */}
           {/* ======================================================== */}
-          <div className="space-y-4 p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-linear-to-br from-[#E5F8F4]/40 via-white to-slate-50 border border-[#00BFA6]/30 shadow-xs print:p-2.5 print:space-y-2 print-avoid-break">
+          <div className="space-y-4 p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#E5F8F4]/30 bg-gradient-to-br from-[#E5F8F4]/40 via-white to-slate-50 border border-[#00BFA6]/30 shadow-sm print:p-2.5 print:space-y-2 print-avoid-break">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#00BFA6]/20 pb-4 print:pb-2">
               <div className="flex items-center gap-2.5">
                 <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#00BFA6]" />

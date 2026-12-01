@@ -14,33 +14,33 @@ export const UnauthorizedPage = () => {
 
   return (
     <div className="max-w-md mx-auto px-4 py-20 text-center space-y-6">
-      <div className="w-16 h-16 rounded-2xl bg-brand-coral-50 text-brand-coral flex items-center justify-center mx-auto border border-brand-coral/30 shadow-fresh">
+      <div className="w-16 h-16 rounded-2xl bg-[#fff1ee] text-[#FF684A] flex items-center justify-center mx-auto border border-[#FF684A]/30 shadow-fresh">
         <ShieldAlert className="w-8 h-8" />
       </div>
 
       <div className="space-y-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-brand-coral bg-brand-coral-50 px-3 py-1 rounded-full border border-brand-coral/30">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#FF684A] bg-[#fff1ee] px-3 py-1 rounded-full border border-[#FF684A]/30">
           HTTP 403 Forbidden
         </span>
-        <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight">
+        <h1 className="text-2xl font-extrabold text-[#153C47] tracking-tight">
           Clinical Access Restricted
         </h1>
-        <p className="text-xs text-brand-dark-muted leading-relaxed max-w-sm mx-auto">
-          Your current account role <strong className="font-mono text-brand-teal font-bold">[{user?.role || 'Guest'}]</strong> does not possess the permissions required to view this hospital portal section.
+        <p className="text-xs text-[#52717A] leading-relaxed max-w-sm mx-auto">
+          Your current account role <strong className="font-mono text-[#008e7b] font-bold">[{user?.role || 'Guest'}]</strong> does not possess the permissions required to view this clinic portal section.
         </p>
       </div>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <Link
           to={getFallbackDashboard()}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-brand-teal text-white text-xs font-bold hover:bg-brand-teal-hover transition shadow-teal-glow hover:scale-105 transform"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#00BFA6] text-white text-xs font-bold hover:bg-[#00a892] transition shadow-teal-glow hover:scale-105 transform"
         >
-          <ArrowLeft className="w-4 h-4 text-brand-yellow" />
+          <ArrowLeft className="w-4 h-4 text-[#FFD43B]" />
           <span>Return to Your Dashboard</span>
         </Link>
         <Link
           to="/"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white border border-slate-200 text-brand-dark text-xs font-bold hover:bg-brand-fresh transition shadow-fresh"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white border border-slate-200 text-[#153C47] text-xs font-bold hover:bg-[#F7FBF8] transition shadow-fresh"
         >
           <span>Portal Home</span>
         </Link>

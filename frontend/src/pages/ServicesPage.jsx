@@ -117,7 +117,7 @@ export const ServicesPage = () => {
       {/* 2. PROMINENT VIDEO CONSULTATION HERO CARD */}
       {/* ============================================================ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="bg-linear-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] rounded-3xl p-6 sm:p-10 text-white shadow-xl border-2 border-[#00BFA6]/40 relative overflow-hidden">
+        <div className="bg-[#153C47] bg-gradient-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] rounded-3xl p-6 sm:p-10 text-white shadow-xl border-2 border-[#00BFA6]/40 relative overflow-hidden">
           {/* Subtle background glow */}
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#00BFA6]/10 blur-3xl pointer-events-none"></div>
 

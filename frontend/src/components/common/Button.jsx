@@ -13,10 +13,10 @@ export const Button = ({
   const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-hospital-navy-900 text-white hover:bg-hospital-navy-800 focus:ring-hospital-navy-900 shadow-sm',
-    teal: 'bg-hospital-teal-600 text-white hover:bg-hospital-teal-700 focus:ring-hospital-teal-500 shadow-sm',
-    outline: 'border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 focus:ring-hospital-teal-500',
-    ghost: 'text-slate-600 hover:text-hospital-navy-900 hover:bg-slate-100 focus:ring-slate-400'
+    primary: 'bg-[#153C47] text-white hover:bg-[#0f2c34] focus:ring-[#153C47] shadow-sm',
+    teal: 'bg-[#00BFA6] text-white hover:bg-[#009b86] focus:ring-[#00BFA6] shadow-sm',
+    outline: 'border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 focus:ring-[#00BFA6]',
+    ghost: 'text-slate-600 hover:text-[#153C47] hover:bg-slate-100 focus:ring-slate-400'
   };
 
   const sizes = {

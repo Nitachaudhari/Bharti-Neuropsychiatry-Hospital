@@ -56,10 +56,10 @@ export const SystemStatusPage = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-hospital-teal-700 bg-hospital-teal-50 px-3 py-1 rounded-full border border-hospital-teal-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b] bg-[#E5F8F4] px-3 py-1 rounded-full border border-[#00BFA6]/30">
             Phase 1 Diagnostics
           </span>
-          <h1 className="text-3xl font-extrabold text-hospital-navy-950 mt-3 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-[#153C47] mt-3 tracking-tight">
             System Telemetry & Health Monitor
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -70,7 +70,7 @@ export const SystemStatusPage = () => {
         <button
           onClick={fetchHealth}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-hospital-navy-900 text-white text-xs font-semibold hover:bg-hospital-navy-800 transition-colors shadow-sm disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#153C47] text-white text-xs font-semibold hover:bg-[#0f2c34] transition-colors shadow-sm disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{loading ? 'Querying API...' : 'Run Diagnostics Ping'}</span>
@@ -105,25 +105,25 @@ export const SystemStatusPage = () => {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
                 <span className="text-slate-400 block mb-1">Environment</span>
-                <span className="font-semibold text-hospital-navy-900 uppercase">
+                <span className="font-semibold text-[#153C47] uppercase">
                   {healthData?.server?.environment || '—'}
                 </span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
                 <span className="text-slate-400 block mb-1">Node.js Engine</span>
-                <span className="font-semibold text-hospital-navy-900">
+                <span className="font-semibold text-[#153C47]">
                   {healthData?.server?.nodeVersion || '—'}
                 </span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
                 <span className="text-slate-400 block mb-1">Process Uptime</span>
-                <span className="font-semibold text-hospital-navy-900">
+                <span className="font-semibold text-[#153C47]">
                   {healthData?.server?.uptimeSeconds ? `${healthData.server.uptimeSeconds} seconds` : '—'}
                 </span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
                 <span className="text-slate-400 block mb-1">Process Memory (RSS)</span>
-                <span className="font-semibold text-hospital-navy-900">
+                <span className="font-semibold text-[#153C47]">
                   {healthData?.server?.memory?.processRssBytes ? formatBytes(healthData.server.memory.processRssBytes) : '—'}
                 </span>
               </div>
@@ -160,26 +160,26 @@ export const SystemStatusPage = () => {
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-100 text-xs space-y-2">
               <div className="flex justify-between">
                 <span className="text-slate-500">Mongoose State:</span>
-                <span className="font-semibold text-hospital-navy-900 font-mono">
+                <span className="font-semibold text-[#153C47] font-mono">
                   {healthData?.database?.status || 'disconnected'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Configured in .env:</span>
-                <span className="font-semibold text-hospital-navy-900">
+                <span className="font-semibold text-[#153C47]">
                   {healthData?.database?.configured ? 'Yes' : 'No (Pending User Credentials)'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Cluster Host:</span>
-                <span className="font-semibold text-hospital-navy-900">
+                <span className="font-semibold text-[#153C47]">
                   {healthData?.database?.host || 'None (Template Stage)'}
                 </span>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-hospital-teal-50/70 border border-hospital-teal-200 text-xs text-hospital-teal-900 leading-relaxed">
-              <strong>Objective 5 Compliance:</strong> The database architecture is active and prepared. Per strict Phase 1 requirements, no false positive connection is claimed until your real MongoDB Atlas credentials are provided in <code className="bg-white px-1 py-0.5 rounded text-hospital-teal-800">backend/.env</code>.
+            <div className="p-3 rounded-lg bg-[#E5F8F4] border border-[#00BFA6]/30 text-xs text-[#153C47] leading-relaxed">
+              <strong>Objective 5 Compliance:</strong> The database architecture is active and prepared. Per strict Phase 1 requirements, no false positive connection is claimed until your real MongoDB Atlas credentials are provided in <code className="bg-white px-1 py-0.5 rounded text-[#008e7b]">backend/.env</code>.
             </div>
           </div>
         </Card>
@@ -195,9 +195,9 @@ export const SystemStatusPage = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Last query timestamp: {lastRefreshed ? lastRefreshed.toLocaleString() : 'Pending'}</span>
-            <span className="font-mono text-hospital-teal-700">HTTP 200 OK</span>
+            <span className="font-mono text-[#008e7b]">HTTP 200 OK</span>
           </div>
-          <pre className="p-4 rounded-xl bg-hospital-navy-950 text-hospital-teal-300 font-mono text-xs overflow-x-auto border border-hospital-navy-800 max-h-80 leading-relaxed">
+          <pre className="p-4 rounded-xl bg-[#153C47] text-[#E5F8F4] font-mono text-xs overflow-x-auto border border-[#0f2c34] max-h-80 leading-relaxed">
             {healthData ? JSON.stringify(healthData, null, 2) : error ? JSON.stringify({ error }, null, 2) : 'Querying backend...'}
           </pre>
         </div>

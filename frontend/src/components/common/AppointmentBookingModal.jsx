@@ -124,7 +124,7 @@ export const AppointmentBookingModal = ({
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-6">
         
         {/* Modal Top Bar */}
-        <div className="bg-linear-to-r from-[#153C47] to-[#1e5261] px-6 py-5 text-white flex items-center justify-between">
+        <div className="bg-[#153C47] bg-gradient-to-r from-[#153C47] to-[#1e5261] px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#00BFA6]/20 flex items-center justify-center border border-[#00BFA6]/30">
               {consultationType === 'VIDEO_CONSULTATION' ? (

@@ -75,23 +75,23 @@ export const RegisterPage = () => {
       
       {/* Brand Header */}
       <div className="text-center space-y-2 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-hospital-teal-500 to-hospital-purple-600 text-white flex items-center justify-center mx-auto shadow-md">
+        <div className="w-12 h-12 rounded-2xl bg-[#00BFA6] bg-gradient-to-tr from-[#00BFA6] to-[#153C47] text-white flex items-center justify-center mx-auto shadow-md">
           <Activity className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-extrabold text-hospital-navy-950 tracking-tight">
+        <h1 className="text-2xl font-extrabold text-[#153C47] tracking-tight">
           Staff Patient Onboarding
         </h1>
         <p className="text-xs text-slate-500 font-medium">
-          Authorized hospital personnel patient registration console
+          Authorized clinic personnel patient registration console
         </p>
       </div>
 
-      <div className="mb-6 p-4 rounded-2xl bg-hospital-purple-50 border border-hospital-purple-200 text-xs text-hospital-purple-900 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-hospital-purple-600 shrink-0 mt-0.5" />
+      <div className="mb-6 p-4 rounded-2xl bg-[#E5F8F4] border border-[#00BFA6]/30 text-xs text-[#153C47] flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-[#008e7b] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-bold">Hospital Registration Policy</p>
-          <p className="text-[11px] text-hospital-purple-800 leading-relaxed">
-            Public patient self-registration is closed. Only authorized hospital receptionists and clinicians create patient accounts.
+          <p className="font-bold">Clinic Registration Policy</p>
+          <p className="text-[11px] text-[#52717A] leading-relaxed">
+            Public patient self-registration is closed. Only authorized clinic receptionists and clinicians create patient accounts.
           </p>
         </div>
       </div>
@@ -108,7 +108,7 @@ export const RegisterPage = () => {
       <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-7 space-y-4">
         
         <div>
-          <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+          <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
             Full Legal Name <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
@@ -119,14 +119,14 @@ export const RegisterPage = () => {
               placeholder="e.g. Ramesh Kumar"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-slate-50/50"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-slate-50/50"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Mobile Number <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -138,13 +138,13 @@ export const RegisterPage = () => {
                 placeholder="10-digit number"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-slate-50/50"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-slate-50/50"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Email Address <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <div className="relative">
@@ -154,7 +154,7 @@ export const RegisterPage = () => {
                 placeholder="patient@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-slate-50/50"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-slate-50/50"
               />
             </div>
           </div>
@@ -162,13 +162,13 @@ export const RegisterPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Gender
             </label>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-white"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-white"
             >
               <option value="male">Male</option>
               <option value="female">Female</option>
@@ -177,7 +177,7 @@ export const RegisterPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Date of Birth <span className="text-slate-400 font-normal">(Norming)</span>
             </label>
             <div className="relative">
@@ -186,7 +186,7 @@ export const RegisterPage = () => {
                 type="date"
                 value={dateOfBirth}
                 onChange={(e) => setDateOfBirth(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-white"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-white"
               />
             </div>
           </div>
@@ -194,7 +194,7 @@ export const RegisterPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Password <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -205,13 +205,13 @@ export const RegisterPage = () => {
                 placeholder="At least 6 chars"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-slate-50/50"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-slate-50/50"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-hospital-navy-950 mb-1.5">
+            <label className="block text-xs font-semibold text-[#153C47] mb-1.5">
               Confirm Password <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -222,7 +222,7 @@ export const RegisterPage = () => {
                 placeholder="Re-enter password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-hospital-teal-500 bg-slate-50/50"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#00BFA6] bg-slate-50/50"
               />
             </div>
           </div>
@@ -231,14 +231,14 @@ export const RegisterPage = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-hospital-teal-500 to-hospital-purple-600 hover:from-hospital-teal-400 hover:to-hospital-purple-500 text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+          className="w-full py-3 px-4 rounded-xl bg-[#00BFA6] hover:bg-[#00a892] text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
         >
           <span>{loading ? 'Creating Record...' : 'Complete Patient Account Onboarding'}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
 
         <div className="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
-          <Link to="/login" className="font-semibold text-hospital-navy-900 hover:underline">
+          <Link to="/login" className="font-semibold text-[#153C47] hover:underline">
             Return to Portal Sign-In
           </Link>
         </div>

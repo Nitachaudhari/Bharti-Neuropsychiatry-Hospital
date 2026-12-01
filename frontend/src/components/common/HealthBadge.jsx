@@ -37,14 +37,14 @@ export const HealthBadge = () => {
               error ? 'bg-red-500' : 'bg-emerald-500'
             }`}></span>
           </span>
-          <h3 className="text-sm font-bold text-hospital-navy-900 tracking-tight">
+          <h3 className="text-sm font-bold text-[#153C47] tracking-tight">
             Gateway Telemetry Status
           </h3>
         </div>
         <button
           onClick={checkHealth}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-xs text-hospital-teal-700 hover:text-hospital-teal-800 font-medium px-2.5 py-1 rounded-md bg-hospital-teal-50 hover:bg-hospital-teal-100 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 text-xs text-[#008e7b] hover:text-[#153C47] font-medium px-2.5 py-1 rounded-md bg-[#E5F8F4] hover:bg-[#ccf2eb] transition-colors disabled:opacity-50"
           title="Refresh health check"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -57,7 +57,7 @@ export const HealthBadge = () => {
         <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-hospital-navy-700" />
+              <Server className="w-3.5 h-3.5 text-[#153C47]" />
               API Server
             </span>
             {error ? (
@@ -87,7 +87,7 @@ export const HealthBadge = () => {
         <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-hospital-navy-700" />
+              <Database className="w-3.5 h-3.5 text-[#153C47]" />
               Database (MongoDB)
             </span>
             {health?.database?.isConnected ? (
@@ -115,7 +115,7 @@ export const HealthBadge = () => {
       </div>
 
       <div className="mt-3 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>Verified Endpoint: <code className="bg-slate-100 px-1 py-0.5 rounded text-hospital-navy-800">GET /api/health</code></span>
+        <span>Verified Endpoint: <code className="bg-slate-100 px-1 py-0.5 rounded text-[#153C47]">GET /api/health</code></span>
         {health?.server?.timestamp && (
           <span>Last sync: {new Date(health.server.timestamp).toLocaleTimeString()}</span>
         )}
