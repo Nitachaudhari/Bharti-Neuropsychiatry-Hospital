@@ -78,7 +78,8 @@ app.use(csrfProtection);
 // 8. Base Root Route
 app.get('/', (req, res) => {
   res.json({
-    hospital: 'Bharti Neuropsychiatry Hospital',
+    clinic: 'Bharti Neuropsychiatry Clinic',
+    hospital: 'Bharti Neuropsychiatry Clinic',
     portal: 'Online Psychological Assessment Portal API',
     status: 'online',
     version: '1.0.0-phase4',

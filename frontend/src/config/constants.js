@@ -1,6 +1,6 @@
 export const APP_CONFIG = Object.freeze({
-  HOSPITAL_NAME: import.meta.env.VITE_HOSPITAL_NAME || 'Bharti Neuropsychiatry Clinic',
-  CLINIC_NAME: import.meta.env.VITE_HOSPITAL_NAME || 'Bharti Neuropsychiatry Clinic',
+  HOSPITAL_NAME: import.meta.env.VITE_CLINIC_NAME || 'Bharti Neuropsychiatry Clinic',
+  CLINIC_NAME: import.meta.env.VITE_CLINIC_NAME || 'Bharti Neuropsychiatry Clinic',
   SUB_BRAND: 'The Mind Solutions Center & Clinic',
   TAGLINE: 'Your Mental Health Matters',
   DOCTOR_NAME: 'Dr. Parag Keshav Mahajan',

@@ -11,7 +11,7 @@ const startServer = async () => {
     // Start listening
     const server = app.listen(env.PORT, () => {
       logger.info(`=======================================================`);
-      logger.info(` Bharti Neuropsychiatry Hospital API Gateway Started`);
+      logger.info(` Bharti Neuropsychiatry Clinic API Gateway Started`);
       logger.info(` Environment : ${env.NODE_ENV}`);
       logger.info(` Port        : ${env.PORT}`);
       logger.info(` Health API  : http://localhost:${env.PORT}${env.API_PREFIX}/health`);
