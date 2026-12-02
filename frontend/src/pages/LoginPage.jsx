@@ -166,22 +166,22 @@ export const LoginPage = () => {
   return (
     <div className="min-h-[85vh] py-14 sm:py-20 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F7FBF8] text-[#153C47]">
       {/* Brand Header */}
-      <div className="text-center max-w-xl mx-auto space-y-3 mb-10">
-        <div className="inline-block p-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-2">
+      <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-10">
+        <div className="p-2.5 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-4">
           <img
             src="/logo.png"
             alt="Bharti Neuropsychiatry Clinic"
-            className="h-16 w-auto object-contain rounded-xl"
+            className="h-16 sm:h-20 w-auto object-contain rounded-xl mx-auto"
           />
         </div>
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F8F4] border border-[#00BFA6]/30 text-[#008e7b] text-xs font-bold">
-          <Sparkles className="w-4 h-4 text-[#FFD43B]" />
-          <span>{APP_CONFIG.HOSPITAL_NAME}</span>
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E5F8F4] border border-[#00BFA6]/30 text-[#008e7b] text-xs font-bold tracking-wide mb-3">
+          <Sparkles className="w-3.5 h-3.5 text-[#00BFA6]" />
+          <span>{APP_CONFIG.CLINIC_NAME}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight">
           Secure Clinic Portal Sign-In
         </h1>
-        <p className="text-[#52717A] text-sm font-medium">
+        <p className="text-[#52717A] text-sm font-medium mt-2 max-w-md leading-relaxed">
           Select your authorized access area. Credentials and roles are verified server-side.
         </p>
       </div>
