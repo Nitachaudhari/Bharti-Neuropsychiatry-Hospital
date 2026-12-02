@@ -13,8 +13,13 @@ dotenv.config(); // fallback to current working directory if different
  * Validated Environment Configuration
  * Protects runtime from missing or malformed configuration
  */
+const isProdRuntime =
+  process.env.NODE_ENV === 'production' ||
+  Boolean(process.env.RENDER) ||
+  Boolean(process.env.RENDER_EXTERNAL_URL);
+
 export const env = Object.freeze({
-  NODE_ENV: process.env.NODE_ENV || 'development',
+  NODE_ENV: process.env.NODE_ENV || (isProdRuntime ? 'production' : 'development'),
   PORT: parseInt(process.env.PORT, 10) || 5000,
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
   MONGODB_URI: process.env.MONGODB_URI || '',
@@ -28,6 +33,6 @@ export const env = Object.freeze({
   KIEI_INTEGRATION_SECRET: process.env.KIEI_INTEGRATION_SECRET || 'bnh_kiei_integration_secret_2026',
   MAPS_WEBHOOK_SECRET: process.env.MAPS_WEBHOOK_SECRET || 'bnh_maps_webhook_secret_2026',
   KIEI_WEBHOOK_SECRET: process.env.KIEI_WEBHOOK_SECRET || 'bnh_kiei_webhook_secret_2026',
-  isProduction: process.env.NODE_ENV === 'production',
-  isDevelopment: process.env.NODE_ENV !== 'production'
+  isProduction: isProdRuntime,
+  isDevelopment: !isProdRuntime
 });

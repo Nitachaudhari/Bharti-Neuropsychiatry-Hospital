@@ -30,25 +30,29 @@ app.use(compression({
 // 2. Cookie Parser
 app.use(cookieParser);
 
-// 3. CORS Configuration
-const rawOrigin = env.CORS_ORIGIN ? env.CORS_ORIGIN.trim() : '';
-const cleanOrigin = rawOrigin.replace(/\/$/, '');
-const allowedOrigins = [
-  rawOrigin,
-  cleanOrigin,
+// 3. CORS Configuration (supports comma-separated origins + production Netlify domain)
+const parsedOrigins = (env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = new Set([
+  ...parsedOrigins,
+  'https://bhartineuropsychiatryhospital.netlify.app',
   'http://localhost:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174'
-].filter(Boolean);
+]);
 
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser requests (e.g. server-to-server, curl, tests)
     if (!origin) return callback(null, true);
-    
+
+    const normalizedOrigin = origin.trim().replace(/\/+$/, '');
     // Check trusted origin or development mode
-    if (allowedOrigins.includes(origin) || env.isDevelopment) {
+    if (allowedOrigins.has(normalizedOrigin) || env.isDevelopment) {
       return callback(null, true);
     }
     return callback(new Error(`CORS policy: Origin ${origin} is not authorized to access this API.`));
@@ -88,7 +92,11 @@ app.get('/', (req, res) => {
 });
 
 // 9. Mount Versioned / Modular API Routes
+// Primary mount at /api plus root fallback so clients missing the /api suffix still resolve cleanly
 app.use(env.API_PREFIX, apiRoutes);
+if (env.API_PREFIX !== '/') {
+  app.use('/', apiRoutes);
+}
 
 // 10. 404 Fallback
 app.use(notFoundHandler);
