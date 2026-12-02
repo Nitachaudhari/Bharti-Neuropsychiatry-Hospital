@@ -7,6 +7,7 @@ import testRoutes from './testRoutes.js';
 import assignmentRoutes from './assignmentRoutes.js';
 import integrationRoutes from './integrationRoutes.js';
 import appointmentRoutes from './appointmentRoutes.js';
+import whatsappRoutes from './whatsappRoutes.js';
 import mapsRoutes from '../modules/maps/routes/mapsRoutes.js';
 import kieiRoutes from '../modules/kiei/routes/kieiRoutes.js';
 import { getMyAssignedTests } from '../controllers/assignmentController.js';
@@ -39,6 +40,9 @@ router.use('/integrations', integrationRoutes);
 
 // Mount Appointment & Video Consultation Scheduling endpoints at /api/appointments
 router.use('/appointments', appointmentRoutes);
+
+// Mount Direct In-Website WhatsApp Chat & Clinic Relay endpoints at /api/whatsapp
+router.use('/whatsapp', whatsappRoutes);
 
 // Mount Internal Clinical Assessment Modules (Phase 8 Unified Migration)
 router.use('/modules/maps', assessmentRateLimiter, mapsRoutes);

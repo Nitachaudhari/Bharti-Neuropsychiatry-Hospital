@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { WhatsAppChatWidget } from './WhatsAppChatWidget';
 
 export const Layout = ({ children }) => {
   return (
@@ -11,6 +12,7 @@ export const Layout = ({ children }) => {
         {children || <Outlet />}
       </main>
       <Footer />
+      <WhatsAppChatWidget />
     </div>
   );
 };

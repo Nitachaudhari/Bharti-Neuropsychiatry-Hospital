@@ -27,7 +27,8 @@ import {
   Mail,
   UserCheck,
   Brain,
-  ClipboardList
+  ClipboardList,
+  MessageCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -44,6 +45,7 @@ import { APP_CONFIG } from '../config/constants';
 import { AdminStatusBadge } from '../components/admin/AdminStatusBadge';
 import { StaffAppointmentsManager } from '../components/common/StaffAppointmentsManager';
 import { DoctorAssessmentReviewManager } from '../components/common/DoctorAssessmentReviewManager';
+import { StaffWhatsAppInbox } from '../components/common/StaffWhatsAppInbox';
 
 export const StaffDashboardPage = () => {
   const { user, logout, refreshUser } = useAuth();
@@ -530,6 +532,19 @@ export const StaffDashboardPage = () => {
           </button>
 
           <button
+            onClick={() => setActiveView('WHATSAPP')}
+            className={`px-3.5 py-3 rounded-2xl border text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              activeView === 'WHATSAPP'
+                ? 'bg-[#075E54] text-white border-[#075E54]'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+            }`}
+            title="Website WhatsApp Chat Inbox"
+          >
+            <MessageCircle className="w-4 h-4 text-[#25D366]" />
+            <span>WhatsApp Chats</span>
+          </button>
+
+          <button
             onClick={() => setIsPasswordModalOpen(true)}
             className="px-3.5 py-3 rounded-2xl bg-white border border-slate-200 text-[#153C47] hover:bg-slate-50 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             title="Change Staff Password"
@@ -576,11 +591,13 @@ export const StaffDashboardPage = () => {
         </div>
       </div>
 
-      {/* View Switcher: Assessment Reviews, Appointments, or Patient Roster */}
+      {/* View Switcher: Assessment Reviews, Appointments, WhatsApp Chats, or Patient Roster */}
       {activeView === 'REVIEWS' ? (
         <DoctorAssessmentReviewManager currentUser={user} />
       ) : activeView === 'APPOINTMENTS' ? (
         <StaffAppointmentsManager />
+      ) : activeView === 'WHATSAPP' ? (
+        <StaffWhatsAppInbox />
       ) : (
         /* Patient Intake Roster Section */
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
