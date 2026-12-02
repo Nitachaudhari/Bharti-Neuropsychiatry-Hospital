@@ -4,7 +4,6 @@ import {
   Activity,
   MapPin,
   Phone,
-  Mail,
   ShieldCheck,
   Clock,
   HeartHandshake,
@@ -181,10 +180,6 @@ export const Footer = () => {
                 <a href={`tel:${APP_CONFIG.PHONE}`} className="text-white font-bold hover:underline">
                   {APP_CONFIG.PHONE}
                 </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#75C94B] shrink-0" />
-                <span className="text-slate-300">{APP_CONFIG.EMAIL}</span>
               </li>
             </ul>
           </div>

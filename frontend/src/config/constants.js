@@ -18,7 +18,6 @@ export const APP_CONFIG = Object.freeze({
   API_BASE_URL: normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL),
   PHONE: '9143430505',
   PHONE_DISPLAY: '+91 91434 30505',
-  EMAIL: 'contact@bhartineuropsychiatry.com',
   ADDRESS: '327, Near Old LIC Building, Kulkarni Plot, Behind Court, Behind Petrol Pump No. 2, Bhusawal',
   ADDRESS_MARATHI: '३२७, जुनी LIC बिल्डींगजवळ, कुलकर्णी प्लॉट, कोर्टाच्या मागे, २ नं. पेट्रोल पंपामागे, भुसावळ.',
   TIMINGS: 'Daily 10:00 AM to 1:00 PM (दररोज सकाळी १० ते १)',
