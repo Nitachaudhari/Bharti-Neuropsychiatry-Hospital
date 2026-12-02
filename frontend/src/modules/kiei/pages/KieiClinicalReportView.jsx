@@ -119,7 +119,7 @@ export const KieiClinicalReportView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-14 h-14 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
         <h2 className="text-xl font-bold text-[#153C47]">Generating Introvert-Extrovert Test Report...</h2>
         <p className="text-sm text-gray-500 mt-2">Calculating C-Scale conversion, normative distributions and behavioral guidance</p>
@@ -130,7 +130,7 @@ export const KieiClinicalReportView = () => {
   if (error || !reportData) {
     const isPendingApproval = error && (error.includes('pending') || error.includes('awaiting doctor') || error.includes('approval'));
     return (
-      <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center space-y-5">
           {isPendingApproval ? (
             <>
@@ -214,7 +214,7 @@ export const KieiClinicalReportView = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7FBF8] text-[#153C47] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 print:p-0 print:bg-white print:text-black">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#153C47] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 print:p-0 print:bg-white print:text-black">
       {/* High-Precision A4 Print Optimization Stylesheet */}
       <style>{`
         @media print {
@@ -402,7 +402,7 @@ export const KieiClinicalReportView = () => {
           </div>
 
           {/* Patient Details */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#F7FBF8] border border-slate-200/90 text-sm print:p-2.5 print:gap-2 print:rounded-xl print:text-xs print-avoid-break">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#F4F7FA] border border-slate-200/90 text-sm print:p-2.5 print:gap-2 print:rounded-xl print:text-xs print-avoid-break">
             <div className="space-y-0.5">
               <span className="text-[10px] sm:text-xs uppercase font-bold text-gray-500 tracking-wider block">
                 {ui.fullName}

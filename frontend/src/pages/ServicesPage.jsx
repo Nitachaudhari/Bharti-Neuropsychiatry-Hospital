@@ -71,40 +71,40 @@ export const ServicesPage = () => {
   };
 
   return (
-    <div className="space-y-12 pb-24 bg-[#F7FBF8] min-h-screen text-[#153C47]">
+    <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
       
       {/* ============================================================ */}
       {/* 1. HERO HEADER SECTION */}
       {/* ============================================================ */}
-      <section className="relative bg-[#00BFA6] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[#008e7b]">
-        <div className="max-w-5xl mx-auto relative z-10 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold tracking-wide backdrop-blur-xs">
-            <Sparkles className="w-4 h-4 text-[#FFD43B]" />
+      <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-5xl mx-auto relative z-10 text-center space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
+            <Sparkles className="w-3.5 h-3.5 text-[#FCD34D]" />
             <span>The Mind Solutions Center &bull; Bhusawal, Maharashtra</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Comprehensive Clinic Services & Diagnostic Care
           </h1>
-          <p className="text-white/95 text-base sm:text-lg leading-relaxed max-w-3xl mx-auto font-medium">
+          <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto font-medium">
             सर्व प्रकारचे मानसिक, मेंदू, व्यसनाधीनता आणि बाल समस्यांवर डॉ. पराग केशव महाजन (M.D. मानसोपचार) यांच्या मार्गदर्शनाखाली आधुनिक वैद्यकीय उपचार.
           </p>
 
           {/* Language Toggle Bar */}
-          <div className="pt-2 flex items-center justify-center gap-2">
-            <span className="text-xs font-semibold text-white/80">भाषा / Display Language:</span>
+          <div className="pt-1 flex items-center justify-center gap-2">
+            <span className="text-xs font-semibold text-slate-300">भाषा / Display Language:</span>
             <button
               onClick={() => setLang('mr')}
-              className={`px-3 py-1 rounded-full text-xs font-extrabold transition cursor-pointer ${
-                lang === 'mr' ? 'bg-[#153C47] text-white shadow-sm' : 'bg-white/20 text-white hover:bg-white/30'
+              className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                lang === 'mr' ? 'bg-[#0D7A7E] text-white shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'
               }`}
             >
               मराठी (Marathi)
             </button>
             <button
               onClick={() => setLang('en')}
-              className={`px-3 py-1 rounded-full text-xs font-extrabold transition cursor-pointer ${
-                lang === 'en' ? 'bg-[#153C47] text-white shadow-sm' : 'bg-white/20 text-white hover:bg-white/30'
+              className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                lang === 'en' ? 'bg-[#0D7A7E] text-white shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'
               }`}
             >
               English
@@ -116,8 +116,8 @@ export const ServicesPage = () => {
       {/* ============================================================ */}
       {/* 2. PROMINENT VIDEO CONSULTATION HERO CARD */}
       {/* ============================================================ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="bg-[#153C47] bg-gradient-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] rounded-3xl p-6 sm:p-10 text-white shadow-xl border-2 border-[#00BFA6]/40 relative overflow-hidden">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0F2C3D] bg-gradient-to-r from-[#0B2536] via-[#123B52] to-[#0E5666] rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-white/10 relative overflow-hidden">
           {/* Subtle background glow */}
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#00BFA6]/10 blur-3xl pointer-events-none"></div>
 
@@ -376,25 +376,25 @@ export const ServicesPage = () => {
       {/* 6. CLINIC HOURS & HOSPITAL ADDRESS CALLOUT */}
       {/* ============================================================ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#E5F8F4] rounded-3xl p-8 sm:p-10 border-2 border-[#00BFA6]/40 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b] bg-white px-3 py-1 rounded-full border border-[#00BFA6]/30">
+        <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
+          <div className="space-y-1.5 text-center md:text-left">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D7A7E] bg-[#E6F4F4] px-3 py-1 rounded-full border border-[#0D7A7E]/20">
               Clinic Timings &bull; दवाखाना वेळ
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-[#153C47]">
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#0F2C3D]">
               OPD: Daily 10:00 AM – 1:00 PM
             </h3>
-            <p className="text-xs sm:text-sm text-[#52717A] font-medium leading-relaxed">
-              <strong>शनिवार व मंगळवार दवाखाना बंद राहील.</strong> &bull; पत्ता: सी-२, श्रीराम कॉलनी, भुसावळ (महाराष्ट्र). &bull; दूरध्वनी: {APP_CONFIG.PHONE}
+            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+              <strong>शनिवार व मंगळवार दवाखाना बंद राहील.</strong> &bull; पत्ता: {APP_CONFIG.ADDRESS_MARATHI} &bull; दूरध्वनी: {APP_CONFIG.PHONE}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
               href={`tel:${APP_CONFIG.PHONE}`}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-bold text-white bg-[#0F2C3D] hover:bg-[#163d54] transition shadow-sm"
             >
-              <Phone className="w-4 h-4" />
+              <Phone className="w-4 h-4 text-[#5EEAD4]" />
               <span>Call Clinic: {APP_CONFIG.PHONE}</span>
             </a>
           </div>

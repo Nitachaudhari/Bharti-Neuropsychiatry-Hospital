@@ -79,19 +79,19 @@ export const AssessmentsCatalogPreview = () => {
   }, []);
 
   return (
-    <div className="space-y-16 pb-20 bg-white min-h-screen text-[#153C47]">
+    <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
 
-      {/* Header Banner in Tropical Teal */}
-      <section className="relative bg-[#00BFA6] text-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#008e7b]">
-        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
-            <Brain className="w-4 h-4 text-[#FFD43B]" />
+      {/* Header Banner in Deep Clinical Navy-Teal */}
+      <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
+            <Brain className="w-3.5 h-3.5 text-[#5EEAD4]" />
             <span>Standardized Assessment Directory</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Psychological & Neuropsychiatric Assessments
           </h1>
-          <p className="text-white/95 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-medium">
+          <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-medium">
             Directory of psychological assessments and tests prescribed by Dr. Parag Keshav Mahajan at {APP_CONFIG.HOSPITAL_NAME}.
           </p>
         </div>
@@ -99,31 +99,31 @@ export const AssessmentsCatalogPreview = () => {
 
       {/* Clinical Access Notice Card */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#F7FBF8] rounded-3xl p-6 sm:p-8 border-2 border-[#00BFA6]/20 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-[#00BFA6] text-white flex items-center justify-center shrink-0 shadow-md mt-0.5">
-              <Lock className="w-5 h-5 text-[#FFD43B]" />
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#0F2C3D] text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <Lock className="w-5 h-5 text-[#5EEAD4]" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-extrabold text-[#153C47]">
+              <h3 className="text-sm sm:text-base font-extrabold text-[#0F2C3D]">
                 Clinical Access Protocol
               </h3>
-              <p className="text-xs text-[#52717A] leading-relaxed max-w-2xl font-medium">
+              <p className="text-xs text-slate-600 leading-relaxed max-w-2xl font-medium">
                 These assessment descriptions are published for informational purposes. To undertake an assessment, a patient must be registered by clinic medical staff and assigned the test under clinical supervision.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <Link
               to="/patient"
-              className="px-6 py-3 rounded-full text-xs font-bold text-[#153C47] bg-white hover:bg-slate-50 border border-slate-200 transition shadow-sm"
+              className="px-5 py-2.5 rounded-full text-xs font-bold text-[#0F2C3D] bg-[#F4F7FA] hover:bg-slate-200/70 border border-slate-200 transition"
             >
               Patient Information
             </Link>
             <Link
               to="/login"
-              className="px-6 py-3 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition shadow-md hover:scale-105 transform active:scale-95"
+              className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition shadow-sm"
             >
               Patient Login
             </Link>

@@ -21,34 +21,34 @@ import { APP_CONFIG } from '../config/constants';
 
 export const AboutPage = () => {
   return (
-    <div className="space-y-14 pb-20 bg-[#F7FBF8] min-h-screen text-[#153C47]">
+    <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
 
-      {/* Header Banner in Tropical Teal */}
-      <section className="relative bg-[#00BFA6] text-white py-14 sm:py-18 px-4 sm:px-6 lg:px-8 border-b border-[#008e7b]">
-        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
-            <Building2 className="w-4 h-4 text-[#FFD43B]" />
+      {/* Header Banner in Deep Clinical Navy-Teal */}
+      <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
+            <Building2 className="w-3.5 h-3.5 text-[#5EEAD4]" />
             <span>Dedicated Neuropsychiatry Center in Bhusawal</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             About {APP_CONFIG.HOSPITAL_NAME}
           </h1>
-          <p className="text-white/95 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-medium">
-            {APP_CONFIG.SUB_BRAND} &bull; <em className="not-italic text-[#FFD43B]">"{APP_CONFIG.TAGLINE}"</em>
+          <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-medium">
+            {APP_CONFIG.SUB_BRAND} &bull; <em className="not-italic text-[#FCD34D]">"{APP_CONFIG.TAGLINE}"</em>
           </p>
         </div>
       </section>
 
       {/* Doctor & Clinic Overview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
 
           {/* Left Column: Easy to Understand Intro */}
-          <div className="lg:col-span-7 space-y-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b] bg-[#E5F8F4] px-3.5 py-1 rounded-full border border-[#00BFA6]/30">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D7A7E] bg-[#E6F4F4] px-3 py-1 rounded-full border border-[#0D7A7E]/20">
               Meet Dr. Parag Mahajan
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight leading-snug">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2C3D] tracking-tight leading-snug">
               Compassionate Mental Healthcare & Neuropsychiatry in Bhusawal
             </h2>
             <p className="text-[#52717A] text-sm sm:text-base leading-relaxed font-medium">
@@ -78,7 +78,7 @@ export const AboutPage = () => {
           </div>
 
           {/* Right Column: Doctor Card */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-7 sm:p-9 border-2 border-[#00BFA6]/30 shadow-md space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
             <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100">
               <div className="p-1 bg-white rounded-xl border border-slate-200/80 shadow-sm shrink-0">
                 <img
@@ -152,7 +152,7 @@ export const AboutPage = () => {
 
       {/* Address & Visiting Card Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl p-7 sm:p-9 border-2 border-[#00BFA6]/30 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="space-y-2 text-center md:text-left">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#008e7b] bg-[#E5F8F4] px-3 py-1 rounded-full">
               Clinic Location

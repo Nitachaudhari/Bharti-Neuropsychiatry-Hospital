@@ -138,9 +138,9 @@ export const PatientDashboardPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 bg-[#F7FBF8] text-[#153C47]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 bg-[#F4F7FA] text-[#0F2C3D]">
       {/* Patient Header Banner */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 border-l-8 border-l-[#00BFA6] shadow-sm">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 border-l-4 border-l-[#0D7A7E] shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">

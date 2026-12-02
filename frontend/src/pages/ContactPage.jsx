@@ -28,19 +28,19 @@ export const ContactPage = () => {
   };
 
   return (
-    <div className="space-y-14 pb-20 bg-[#F7FBF8] min-h-screen text-[#153C47]">
+    <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
 
       {/* Header Banner */}
-      <section className="relative bg-[#00BFA6] text-white py-14 sm:py-18 px-4 sm:px-6 lg:px-8 border-b border-[#008e7b]">
-        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
-            <Phone className="w-3.5 h-3.5 text-[#FFD43B]" />
+      <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-4xl mx-auto relative z-10 text-center space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold tracking-wide backdrop-blur-sm">
+            <Phone className="w-3.5 h-3.5 text-[#5EEAD4]" />
             <span>Clinic Contact & Appointments</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Contact {APP_CONFIG.HOSPITAL_NAME}
           </h1>
-          <p className="text-white/95 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-medium">
+          <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-medium">
             {APP_CONFIG.SUB_BRAND} &bull; {APP_CONFIG.DOCTOR_NAME} ({APP_CONFIG.DOCTOR_NAME_MARATHI})
           </p>
         </div>
@@ -48,11 +48,11 @@ export const ContactPage = () => {
 
       {/* Main Content: Info & Form */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
           {/* Left Column: Clinic Contact Details from Visiting Card */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200 shadow-sm space-y-5 border-t-4 border-t-[#00BFA6]">
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4 border-t-4 border-t-[#0D7A7E]">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b]">
                   Clinic Details
@@ -132,7 +132,7 @@ export const ContactPage = () => {
 
           {/* Right Column: Simple Inquiry Form */}
           <div className="lg:col-span-7">
-            <div className="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200 shadow-sm space-y-5">
+            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b]">
                   Leave a Message

@@ -11,7 +11,7 @@ export const KieiSubmissionSuccess = () => {
   const isStaffOrAdmin = user?.role === 'MAIN_ADMIN' || user?.role === 'STAFF';
 
   return (
-    <div className="min-h-screen bg-[#F7FBF8] flex flex-col justify-between text-[#153C47]">
+    <div className="min-h-screen bg-[#F4F7FA] flex flex-col justify-between text-[#153C47]">
       <div className="max-w-xl mx-auto px-4 py-16 sm:py-24 w-full flex-1 flex flex-col justify-center">
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm text-center space-y-6">
           <div className="w-20 h-20 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
@@ -30,7 +30,7 @@ export const KieiSubmissionSuccess = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F7FBF8] border border-slate-200 text-left space-y-2 text-xs">
+          <div className="p-4 rounded-2xl bg-[#F4F7FA] border border-slate-200 text-left space-y-2 text-xs">
             <div className="flex items-center gap-2 font-bold text-[#153C47]">
               <ShieldCheck className="w-4 h-4 text-[#00BFA6]" />
               <span>Confidential Clinical Record</span>

@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  /* Official Bright Color System for Bharti Neuropsychiatry Hospital */
-  --color-tropical-teal: #00BFA6;
-  --color-coral: #FF684A;
-  --color-sunshine-yellow: #FFD43B;
-  --color-fresh-green: #75C94B;
-  --color-sky-blue: #42B9E8;
-  --color-fresh-bg: #F7FBF8;
-  --color-light-aqua: #E5F8F4;
-  --color-dark-navy: #153C47;
-  --color-secondary: #52717A;
+  /* Refined Executive Clinical Palette — Bharti Neuropsychiatry Clinic */
+  --color-tropical-teal: #0D7A7E;
+  --color-coral: #E05A47;
+  --color-sunshine-yellow: #F59E0B;
+  --color-fresh-green: #16A34A;
+  --color-sky-blue: #0284C7;
+  --color-fresh-bg: #F4F7FA;
+  --color-light-aqua: #EAF3F6;
+  --color-dark-navy: #0F2C3D;
+  --color-secondary: #475569;
   --color-white: #FFFFFF;
 
   --font-sans: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;

@@ -10,7 +10,7 @@ export const AdminLayout = ({ children, currentTitle }) => {
   const [devNoticeDismissed, setDevNoticeDismissed] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F7FBF8] text-[#153C47] font-sans antialiased selection:bg-[#00BFA6] selection:text-white">
+    <div className="flex h-screen overflow-hidden bg-[#F4F7FA] text-[#0F2C3D] font-sans antialiased selection:bg-[#0D7A7E] selection:text-white">
       
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex shrink-0">

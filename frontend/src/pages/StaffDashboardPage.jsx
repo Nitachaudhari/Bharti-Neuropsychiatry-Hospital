@@ -427,7 +427,7 @@ export const StaffDashboardPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-[#F7FBF8] text-[#153C47]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 bg-[#F4F7FA] text-[#0F2C3D]">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#E5F8F4] text-[#153C47] border border-[#00BFA6]/40 shadow-xl text-xs font-bold animate-fade-in">

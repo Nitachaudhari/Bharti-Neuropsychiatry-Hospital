@@ -276,7 +276,7 @@ export const KieiAssessmentRunner = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-12 h-12 border-4 border-[#00BFA6] border-t-transparent rounded-full animate-spin mb-4"></div>
         <h2 className="text-lg font-bold text-[#153C47]">Loading Introvert-Extrovert Test...</h2>
         <p className="text-xs text-gray-500 mt-1">Introvert-Extrovert Assessment (70-Item Battery)</p>
@@ -286,7 +286,7 @@ export const KieiAssessmentRunner = () => {
 
   if (error && !session) {
     return (
-      <div className="min-h-screen bg-[#F7FBF8] flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-red-200 shadow-sm text-center space-y-4">
           <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
           <h2 className="text-xl font-extrabold text-[#153C47]">Assessment Unavailable</h2>
@@ -303,7 +303,7 @@ export const KieiAssessmentRunner = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7FBF8] text-[#153C47] flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#153C47] flex flex-col justify-between">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 shadow-xs">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">

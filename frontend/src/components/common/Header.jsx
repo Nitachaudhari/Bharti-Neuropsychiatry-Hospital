@@ -60,41 +60,41 @@ export const Header = () => {
   };
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-50 transition-all shadow-sm">
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-50 transition-all shadow-sm">
       
-      {/* Top Notification & OPD Bar in Tropical Teal (#00BFA6) */}
-      <div className="bg-[#00BFA6] px-4 py-2 text-xs text-white">
+      {/* Top Notification & OPD Bar in Deep Clinical Navy-Teal */}
+      <div className="bg-[#0F2C3D] bg-gradient-to-r from-[#0B2230] via-[#0F2C3D] to-[#0D5B66] px-4 py-1.5 text-xs text-white">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#FFD43B] animate-pulse"></span>
-            <span className="font-bold text-xs tracking-wide">
-              {APP_CONFIG.SUB_BRAND} &bull; <em className="not-italic text-[#FFD43B]">"{APP_CONFIG.TAGLINE}"</em>
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
+            <span className="font-semibold text-[11px] sm:text-xs tracking-wide text-slate-100">
+              {APP_CONFIG.SUB_BRAND} &bull; <em className="not-italic text-[#FCD34D]">"{APP_CONFIG.TAGLINE}"</em>
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-white">
+          <div className="flex items-center gap-3 text-[11px] sm:text-xs text-slate-100">
             {/* Quick Return to Admin/Staff button if logged in */}
             {isAuthenticated && (isMainAdmin || isStaff) && (
               <Link
                 to={getDashboardPath()}
-                className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#153C47] hover:bg-[#0f2c34] text-white text-[11px] font-bold shadow-xs transition"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition border border-white/15"
               >
                 {isMainAdmin ? (
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#00BFA6]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
                 ) : (
-                  <Stethoscope className="w-3.5 h-3.5 text-[#FFD43B]" />
+                  <Stethoscope className="w-3.5 h-3.5 text-[#FCD34D]" />
                 )}
                 <span>Back to {isMainAdmin ? 'Admin Dashboard' : 'Staff Console'} &rarr;</span>
               </Link>
             )}
 
             <span className="hidden md:flex items-center gap-1.5 font-medium">
-              <Clock className="w-3.5 h-3.5 text-[#FFD43B]" />
+              <Clock className="w-3.5 h-3.5 text-[#5EEAD4]" />
               <span>OPD: 10 AM – 1 PM (Sat & Tue Closed)</span>
             </span>
 
             <span className="flex items-center gap-1.5 font-medium">
-              <Phone className="w-3.5 h-3.5 text-[#FFD43B]" />
+              <Phone className="w-3.5 h-3.5 text-[#FCD34D]" />
               <a href={`tel:${APP_CONFIG.PHONE}`} className="hover:underline font-bold text-white">
                 {APP_CONFIG.PHONE_DISPLAY}
               </a>
@@ -105,32 +105,32 @@ export const Header = () => {
 
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16">
           
-          {/* Hospital Logo & Brand Identity */}
-          <Link to="/" className="flex items-center gap-3.5 group">
-            <div className="h-14 w-auto flex items-center justify-center p-1 bg-white rounded-2xl border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform duration-200 shrink-0">
+          {/* Clinic Logo & Brand Identity */}
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="h-11 w-auto flex items-center justify-center p-1 bg-white rounded-xl border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform duration-200 shrink-0">
               <img
                 src="/logo.png"
                 alt="Bharti Neuropsychiatry Clinic"
-                className="h-12 w-auto object-contain rounded-xl"
+                className="h-9 w-auto object-contain rounded-lg"
               />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#153C47] group-hover:text-[#00BFA6] transition-colors">
+                <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#0F2C3D] group-hover:text-[#0D7A7E] transition-colors leading-tight">
                   {APP_CONFIG.HOSPITAL_NAME}
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-[#52717A] tracking-wide flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#75C94B]"></span>
+              <p className="text-[11px] font-medium text-slate-500 tracking-wide flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0D7A7E]"></span>
                 <span>{APP_CONFIG.DOCTOR_NAME} ({APP_CONFIG.DOCTOR_QUALIFICATIONS}) &bull; Bhusawal</span>
               </p>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-[#F7FBF8] p-1.5 rounded-full border border-slate-200">
+          <nav className="hidden md:flex items-center gap-1 bg-[#F4F7FA] p-1 rounded-full border border-slate-200/80">
             {navLinks.map((link) => {
               const active = isActive(link.path);
 
@@ -138,10 +138,10 @@ export const Header = () => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-150 ${
                     active
-                      ? 'bg-[#00BFA6] text-white shadow-sm'
-                      : 'text-[#153C47] hover:text-[#00BFA6] hover:bg-white'
+                      ? 'bg-[#0F2C3D] text-white shadow-sm'
+                      : 'text-[#0F2C3D] hover:text-[#0D7A7E] hover:bg-white'
                   }`}
                 >
                   {link.name}
@@ -153,7 +153,7 @@ export const Header = () => {
             {isAuthenticated ? (
               <Link
                 to={getDashboardPath()}
-                className="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#009b86] transition-all shadow-sm"
+                className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm"
               >
                 {isMainAdmin ? (
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -167,7 +167,7 @@ export const Header = () => {
             ) : (
               <Link
                 to="/login"
-                className="ml-1 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold text-white bg-[#FF684A] hover:bg-[#e85538] transition-all shadow-sm"
+                className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Login</span>

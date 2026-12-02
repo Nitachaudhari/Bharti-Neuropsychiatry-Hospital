@@ -19,15 +19,15 @@ import { APP_CONFIG } from '../../config/constants';
 
 export const Footer = () => {
   return (
-    <footer className="bg-[#153C47] text-slate-200 border-t border-slate-700/80 mt-auto">
+    <footer className="bg-[#0B2230] text-slate-200 border-t border-slate-800 mt-auto">
 
-      {/* Upper Highlights Bar with Bright Accents */}
-      <div className="border-b border-slate-700/80 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Upper Highlights Bar */}
+      <div className="border-b border-white/10 py-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.05] border border-white/10">
-            <div className="w-11 h-11 rounded-2xl bg-[#00BFA6]/20 border border-[#00BFA6]/40 text-[#00BFA6] flex items-center justify-center shrink-0">
-              <Stethoscope className="w-6 h-6" />
+          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="w-10 h-10 rounded-xl bg-[#0D7A7E]/25 border border-[#0D7A7E]/40 text-[#5EEAD4] flex items-center justify-center shrink-0">
+              <Stethoscope className="w-5 h-5" />
             </div>
             <div>
               <h4 className="text-white text-xs font-bold uppercase tracking-wider">{APP_CONFIG.DOCTOR_NAME}</h4>
@@ -35,9 +35,9 @@ export const Footer = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.05] border border-white/10">
-            <div className="w-11 h-11 rounded-2xl bg-[#FFD43B]/20 border border-[#FFD43B]/40 text-[#FFD43B] flex items-center justify-center shrink-0">
-              <Clock className="w-6 h-6" />
+          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 text-[#FCD34D] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
             <div>
               <h4 className="text-white text-xs font-bold uppercase tracking-wider">OPD: Daily 10 AM – 1 PM</h4>
@@ -45,9 +45,9 @@ export const Footer = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.05] border border-white/10">
-            <div className="w-11 h-11 rounded-2xl bg-[#FF684A]/20 border border-[#FF684A]/40 text-[#FF684A] flex items-center justify-center shrink-0">
-              <Phone className="w-6 h-6" />
+          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 text-[#38BDF8] flex items-center justify-center shrink-0">
+              <Phone className="w-5 h-5" />
             </div>
             <div>
               <h4 className="text-white text-xs font-bold uppercase tracking-wider">Helpline: {APP_CONFIG.PHONE}</h4>
@@ -59,8 +59,8 @@ export const Footer = () => {
       </div>
 
       {/* Main Footer Directory */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-7">
 
           {/* Column 1: Hospital Identity */}
           <div className="lg:col-span-2 space-y-4">
@@ -193,7 +193,7 @@ export const Footer = () => {
       </div>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-slate-700/80 py-5 px-4 sm:px-6 lg:px-8">
+      <div className="border-t border-white/10 py-3.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div>
             &copy; {new Date().getFullYear()} {APP_CONFIG.HOSPITAL_NAME} &bull; {APP_CONFIG.SUB_BRAND}.

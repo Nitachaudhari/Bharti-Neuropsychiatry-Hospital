@@ -164,76 +164,76 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-[85vh] py-14 sm:py-20 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F7FBF8] text-[#153C47]">
+    <div className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F4F7FA] text-[#0F2C3D]">
       {/* Brand Header */}
-      <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-10">
-        <div className="p-2.5 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-4">
+      <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-7">
+        <div className="p-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-3">
           <img
             src="/logo.png"
             alt="Bharti Neuropsychiatry Clinic"
-            className="h-16 sm:h-20 w-auto object-contain rounded-xl mx-auto"
+            className="h-14 sm:h-16 w-auto object-contain rounded-xl mx-auto"
           />
         </div>
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E5F8F4] border border-[#00BFA6]/30 text-[#008e7b] text-xs font-bold tracking-wide mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-[#00BFA6]" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E6F4F4] border border-[#0D7A7E]/25 text-[#0D7A7E] text-xs font-bold tracking-wide mb-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#0D7A7E]" />
           <span>{APP_CONFIG.CLINIC_NAME}</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#153C47] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F2C3D] tracking-tight">
           Secure Clinic Portal Sign-In
         </h1>
-        <p className="text-[#52717A] text-sm font-medium mt-2 max-w-md leading-relaxed">
+        <p className="text-slate-600 text-xs sm:text-sm font-medium mt-1.5 max-w-md leading-relaxed">
           Select your authorized access area. Credentials and roles are verified server-side.
         </p>
       </div>
 
       {/* Mode 1: Dual Choice Cards (Landing State) */}
       {!selectedPortal && (
-        <div className="max-w-4xl mx-auto w-full space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Card 1: Patient Login (Coral Accents) */}
-            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 border-t-4 border-t-[#FF684A] shadow-sm hover:shadow-lg transition-all flex flex-col justify-between space-y-6 group">
-              <div className="space-y-5">
-                <div className="w-14 h-14 rounded-2xl bg-[#fff1ee] border border-[#FF684A]/30 text-[#FF684A] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                  <User className="w-7 h-7" />
+        <div className="max-w-4xl mx-auto w-full space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Card 1: Patient Login */}
+            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 border-t-4 border-t-[#0D7A7E] shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5 group">
+              <div className="space-y-4">
+                <div className="w-12 h-12 rounded-xl bg-[#E6F4F4] border border-[#0D7A7E]/20 text-[#0D7A7E] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <User className="w-6 h-6" />
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF684A]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D7A7E]">
                     Prescribed Testing Portal
                   </span>
-                  <h2 className="text-2xl font-extrabold text-[#153C47] mt-1">
+                  <h2 className="text-xl font-extrabold text-[#0F2C3D] mt-0.5">
                     Patient Login
                   </h2>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
                   For patients with credentials issued in-person during clinical consultation at Bharti Neuropsychiatry Clinic.
                 </p>
 
-                <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
+                <ul className="space-y-2 text-xs text-[#0F2C3D] pt-1 font-medium">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0D7A7E] shrink-0" />
                     <span>Access doctor-assigned psychological assessments</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0D7A7E] shrink-0 mt-0.5" />
                     <span>Credentials issued in-person by clinic staff</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00BFA6] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0D7A7E] shrink-0" />
                     <span>Protected under clinical privacy safeguards</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="pt-6 border-t border-slate-100">
+              <div className="pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedPortal('patient');
                     setError(null);
                   }}
-                  className="w-full py-4 px-6 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
+                  className="w-full py-3 px-5 rounded-full bg-[#0D7A7E] hover:bg-[#0A6266] text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Continue to Patient Login</span>
                   <ArrowRight className="w-4 h-4" />
@@ -241,50 +241,50 @@ export const LoginPage = () => {
               </div>
             </div>
 
-            {/* Card 2: Staff / Admin Login (Teal Accents) */}
-            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 border-t-4 border-t-[#00BFA6] shadow-sm hover:shadow-lg transition-all flex flex-col justify-between space-y-6 group">
-              <div className="space-y-5">
-                <div className="w-14 h-14 rounded-2xl bg-[#E5F8F4] border border-[#00BFA6]/30 text-[#00BFA6] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                  <Stethoscope className="w-7 h-7" />
+            {/* Card 2: Staff / Admin Login */}
+            <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 border-t-4 border-t-[#0F2C3D] shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5 group">
+              <div className="space-y-4">
+                <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-[#0F2C3D] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <Stethoscope className="w-6 h-6" />
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#008e7b]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                     Clinic Staff & Leadership
                   </span>
-                  <h2 className="text-2xl font-extrabold text-[#153C47] mt-1">
+                  <h2 className="text-xl font-extrabold text-[#0F2C3D] mt-0.5">
                     Staff / Admin Login
                   </h2>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#52717A] leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
                   For Medical Director Dr. Parag Mahajan, clinical psychologists, receptionists, and authorized clinic staff.
                 </p>
 
-                <ul className="space-y-2.5 text-xs text-[#153C47] pt-2 font-medium">
+                <ul className="space-y-2 text-xs text-[#0F2C3D] pt-1 font-medium">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0F2C3D] shrink-0" />
                     <span>Role automatically resolved from database</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0F2C3D] shrink-0" />
                     <span>Clinic administration & clinical management</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#42B9E8] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0F2C3D] shrink-0" />
                     <span>Tamper-evident audit logging on all actions</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="pt-6 border-t border-slate-100">
+              <div className="pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedPortal('staff');
                     setError(null);
                   }}
-                  className="w-full py-4 px-6 rounded-full bg-[#00BFA6] hover:bg-[#00a892] text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 hover:scale-[1.02] transform active:scale-95 cursor-pointer"
+                  className="w-full py-3 px-5 rounded-full bg-[#0F2C3D] hover:bg-[#163d54] text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Staff / Admin Login</span>
                   <ArrowRight className="w-4 h-4" />

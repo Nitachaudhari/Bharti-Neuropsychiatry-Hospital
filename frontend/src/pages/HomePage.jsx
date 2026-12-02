@@ -156,58 +156,58 @@ export const HomePage = () => {
   ];
 
   return (
-    <div className="space-y-0 text-[#153C47] bg-[#F7FBF8]">
+    <div className="space-y-0 text-[#0F2C3D] bg-[#F4F7FA]">
 
       {/* ============================================================ */}
-      {/* 1. HERO SECTION: Light Aqua + Simple, Friendly & Clear Text */}
+      {/* 1. HERO SECTION: Serene Clinical Gradient + Clean Spacing    */}
       {/* ============================================================ */}
-      <section className="relative bg-[#E5F8F4] text-[#153C47] overflow-hidden py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#00BFA6]/20">
+      <section className="relative bg-[#EDF4F8] bg-gradient-to-br from-[#E8F1F8] via-[#F4F8FB] to-[#FFFFFF] text-[#0F2C3D] overflow-hidden py-8 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
 
-        {/* Ambient background blur */}
-        <div className="absolute top-10 right-10 w-80 h-80 bg-[#FFD43B]/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-[#42B9E8]/20 rounded-full blur-3xl pointer-events-none"></div>
+        {/* Subtle Ambient Accents */}
+        <div className="absolute -top-10 right-10 w-72 h-72 bg-[#0D7A7E]/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-10 left-10 w-72 h-72 bg-[#0284C7]/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
 
             {/* Left Column: Clinic & Doctor Details */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
 
               {/* Doctor intro pill */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#00BFA6]/40 text-[#153C47] text-xs font-bold tracking-wide shadow-sm">
-                <Stethoscope className="w-4 h-4 text-[#FF684A]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200/90 text-[#0F2C3D] text-xs font-bold tracking-wide shadow-sm">
+                <Stethoscope className="w-3.5 h-3.5 text-[#0D7A7E]" />
                 <span>{APP_CONFIG.DOCTOR_NAME} &bull; {APP_CONFIG.DOCTOR_NAME_MARATHI}</span>
-                <span className="hidden sm:inline text-[#008e7b]">({APP_CONFIG.DOCTOR_QUALIFICATIONS})</span>
+                <span className="hidden sm:inline text-[#0D7A7E]">({APP_CONFIG.DOCTOR_QUALIFICATIONS})</span>
               </div>
 
               {/* Main Heading */}
-              <div className="space-y-2">
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#153C47] leading-[1.15]">
+              <div className="space-y-1.5">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0F2C3D] leading-[1.15]">
                   {APP_CONFIG.HOSPITAL_NAME}
                 </h1>
-                <p className="text-xl sm:text-2xl font-bold text-[#00BFA6]">
+                <p className="text-lg sm:text-xl font-bold text-[#0D7A7E]">
                   {APP_CONFIG.SUB_BRAND}
                 </p>
-                <p className="text-base sm:text-lg font-semibold text-[#FF684A] italic">
+                <p className="text-sm sm:text-base font-semibold text-slate-600 italic">
                   "{APP_CONFIG.TAGLINE}"
                 </p>
               </div>
 
               {/* Simple, Easy-to-Understand Description */}
-              <p className="text-base sm:text-lg text-[#52717A] leading-relaxed max-w-2xl font-medium">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl font-medium">
                 Compassionate, confidential, and professional psychiatric care in Bhusawal. We help you and your family overcome stress, anxiety, depression, sleep issues, memory concerns, and emotional difficulties.
               </p>
 
               {/* Informational Video Consultation Notice (No booking buttons provided) */}
-              <div className="p-4 rounded-2xl bg-[#E5F8F4] border-2 border-[#00BFA6]/40 text-[#153C47] space-y-1.5 max-w-2xl">
-                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-[#008e7b]">
-                  <Video className="w-4 h-4 text-[#00BFA6]" />
+              <div className="p-3.5 rounded-2xl bg-white/90 border border-[#0D7A7E]/25 shadow-sm text-[#0F2C3D] space-y-1 max-w-2xl">
+                <div className="flex items-center justify-center lg:justify-start gap-2 font-extrabold text-[11px] uppercase tracking-wider text-[#0D7A7E]">
+                  <Video className="w-4 h-4 text-[#0D7A7E]" />
                   <span>महत्त्वाची सूचना &bull; Important Notice</span>
                 </div>
-                <p className="text-sm sm:text-base font-extrabold text-[#153C47] leading-snug">
+                <p className="text-sm font-bold text-[#0F2C3D] leading-snug">
                   Video consultations are available. Please note that consultations can be conducted via video call.
                 </p>
-                <p className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">
+                <p className="text-xs font-medium text-slate-600 leading-relaxed">
                   व्हिडिओ सल्ला उपलब्ध आहे. कृपया नोंद घ्या की सल्लामसलत व्हिडिओ कॉलद्वारे देखील केली जाऊ शकते. (सल्लामसलतीसाठी कृपया खालील दूरध्वनीवर थेट संपर्क साधावा).
                 </p>
               </div>
@@ -216,48 +216,48 @@ export const HomePage = () => {
               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
                 <a
                   href={`tel:${APP_CONFIG.PHONE}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-white bg-[#00BFA6] hover:bg-[#009e89] transition shadow-md hover:scale-105 transform active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-bold text-white bg-[#0F2C3D] hover:bg-[#163d54] transition shadow-sm"
                 >
-                  <Phone className="w-4 h-4 text-[#FFD43B]" />
+                  <Phone className="w-4 h-4 text-[#5EEAD4]" />
                   <span>Call Clinic: {APP_CONFIG.PHONE_DISPLAY}</span>
                 </a>
 
                 <Link
                   to="/services"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-sm hover:scale-105 transform active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition shadow-sm"
                 >
-                  <Stethoscope className="w-4 h-4 text-[#153C47]" />
+                  <Stethoscope className="w-4 h-4" />
                   <span>Our Clinic Services (सर्व सेवा पहा) &rarr;</span>
                 </Link>
               </div>
 
               {/* 3 Quick Highlights from the Visiting Card */}
-              <div className="pt-6 border-t border-[#00BFA6]/20 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs">
-                <div className="p-3.5 rounded-2xl bg-white border border-[#00BFA6]/30 shadow-sm">
-                  <div className="flex items-center gap-1.5 font-extrabold text-sm text-[#153C47]">
-                    <Clock className="w-4 h-4 text-[#FF684A]" />
+              <div className="pt-4 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-xs">
+                <div className="p-3 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                  <div className="flex items-center gap-1.5 font-extrabold text-xs text-[#0F2C3D]">
+                    <Clock className="w-3.5 h-3.5 text-[#0D7A7E]" />
                     <span>दवाखान्याची वेळ</span>
                   </div>
-                  <span className="text-[#153C47] text-xs font-bold block mt-1">सकाळी १० ते १ (Daily)</span>
-                  <span className="text-[#FF684A] text-[11px] font-semibold block">शनिवार व मंगळवार बंद</span>
+                  <span className="text-[#0F2C3D] text-xs font-bold block mt-1">सकाळी १० ते १ (Daily)</span>
+                  <span className="text-rose-600 text-[11px] font-semibold block">शनिवार व मंगळवार बंद</span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-[#00BFA6]/30 shadow-sm">
-                  <div className="flex items-center gap-1.5 font-extrabold text-sm text-[#153C47]">
-                    <Phone className="w-4 h-4 text-[#00BFA6]" />
+                <div className="p-3 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                  <div className="flex items-center gap-1.5 font-extrabold text-xs text-[#0F2C3D]">
+                    <Phone className="w-3.5 h-3.5 text-[#0D7A7E]" />
                     <span>अपॉइंटमेंट फोन</span>
                   </div>
-                  <span className="text-[#153C47] text-xs font-bold block mt-1">{APP_CONFIG.PHONE}</span>
-                  <span className="text-[#52717A] text-[11px] block">संध्याकाळी अपॉइंटमेंट साठी</span>
+                  <span className="text-[#0F2C3D] text-xs font-bold block mt-1">{APP_CONFIG.PHONE}</span>
+                  <span className="text-slate-500 text-[11px] block">संध्याकाळी अपॉइंटमेंट साठी</span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-[#00BFA6]/30 shadow-sm">
-                  <div className="flex items-center gap-1.5 font-extrabold text-sm text-[#153C47]">
-                    <MapPin className="w-4 h-4 text-[#42B9E8]" />
+                <div className="p-3 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                  <div className="flex items-center gap-1.5 font-extrabold text-xs text-[#0F2C3D]">
+                    <MapPin className="w-3.5 h-3.5 text-[#0D7A7E]" />
                     <span>पत्ता (Bhusawal)</span>
                   </div>
-                  <span className="text-[#153C47] text-xs font-bold block mt-1">३२७, जुनी LIC बिल्डींग</span>
-                  <span className="text-[#52717A] text-[11px] block">कोर्टाच्या मागे, भुसावळ</span>
+                  <span className="text-[#0F2C3D] text-xs font-bold block mt-1">३२७, जुनी LIC बिल्डींग</span>
+                  <span className="text-slate-500 text-[11px] block">कोर्टाच्या मागे, भुसावळ</span>
                 </div>
               </div>
 
@@ -368,17 +368,17 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 1.5 NEW FEATURE: VIDEO CONSULTATION SPOTLIGHT BANNER         */}
       {/* ============================================================ */}
-      <section className="bg-[#153C47] bg-gradient-to-r from-[#153C47] via-[#1b4b58] to-[#153C47] text-white py-10 px-4 sm:px-6 lg:px-8 border-b-4 border-[#00BFA6]">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center lg:text-left max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00BFA6] text-white text-xs font-black uppercase tracking-wider">
+      <section className="bg-[#0F2C3D] bg-gradient-to-r from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-7 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-5">
+          <div className="space-y-1.5 text-center lg:text-left max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#0D7A7E] text-white text-[11px] font-bold uppercase tracking-wider">
               <Video className="w-3.5 h-3.5" />
               <span>New Facility &bull; नवीन सुविधा</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white">
               Consultation via Video Call with Dr. Parag Mahajan
             </h2>
-            <p className="text-[#FFD43B] text-xs sm:text-sm font-extrabold leading-snug">
+            <p className="text-[#FCD34D] text-xs sm:text-sm font-bold leading-snug">
               Video consultations are available. Please note that consultations can be conducted via video call.
             </p>
             <p className="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed">
@@ -389,14 +389,14 @@ export const HomePage = () => {
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
               href={`tel:${APP_CONFIG.PHONE}`}
-              className="px-6 py-3.5 rounded-full text-xs font-black text-[#153C47] bg-[#FFD43B] hover:bg-[#edd332] transition shadow-md hover:scale-105 transform active:scale-95 inline-flex items-center gap-2"
+              className="px-5 py-3 rounded-full text-xs font-bold text-[#0F2C3D] bg-white hover:bg-slate-100 transition shadow-sm inline-flex items-center gap-2"
             >
-              <Phone className="w-4 h-4" />
+              <Phone className="w-4 h-4 text-[#0D7A7E]" />
               <span>Call Clinic: {APP_CONFIG.PHONE_DISPLAY}</span>
             </a>
             <Link
               to="/services"
-              className="px-6 py-3.5 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer"
+              className="px-5 py-3 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer"
             >
               View All Services
             </Link>
@@ -407,13 +407,13 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 2. ABOUT DOCTOR & CLINIC: Plain, Reassuring Language        */}
       {/* ============================================================ */}
-      <section className="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+      <section className="bg-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
 
             {/* Doctor Bio Card */}
             <div className="lg:col-span-5">
-              <div className="bg-[#F7FBF8] rounded-3xl p-7 sm:p-9 border-2 border-[#00BFA6]/30 shadow-sm space-y-5">
+              <div className="bg-[#F4F7FA] rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-2xl bg-[#00BFA6] text-white flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0">
                     <Stethoscope className="w-8 h-8" />
@@ -513,28 +513,28 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 3. COMMON PROBLEMS WE TREAT: Official Hospital Poster List   */}
       {/* ============================================================ */}
-      <section className="bg-[#F7FBF8] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto space-y-10">
+      <section className="bg-[#F4F7FA] py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto space-y-7">
 
-          <div className="text-center max-w-3xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#FF684A] bg-[#fff1ee] px-3.5 py-1 rounded-full border border-[#FF684A]/30">
+          <div className="text-center max-w-3xl mx-auto space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D7A7E] bg-[#E6F4F4] px-3 py-1 rounded-full border border-[#0D7A7E]/20">
               Clinic Services &bull; क्लिनिक सेवा
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#153C47]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2C3D]">
               Comprehensive Mental Health & Neuropsychiatric Services
             </h2>
-            <p className="text-sm text-[#52717A] font-medium">
+            <p className="text-sm text-slate-600 font-medium">
               सर्व प्रकारचे मानसिक आजार, मेंदू विकार, व्यसनाधीनता व बाल समस्यांवर डॉ. पराग महाजन यांच्याकडून शास्त्रीय निदान व उपचार.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {HOSPITAL_SERVICES.slice(0, 6).map((item, index) => {
               return (
                 <div
                   key={index}
-                  className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
-                  style={{ borderTop: `4px solid ${item.accentColor}` }}
+                  className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-3"
+                  style={{ borderTop: `3px solid ${item.accentColor}` }}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -613,26 +613,26 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 4. HOW IT WORKS: 3 Simple Steps For Every Patient            */}
       {/* ============================================================ */}
-      <section className="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto space-y-10">
+      <section className="bg-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto space-y-7">
 
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#66b43e] bg-[#f2faed] px-3.5 py-1 rounded-full border border-[#75C94B]/40">
+          <div className="text-center max-w-2xl mx-auto space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D7A7E] bg-[#E6F4F4] px-3 py-1 rounded-full border border-[#0D7A7E]/20">
               Simple 3-Step Process
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#153C47]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2C3D]">
               How to Visit & Get Treatment
             </h2>
-            <p className="text-sm text-[#52717A] font-medium">
+            <p className="text-sm text-slate-600 font-medium">
               A simple, straightforward way to consult Dr. Parag Mahajan and access prescribed tests.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {visitSteps.map((s, idx) => (
               <div
                 key={idx}
-                className="bg-[#F7FBF8] rounded-3xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4 relative"
+                className="bg-[#F4F7FA] rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-3 relative"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -671,9 +671,9 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 5. CLINIC TIMINGS & LOCATION: Prominent from Visiting Card  */}
       {/* ============================================================ */}
-      <section className="bg-[#E5F8F4] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#00BFA6]/20">
+      <section className="bg-[#EEF3F8] py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border-2 border-[#00BFA6]/40 shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
 
             <div className="lg:col-span-7 space-y-5">
               <span className="text-xs font-bold uppercase tracking-wider text-[#008e7b] bg-[#E5F8F4] px-3.5 py-1 rounded-full border border-[#00BFA6]/30">
@@ -761,9 +761,9 @@ export const HomePage = () => {
       {/* ============================================================ */}
       {/* 6. CONTACT & INQUIRY FORM: Simple, Clear & Functional        */}
       {/* ============================================================ */}
-      <section className="bg-[#00BFA6] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 text-white">
+      <section className="bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] py-10 sm:py-12 px-4 sm:px-6 lg:px-8 text-white">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
             {/* Left Info Column */}
             <div className="lg:col-span-6 space-y-5">
