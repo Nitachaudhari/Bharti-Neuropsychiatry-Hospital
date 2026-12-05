@@ -17,6 +17,10 @@ import {
 import { APP_CONFIG } from '../../config/constants';
 
 export const Footer = () => {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="bg-[#0B2230] text-slate-200 border-t border-slate-800 mt-auto">
 
@@ -100,33 +104,33 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link to="/" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>Home</span>
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/about" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>About Doctor & Clinic</span>
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/services" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>Treatments & Services</span>
                 </Link>
               </li>
               <li>
-                <Link to="/assessments" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/assessments" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>Psychological Tests</span>
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/contact" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
-                  <span>Contact & Map</span>
+                  <span>Contact</span>
                 </Link>
               </li>
             </ul>
@@ -139,19 +143,19 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link to="/patient" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/patient" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#75C94B]" />
                   <span className="font-bold text-[#75C94B]">How Portal Works</span>
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/login" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>Patient Login</span>
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                <Link to="/login" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <Stethoscope className="w-3.5 h-3.5 text-[#42B9E8]" />
                   <span>Doctor / Staff Login</span>
                 </Link>
