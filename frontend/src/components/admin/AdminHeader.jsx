@@ -83,14 +83,7 @@ export const AdminHeader = ({ onOpenMobileMenu, currentTitle }) => {
 
           {/* Right: Actions, Notifications & User Profile */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            
-            {/* Phase 3 UI Development Mode Badge */}
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30">
-              <Sparkles className="w-3 h-3 text-[#FFD43B]" />
-              <span>Phase 3 UI Mode</span>
-            </span>
-
-            {/* Notification Bell (UI Placeholder) */}
+            {/* Notification Bell */}
             <div className="relative">
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
@@ -113,7 +106,7 @@ export const AdminHeader = ({ onOpenMobileMenu, currentTitle }) => {
                   <div className="py-4 text-center space-y-1.5">
                     <p className="font-bold text-[#153C47]">No New Notifications</p>
                     <p className="text-[11px] text-[#52717A] leading-relaxed">
-                      Real-time assessment alerts and patient activity notifications will appear here once connected to the Phase 4 backend.
+                      Assessment alerts and patient activity notifications will appear here when new updates arrive.
                     </p>
                   </div>
                   <button

@@ -1,38 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import {
   Brain,
-  Plus,
   Search,
-  ExternalLink,
   Eye,
   Edit2,
-  CheckCircle2,
   AlertCircle,
   Clock,
   Sparkles,
-  Link as LinkIcon,
   ShieldCheck,
-  Info,
   Archive,
   Power,
   RefreshCw,
-  Copy,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  Check,
-  X,
-  Lock,
   Layers
 } from 'lucide-react';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
-import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
 import { getFriendlyTestName, getFriendlyTestCode, sanitizeTestDescription } from '../../utils/testDisplay';
 import {
   getTests,
   getTestById,
-  createTest,
   updateTest,
   toggleTestStatus,
   archiveTest
@@ -70,7 +58,6 @@ export const AdminTestsPage = () => {
   });
 
   // Modals
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedTest, setSelectedTest] = useState(null);
@@ -79,14 +66,13 @@ export const AdminTestsPage = () => {
   const [confirmArchiveModal, setConfirmArchiveModal] = useState({ isOpen: false, test: null });
   const [confirmStatusModal, setConfirmStatusModal] = useState({ isOpen: false, test: null, targetStatus: null });
 
-  // Form State
+  // Form State (Edit existing built-in test metadata only)
   const [formData, setFormData] = useState({
     name: '',
     code: '',
     shortDescription: '',
     detailedDescription: '',
-    category: 'Cognitive Profiling',
-    applicationUrl: '',
+    category: 'Personality Psychometry',
     instructions: '',
     estimatedDuration: '25-30 mins',
     version: '1.0.0',
@@ -96,7 +82,6 @@ export const AdminTestsPage = () => {
 
   const [formErrors, setFormErrors] = useState({});
   const [formSubmitting, setFormSubmitting] = useState(false);
-  const [copiedUrlId, setCopiedUrlId] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = (msg) => {
@@ -144,59 +129,17 @@ export const AdminTestsPage = () => {
     fetchTests(1, searchTerm, categoryFilter, statusFilter);
   };
 
-  // Validate Add/Edit Form
+  // Validate Edit Form
   const validateForm = () => {
     const errors = {};
     if (!formData.name.trim()) errors.name = 'Test name is required';
-    if (!formData.code.trim()) {
-      errors.code = 'Unique test code is required';
-    } else if (!/^[A-Z0-9_-]{2,30}$/.test(formData.code.trim().toUpperCase())) {
-      errors.code = 'Must be 2-30 characters (letters, numbers, hyphens, underscores)';
-    }
 
     if (!formData.shortDescription.trim()) {
       errors.shortDescription = 'Short description is required';
     }
 
-    if (!formData.applicationUrl.trim()) {
-      errors.applicationUrl = 'Test application URL is required';
-    } else {
-      const lower = formData.applicationUrl.trim().toLowerCase();
-      if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('file:')) {
-        errors.applicationUrl = 'Dangerous protocol is not permitted';
-      } else {
-        try {
-          const parsed = new URL(formData.applicationUrl.trim());
-          if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-            errors.applicationUrl = 'URL must begin with https:// or http://';
-          }
-        } catch {
-          errors.applicationUrl = 'Please enter a valid, complete URL (e.g. https://assessment.hospital.com)';
-        }
-      }
-    }
-
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
-  };
-
-  // Open Add Test Modal
-  const handleOpenAdd = () => {
-    setFormData({
-      name: '',
-      code: '',
-      shortDescription: '',
-      detailedDescription: '',
-      category: 'Cognitive Profiling',
-      applicationUrl: '',
-      instructions: '',
-      estimatedDuration: '25-30 mins',
-      version: '1.0.0',
-      displayOrder: tests.length + 1,
-      status: 'ACTIVE'
-    });
-    setFormErrors({});
-    setIsAddModalOpen(true);
   };
 
   // Open Edit Modal
@@ -207,8 +150,7 @@ export const AdminTestsPage = () => {
       code: test.code || '',
       shortDescription: test.shortDescription || '',
       detailedDescription: test.detailedDescription || '',
-      category: test.category || 'Cognitive Profiling',
-      applicationUrl: test.applicationUrl || '',
+      category: test.category || 'Personality Psychometry',
       instructions: test.instructions || '',
       estimatedDuration: test.estimatedDuration || '25-30 mins',
       version: test.version || '1.0.0',
@@ -234,40 +176,6 @@ export const AdminTestsPage = () => {
     setIsDetailsModalOpen(true);
   };
 
-  // Handle Create Submit
-  const handleAddSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
-
-    setFormSubmitting(true);
-    try {
-      const payload = {
-        name: formData.name.trim(),
-        code: formData.code.trim().toUpperCase(),
-        shortDescription: formData.shortDescription.trim(),
-        detailedDescription: formData.detailedDescription.trim() || undefined,
-        category: formData.category,
-        applicationUrl: formData.applicationUrl.trim(),
-        instructions: formData.instructions.trim() || undefined,
-        estimatedDuration: formData.estimatedDuration.trim() || '25-30 mins',
-        version: formData.version.trim() || '1.0.0',
-        displayOrder: parseInt(formData.displayOrder, 10) || 0,
-        status: formData.status
-      };
-
-      const res = await createTest(payload);
-      if (res?.success) {
-        setIsAddModalOpen(false);
-        showToast(`Assessment "${res.data.name}" registered successfully!`);
-        fetchTests(1);
-      }
-    } catch (err) {
-      setFormErrors({ submit: err.message || 'Failed to register assessment application.' });
-    } finally {
-      setFormSubmitting(false);
-    }
-  };
-
   // Handle Edit Submit
   const handleEditSubmit = async (e) => {
     e.preventDefault();
@@ -277,11 +185,9 @@ export const AdminTestsPage = () => {
     try {
       const payload = {
         name: formData.name.trim(),
-        code: formData.code.trim().toUpperCase(),
         shortDescription: formData.shortDescription.trim(),
         detailedDescription: formData.detailedDescription.trim() || undefined,
         category: formData.category,
-        applicationUrl: formData.applicationUrl.trim(),
         instructions: formData.instructions.trim() || undefined,
         estimatedDuration: formData.estimatedDuration.trim() || '25-30 mins',
         version: formData.version.trim() || '1.0.0',
@@ -292,7 +198,7 @@ export const AdminTestsPage = () => {
       const res = await updateTest(selectedTest._id || selectedTest.code, payload);
       if (res?.success) {
         setIsEditModalOpen(false);
-        showToast(`Assessment "${res.data.name}" updated successfully.`);
+        showToast(`Assessment "${getFriendlyTestName(res.data)}" updated successfully.`);
         fetchTests(currentPage);
       }
     } catch (err) {
@@ -336,14 +242,6 @@ export const AdminTestsPage = () => {
     }
   };
 
-  // Copy Application URL to Clipboard
-  const handleCopyUrl = (test) => {
-    if (!test?.applicationUrl) return;
-    navigator.clipboard.writeText(test.applicationUrl);
-    setCopiedUrlId(test._id || test.code);
-    setTimeout(() => setCopiedUrlId(null), 2500);
-  };
-
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
@@ -367,17 +265,14 @@ export const AdminTestsPage = () => {
             Psychological Assessment Registry
           </h1>
           <p className="text-sm text-gray-600 mt-1">
-            Register and manage independently deployed psychological evaluation batteries without modifying source code.
+            Manage built-in psychological assessments integrated into the clinic portal. New clinical tests are added directly from the codebase.
           </p>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 bg-[#00BFA6] hover:bg-[#00a892] text-white font-medium px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Register New Assessment</span>
-        </button>
+        <div className="inline-flex items-center gap-2 bg-[#E5F8F4] text-[#008e7b] border border-[#00BFA6]/30 font-semibold px-4 py-2.5 rounded-xl text-xs shrink-0">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span>Built-in Clinical Modules</span>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -479,9 +374,7 @@ export const AdminTestsPage = () => {
             <AdminEmptyState
               icon={Brain}
               title="No Psychological Assessments Found"
-              description="No assessment batteries match your search filters. Click the button below to register a new deployed test application."
-              actionLabel="Register Assessment"
-              onAction={handleOpenAdd}
+              description="No built-in assessments match your current search filters. Try clearing your filters to view all clinic tests."
             />
           </div>
         ) : (
@@ -491,7 +384,7 @@ export const AdminTestsPage = () => {
                 <tr className="bg-gray-50/80 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                   <th className="py-3.5 px-4">Assessment Name & Code</th>
                   <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Application URL</th>
+                  <th className="py-3.5 px-4">Module Type</th>
                   <th className="py-3.5 px-4">Duration & Ver</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4">Registered Date</th>
@@ -538,37 +431,12 @@ export const AdminTestsPage = () => {
                         </span>
                       </td>
 
-                      {/* Application URL (Restricted to Staff/Admin) */}
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center gap-1.5 text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded-md border border-gray-200/60 max-w-[200px]">
-                            <Lock className="w-3 h-3 text-[#00BFA6] shrink-0" />
-                            <span className="truncate font-mono" title={test.applicationUrl}>
-                              {test.applicationUrl}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyUrl(test)}
-                            title="Copy URL"
-                            className="p-1 text-gray-400 hover:text-[#153C47] rounded hover:bg-gray-100 transition cursor-pointer"
-                          >
-                            {copiedUrlId === (test._id || test.code) ? (
-                              <Check className="w-3.5 h-3.5 text-green-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                          <a
-                            href={test.applicationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open Test Application in New Tab"
-                            className="p-1 text-gray-400 hover:text-[#00BFA6] rounded hover:bg-[#E5F8F4] transition"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
+                      {/* Built-in Module Badge */}
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008e7b] bg-[#E5F8F4] px-2.5 py-1 rounded-lg border border-[#00BFA6]/25">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#00BFA6] shrink-0" />
+                          <span>Built-in Clinic Module</span>
+                        </span>
                       </td>
 
                       {/* Duration & Version */}
@@ -697,226 +565,13 @@ export const AdminTestsPage = () => {
       </div>
 
       {/* ======================================================== */}
-      {/* MODAL 1: ADD / REGISTER NEW ASSESSMENT                  */}
-      {/* ======================================================== */}
-      <AdminModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Register New Assessment Application"
-        subtitle="Connect an independently deployed psychological battery into the clinic registry."
-        maxWidth="max-w-2xl"
-      >
-        <form onSubmit={handleAddSubmit} className="space-y-4">
-          {formErrors.submit && (
-            <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl flex items-center gap-2 border border-red-200">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{formErrors.submit}</span>
-            </div>
-          )}
-
-          {/* Test Name & Code */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                Assessment Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Adult Personality Assessment"
-                className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-hidden ${
-                  formErrors.name ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
-                }`}
-              />
-              {formErrors.name && <p className="text-red-500 text-[11px] mt-0.5">{formErrors.name}</p>}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                Unique Test Code / Slug <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.code}
-                onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                placeholder="e.g. PERS-ADULT-01"
-                className={`w-full px-3 py-2 border rounded-lg text-sm font-mono uppercase focus:outline-hidden ${
-                  formErrors.code ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
-                }`}
-              />
-              {formErrors.code && <p className="text-red-500 text-[11px] mt-0.5">{formErrors.code}</p>}
-            </div>
-          </div>
-
-          {/* Category & Status */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                Clinical Category <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-              >
-                {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Status</label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-              >
-                <option value="ACTIVE">Active (Available for Clinical Staff)</option>
-                <option value="INACTIVE">Inactive (Hidden from Testing Batteries)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Test Application URL (Strict Validation) */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-              Deployed Test Application URL <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <LinkIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-              <input
-                type="text"
-                value={formData.applicationUrl}
-                onChange={(e) => setFormData({ ...formData, applicationUrl: e.target.value })}
-                placeholder="https://personality-test.bhartihospital.com"
-                className={`w-full pl-9 pr-3 py-2 border rounded-lg text-sm font-mono focus:outline-hidden ${
-                  formErrors.applicationUrl ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
-                }`}
-              />
-            </div>
-            {formErrors.applicationUrl ? (
-              <p className="text-red-500 text-[11px] mt-0.5">{formErrors.applicationUrl}</p>
-            ) : (
-              <p className="text-gray-400 text-[11px] mt-0.5">
-                Must be a valid HTTPS URL pointing to the independently deployed application.
-              </p>
-            )}
-          </div>
-
-          {/* Short Description */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-              Short Description <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.shortDescription}
-              onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-              placeholder="e.g. Standardized 5-factor psychological profile assessment."
-              maxLength={250}
-              className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-hidden ${
-                formErrors.shortDescription ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
-              }`}
-            />
-            {formErrors.shortDescription && (
-              <p className="text-red-500 text-[11px] mt-0.5">{formErrors.shortDescription}</p>
-            )}
-          </div>
-
-          {/* Detailed Description */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-              Detailed Description <span className="text-gray-400 font-normal">(Optional)</span>
-            </label>
-            <textarea
-              rows={2}
-              value={formData.detailedDescription}
-              onChange={(e) => setFormData({ ...formData, detailedDescription: e.target.value })}
-              placeholder="Clinical scope, psychometric indicators, and psychiatric indications..."
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-            />
-          </div>
-
-          {/* Patient Instructions */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-              Patient Instructions <span className="text-gray-400 font-normal">(Optional)</span>
-            </label>
-            <textarea
-              rows={2}
-              value={formData.instructions}
-              onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
-              placeholder="Guidelines presented to the patient prior to commencing this assessment..."
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-            />
-          </div>
-
-          {/* Duration & Version & Display Order */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Estimated Duration</label>
-              <input
-                type="text"
-                value={formData.estimatedDuration}
-                onChange={(e) => setFormData({ ...formData, estimatedDuration: e.target.value })}
-                placeholder="25-30 mins"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Version</label>
-              <input
-                type="text"
-                value={formData.version}
-                onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                placeholder="1.0.0"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-hidden focus:border-[#00BFA6]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Display Order</label>
-              <input
-                type="number"
-                value={formData.displayOrder}
-                onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
-              />
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={formSubmitting}
-              className="px-5 py-2 bg-[#00BFA6] hover:bg-[#00a892] text-white rounded-xl text-sm font-semibold shadow-xs disabled:opacity-50 transition cursor-pointer flex items-center gap-2"
-            >
-              {formSubmitting && <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-              <span>Register Assessment</span>
-            </button>
-          </div>
-        </form>
-      </AdminModal>
-
-      {/* ======================================================== */}
-      {/* MODAL 2: EDIT ASSESSMENT                                 */}
+      {/* MODAL 1: EDIT ASSESSMENT                                 */}
       {/* ======================================================== */}
       <AdminModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        title={`Edit: ${selectedTest?.name || 'Assessment'}`}
-        subtitle={`Update configuration for test code [${selectedTest?.code}]`}
+        title={`Edit: ${selectedTest ? getFriendlyTestName(selectedTest) : 'Assessment'}`}
+        subtitle={`Update clinical metadata for built-in test [${selectedTest ? getFriendlyTestCode(selectedTest) : ''}]`}
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
@@ -937,19 +592,22 @@ export const AdminTestsPage = () => {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
+                className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-hidden ${
+                  formErrors.name ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
+                }`}
               />
+              {formErrors.name && <p className="text-red-500 text-[11px] mt-0.5">{formErrors.name}</p>}
             </div>
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                Test Code <span className="text-red-500">*</span>
+                Test Code <span className="text-gray-400 font-normal">(Code-managed)</span>
               </label>
               <input
                 type="text"
-                value={formData.code}
-                onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-hidden focus:border-[#00BFA6]"
+                value={selectedTest ? getFriendlyTestCode(selectedTest) : formData.code}
+                disabled
+                className="w-full px-3 py-2 border border-gray-200 bg-gray-50 text-gray-500 rounded-lg text-sm font-mono uppercase cursor-not-allowed"
               />
             </div>
           </div>
@@ -985,19 +643,6 @@ export const AdminTestsPage = () => {
             </div>
           </div>
 
-          {/* Test URL */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-              Deployed Application URL <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.applicationUrl}
-              onChange={(e) => setFormData({ ...formData, applicationUrl: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-hidden focus:border-[#00BFA6]"
-            />
-          </div>
-
           {/* Short Description */}
           <div>
             <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Short Description</label>
@@ -1006,8 +651,13 @@ export const AdminTestsPage = () => {
               value={formData.shortDescription}
               onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
               maxLength={250}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:border-[#00BFA6]"
+              className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-hidden ${
+                formErrors.shortDescription ? 'border-red-500' : 'border-gray-200 focus:border-[#00BFA6]'
+              }`}
             />
+            {formErrors.shortDescription && (
+              <p className="text-red-500 text-[11px] mt-0.5">{formErrors.shortDescription}</p>
+            )}
           </div>
 
           {/* Detailed Description */}
@@ -1092,35 +742,16 @@ export const AdminTestsPage = () => {
               </span>
             </div>
 
-            {/* Application URL (Secured for Staff/Admin) */}
-            <div className="p-3 bg-[#153C47]/5 border border-[#153C47]/10 rounded-xl">
-              <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">
-                Deployed Assessment Application Endpoint
-              </label>
-              <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-gray-200 font-mono text-xs">
-                <span className="truncate text-[#153C47] font-semibold">{selectedTest.applicationUrl}</span>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => handleCopyUrl(selectedTest)}
-                    className="p-1 text-gray-500 hover:text-[#153C47] rounded cursor-pointer"
-                    title="Copy URL"
-                  >
-                    {copiedUrlId === (selectedTest._id || selectedTest.code) ? (
-                      <Check className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </button>
-                  <a
-                    href={selectedTest.applicationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1 text-[#00BFA6] hover:text-[#008e7b] rounded"
-                    title="Open in new window"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
+            {/* Hosting Mode */}
+            <div className="p-3 bg-[#E5F8F4]/60 border border-[#00BFA6]/25 rounded-xl flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg text-[#008e7b] border border-[#00BFA6]/20 shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#153C47]">Built-in Clinic Portal Module</p>
+                <p className="text-[11px] text-gray-600">
+                  Hosted directly inside this clinic website &amp; database. New assessments are added from the codebase.
+                </p>
               </div>
             </div>
 
@@ -1128,7 +759,7 @@ export const AdminTestsPage = () => {
             <div>
               <h4 className="text-xs font-bold text-gray-700 uppercase mb-1">Overview / Short Description</h4>
               <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                {selectedTest.shortDescription || 'No description specified.'}
+                {sanitizeTestDescription(selectedTest.shortDescription) || 'No description specified.'}
               </p>
             </div>
 
@@ -1137,7 +768,7 @@ export const AdminTestsPage = () => {
               <div>
                 <h4 className="text-xs font-bold text-gray-700 uppercase mb-1">Clinical Scope & Indications</h4>
                 <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100 whitespace-pre-line">
-                  {selectedTest.detailedDescription}
+                  {sanitizeTestDescription(selectedTest.detailedDescription)}
                 </p>
               </div>
             )}
@@ -1147,7 +778,7 @@ export const AdminTestsPage = () => {
               <div>
                 <h4 className="text-xs font-bold text-gray-700 uppercase mb-1">Patient Preparatory Instructions</h4>
                 <p className="text-sm text-gray-700 bg-[#E5F8F4]/40 p-3 rounded-lg border border-[#00BFA6]/20 whitespace-pre-line">
-                  {selectedTest.instructions}
+                  {sanitizeTestDescription(selectedTest.instructions)}
                 </p>
               </div>
             )}
@@ -1193,7 +824,7 @@ export const AdminTestsPage = () => {
             </div>
             <p className="text-sm text-gray-600 mb-4">
               Are you sure you want to set assessment{' '}
-              <strong className="text-[#153C47]">"{confirmStatusModal.test?.name}"</strong> to{' '}
+              <strong className="text-[#153C47]">"{confirmStatusModal.test ? getFriendlyTestName(confirmStatusModal.test) : ''}"</strong> to{' '}
               <strong className="uppercase text-[#00BFA6]">{confirmStatusModal.targetStatus}</strong>?
               {confirmStatusModal.targetStatus === 'INACTIVE' &&
                 ' When inactive, clinical staff will not be able to prescribe this assessment.'}
@@ -1232,7 +863,7 @@ export const AdminTestsPage = () => {
             </div>
             <p className="text-sm text-gray-600 mb-4">
               Are you sure you want to archive{' '}
-              <strong className="text-[#153C47]">"{confirmArchiveModal.test?.name}"</strong>?
+              <strong className="text-[#153C47]">"{confirmArchiveModal.test ? getFriendlyTestName(confirmArchiveModal.test) : ''}"</strong>?
               Archived assessments are hidden from active clinical batteries and can only be reviewed by Main Administrators.
             </p>
             <div className="flex items-center justify-end gap-3">

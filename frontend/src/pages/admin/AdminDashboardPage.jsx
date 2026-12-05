@@ -145,7 +145,7 @@ export const AdminDashboardPage = () => {
             Quick Actions
           </h3>
           <span className="text-[11px] text-[#52717A]">
-            Phase 3 UI Entry Points
+            Clinic Portal Shortcuts
           </span>
         </div>
 
@@ -176,10 +176,10 @@ export const AdminDashboardPage = () => {
             </div>
             <div>
               <p className="font-extrabold text-[#153C47] text-xs group-hover:text-[#008e7b] transition-colors">
-                Add New Test
+                Manage Tests
               </p>
               <p className="text-[11px] text-[#52717A] mt-0.5">
-                Register deployed app
+                View built-in assessments
               </p>
             </div>
           </button>
