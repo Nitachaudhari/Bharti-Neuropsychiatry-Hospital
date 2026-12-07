@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
 import { APP_CONFIG } from '../config/constants';
+import { SeoHead } from '../components/seo/SeoHead';
 
 export const LoginPage = () => {
   const [selectedPortal, setSelectedPortal] = useState(null); // null, 'patient', or 'staff'
@@ -165,6 +166,12 @@ export const LoginPage = () => {
 
   return (
     <div className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center bg-[#F4F7FA] text-[#0F2C3D]">
+      <SeoHead
+        title="Clinic Portal Sign-In | Bharti Neuropsychiatry Clinic"
+        description="Authorized patient and staff portal sign-in for Bharti Neuropsychiatry Clinic, Bhusawal."
+        path="/login"
+        robots="noindex, nofollow"
+      />
       {/* Brand Header */}
       <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-7">
         <div className="p-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-3">

@@ -15,13 +15,42 @@ import {
   Mail,
   Clock,
   MapPin,
-  Smile
+  Smile,
+  ExternalLink
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
+import {
+  SEO_CONFIG,
+  buildMedicalClinicSchema,
+  buildPhysicianSchema,
+  buildBreadcrumbSchema,
+  buildWebPageSchema
+} from '../config/seoConfig';
+import { SeoHead } from '../components/seo/SeoHead';
+import { trackPhoneClick, trackDirectionsClick } from '../utils/analytics';
 
 export const AboutPage = () => {
+  const pageTitle = 'About Bharti Neuropsychiatry Clinic, Bhusawal | Dr. Parag Keshav Mahajan';
+  const pageDescription =
+    'Learn about Bharti Neuropsychiatry Clinic (The Mind Solutions Center & Clinic) in Bhusawal, Maharashtra, led by Dr. Parag Keshav Mahajan (MBBS, DNB, DPM, MA). Confidential neuropsychiatric care and OPD timings.';
+
   return (
     <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        path="/about"
+        lang="en"
+        jsonLd={[
+          buildMedicalClinicSchema(),
+          buildPhysicianSchema(),
+          buildWebPageSchema({ title: pageTitle, description: pageDescription, path: '/about', type: 'AboutPage' }),
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'About Clinic', path: '/about' }
+          ])
+        ]}
+      />
 
       {/* Header Banner in Deep Clinical Navy-Teal */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
@@ -62,7 +91,7 @@ export const AboutPage = () => {
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#00BFA6] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-[#153C47]">100% Confidential</h4>
+                  <h3 className="text-xs font-bold text-[#153C47]">100% Confidential</h3>
                   <p className="text-[11px] text-[#52717A] mt-0.5 font-medium">All discussions and medical records are kept strictly private.</p>
                 </div>
               </div>
@@ -70,10 +99,26 @@ export const AboutPage = () => {
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-start gap-3">
                 <HeartHandshake className="w-5 h-5 text-[#FF684A] shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-[#153C47]">Compassionate Care</h4>
+                  <h3 className="text-xs font-bold text-[#153C47]">Compassionate Care</h3>
                   <p className="text-[11px] text-[#52717A] mt-0.5 font-medium">We listen with patience, respect, and zero judgment.</p>
                 </div>
               </div>
+            </div>
+
+            <div className="pt-1 flex flex-wrap gap-3">
+              <Link
+                to="/doctor/dr-parag-keshav-mahajan"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition shadow-sm"
+              >
+                <span>View Dr. Parag Keshav Mahajan Profile</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                to="/services"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-[#0F2C3D] bg-white hover:bg-slate-50 border border-slate-200 transition"
+              >
+                <span>Explore Clinic Services</span>
+              </Link>
             </div>
           </div>
 
@@ -164,13 +209,26 @@ export const AboutPage = () => {
               {APP_CONFIG.ADDRESS_MARATHI}
             </p>
           </div>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#00a892] transition shadow-md shrink-0"
-          >
-            <span>View Map & Contact</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href={SEO_CONFIG.GOOGLE_MAPS_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackDirectionsClick('about_location_strip')}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-bold text-[#0F2C3D] bg-[#F4F7FA] hover:bg-slate-200/70 border border-slate-200 transition"
+            >
+              <MapPin className="w-4 h-4 text-[#0D7A7E]" />
+              <span>Google Maps Directions</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold text-white bg-[#00BFA6] hover:bg-[#00a892] transition shadow-md"
+            >
+              <span>Contact Clinic</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </section>
 

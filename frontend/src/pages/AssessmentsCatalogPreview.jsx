@@ -16,8 +16,13 @@ import {
   Users
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../config/seoConfig';
+import { SeoHead } from '../components/seo/SeoHead';
 
 export const AssessmentsCatalogPreview = () => {
+  const pageTitle = 'Psychological Assessments in Bhusawal | Personality & Introvert-Extrovert Tests';
+  const pageDescription =
+    'Standardized doctor-prescribed Personality Test and Introvert-Extrovert Test in English, Marathi, and Hindi at Bharti Neuropsychiatry Clinic, Bhusawal. Learn the 4-step procedure.';
   // Only the two currently available standardized psychological tests
   const availableTests = [
     {
@@ -104,6 +109,19 @@ export const AssessmentsCatalogPreview = () => {
 
   return (
     <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        path="/assessments"
+        lang="en"
+        jsonLd={[
+          buildWebPageSchema({ title: pageTitle, description: pageDescription, path: '/assessments' }),
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Psychological Assessments', path: '/assessments' }
+          ])
+        ]}
+      />
       {/* Header Banner */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-4xl mx-auto relative z-10 text-center space-y-2.5">

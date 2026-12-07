@@ -17,8 +17,13 @@ import {
   Stethoscope
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../config/seoConfig';
+import { SeoHead } from '../components/seo/SeoHead';
 
 export const PatientInfoPage = () => {
+  const pageTitle = 'How the Patient Portal Works | Bharti Neuropsychiatry Clinic, Bhusawal';
+  const pageDescription =
+    'Step-by-step guide on how doctor-prescribed online psychological assessments and private patient portal logins work at Bharti Neuropsychiatry Clinic, Bhusawal.';
   const steps = [
     {
       number: '01',
@@ -75,6 +80,20 @@ export const PatientInfoPage = () => {
 
   return (
     <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        path="/patient"
+        canonicalPath="/patient"
+        lang="en"
+        jsonLd={[
+          buildWebPageSchema({ title: pageTitle, description: pageDescription, path: '/patient' }),
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Patient Portal Guide', path: '/patient' }
+          ])
+        ]}
+      />
       
       {/* Header Banner */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">

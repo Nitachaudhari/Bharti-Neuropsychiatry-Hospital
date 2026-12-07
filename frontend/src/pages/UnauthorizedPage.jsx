@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { SeoHead } from '../components/seo/SeoHead';
 
 export const UnauthorizedPage = () => {
   const { user } = useAuth();
@@ -14,6 +15,12 @@ export const UnauthorizedPage = () => {
 
   return (
     <div className="max-w-md mx-auto px-4 py-20 text-center space-y-6">
+      <SeoHead
+        title="Access Restricted | Bharti Neuropsychiatry Clinic"
+        description="Private clinical area requiring authorization."
+        path="/unauthorized"
+        robots="noindex, nofollow"
+      />
       <div className="w-16 h-16 rounded-2xl bg-[#fff1ee] text-[#FF684A] flex items-center justify-center mx-auto border border-[#FF684A]/30 shadow-fresh">
         <ShieldAlert className="w-8 h-8" />
       </div>

@@ -22,18 +22,31 @@ import {
   HeartPulse,
   Compass,
   Calendar,
-  Check
+  Check,
+  Languages
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
+import {
+  buildMedicalClinicSchema,
+  buildBreadcrumbSchema,
+  buildWebPageSchema
+} from '../config/seoConfig';
+import { SeoHead } from '../components/seo/SeoHead';
+import { CONDITION_LINKS as CONDITION_PAGES } from '../data/seoConditionLinks';
 import {
   HOSPITAL_SERVICES,
   DIAGNOSTIC_FACILITIES,
   VIDEO_CONSULTATION_INFO
 } from '../data/hospitalServicesData';
+import { trackPhoneClick } from '../utils/analytics';
 
 export const ServicesPage = () => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [lang, setLang] = useState('mr'); // Default Marathi for local patient accessibility
+
+  const pageTitle = 'Psychiatric & Mental Health Services in Bhusawal | Bharti Neuropsychiatry Clinic';
+  const pageDescription =
+    'Complete mental health and neuropsychiatric services in Bhusawal by Dr. Parag Keshav Mahajan: Depression, Anxiety, OCD, Schizophrenia, Bipolar Disorder, Epilepsy, Memory Care, De-addiction, Child Guidance, Digital Video EEG & Video Consultation.';
 
   const categories = [
     { id: 'all', nameEn: 'All Services', nameMr: 'सर्व सेवा व उपचार' },
@@ -72,6 +85,25 @@ export const ServicesPage = () => {
 
   return (
     <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        path="/services"
+        lang="en"
+        alternates={[
+          { hrefLang: 'en-IN', href: '/services' },
+          { hrefLang: 'mr-IN', href: '/mr/services' },
+          { hrefLang: 'x-default', href: '/services' }
+        ]}
+        jsonLd={[
+          buildMedicalClinicSchema(),
+          buildWebPageSchema({ title: pageTitle, description: pageDescription, path: '/services' }),
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' }
+          ])
+        ]}
+      />
       
       {/* ============================================================ */}
       {/* 1. HERO HEADER SECTION */}
@@ -109,6 +141,13 @@ export const ServicesPage = () => {
             >
               English
             </button>
+            <Link
+              to="/mr/services"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-[#5EEAD4] border border-white/20 transition"
+            >
+              <Languages className="w-3.5 h-3.5" />
+              <span>मराठी पान</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -281,21 +320,36 @@ export const ServicesPage = () => {
                   </div>
                 </div>
 
-                {/* Card Bottom Info (No booking buttons) */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
-                  <span className="font-bold text-[#008e7b] flex items-center gap-1.5">
-                    <Video className="w-3.5 h-3.5" />
-                    <span>{lang === 'mr' ? 'व्हिडिओ व ओपीडी सल्ला उपलब्ध' : 'Video & In-Person Consultations Available'}</span>
-                  </span>
+                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#008e7b] flex items-center gap-1.5">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>{lang === 'mr' ? 'व्हिडिओ व ओपीडी सल्ला उपलब्ध' : 'Video & In-Person Consultations Available'}</span>
+                    </span>
 
-                  <a
-                    href={`tel:${APP_CONFIG.PHONE}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
-                  >
-                    <Phone className="w-3 h-3 text-[#FF684A]" />
-                    <span>{APP_CONFIG.PHONE}</span>
-                  </a>
-                </div>
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const matched = CONDITION_PAGES.find((c) => c.serviceId === svc.id);
+                        return matched ? (
+                          <Link
+                            to={`/services/${matched.slug}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition"
+                          >
+                            <span>{lang === 'mr' ? 'सविस्तर पान' : 'Read Guide'}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        ) : null;
+                      })()}
+
+                      <a
+                        href={`tel:${APP_CONFIG.PHONE}`}
+                        onClick={() => trackPhoneClick(`services_card_${svc.id}`)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+                      >
+                        <Phone className="w-3 h-3 text-[#FF684A]" />
+                        <span>{APP_CONFIG.PHONE}</span>
+                      </a>
+                    </div>
+                  </div>
               </div>
             ))}
           </div>

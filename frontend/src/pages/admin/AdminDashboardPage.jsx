@@ -52,7 +52,7 @@ export const AdminDashboardPage = () => {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      
+
       {/* Welcome Banner */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="space-y-2 relative z-10">
@@ -222,7 +222,7 @@ export const AdminDashboardPage = () => {
 
       {/* Two Column Layout: Recent Patient Activity & Recent Assignments */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
+
         {/* Recent Patient Activity */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">

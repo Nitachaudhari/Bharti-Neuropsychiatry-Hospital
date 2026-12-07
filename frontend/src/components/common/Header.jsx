@@ -14,7 +14,8 @@ import {
   MapPin, 
   ChevronRight,
   Sparkles,
-  Video
+  Video,
+  Languages
 } from 'lucide-react';
 import { APP_CONFIG } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
@@ -45,6 +46,21 @@ export const Header = () => {
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
+  };
+
+  const isMarathiRoute = location.pathname === '/mr' || location.pathname.startsWith('/mr/');
+  const getLanguageSwitchTarget = () => {
+    const p = location.pathname;
+    if (isMarathiRoute) {
+      if (p.startsWith('/mr/services')) return '/services';
+      if (p.startsWith('/mr/contact')) return '/contact';
+      if (p.startsWith('/mr/doctor/dr-parag-keshav-mahajan')) return '/doctor/dr-parag-keshav-mahajan';
+      return '/';
+    }
+    if (p.startsWith('/services')) return '/mr/services';
+    if (p.startsWith('/contact')) return '/mr/contact';
+    if (p.startsWith('/doctor/dr-parag-keshav-mahajan')) return '/mr/doctor/dr-parag-keshav-mahajan';
+    return '/mr';
   };
 
   const getDashboardPath = () => {
@@ -105,10 +121,10 @@ export const Header = () => {
 
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between min-h-16 py-2 gap-3">
           
           {/* Clinic Logo & Brand Identity */}
-          <Link to="/" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
             <div className="h-11 w-auto flex items-center justify-center p-1 bg-white rounded-xl border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform duration-200 shrink-0">
               <img
                 src="/logo.png"
@@ -116,21 +132,21 @@ export const Header = () => {
                 className="h-9 w-auto object-contain rounded-lg"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#0F2C3D] group-hover:text-[#0D7A7E] transition-colors leading-tight">
+                <span className="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-[#0F2C3D] group-hover:text-[#0D7A7E] transition-colors leading-tight truncate">
                   {APP_CONFIG.HOSPITAL_NAME}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-slate-500 tracking-wide flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0D7A7E]"></span>
-                <span>{APP_CONFIG.DOCTOR_NAME} ({APP_CONFIG.DOCTOR_QUALIFICATIONS}) &bull; Bhusawal</span>
+              <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 tracking-wide flex items-center gap-1.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0D7A7E] shrink-0"></span>
+                <span className="truncate">{APP_CONFIG.DOCTOR_NAME} <span className="hidden sm:inline">({APP_CONFIG.DOCTOR_QUALIFICATIONS}) </span>&bull; Bhusawal</span>
               </p>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#F4F7FA] p-1 rounded-full border border-slate-200/80">
+          <nav className="hidden md:flex items-center gap-1 bg-[#F4F7FA] p-1 rounded-full border border-slate-200/80 shrink-0">
             {navLinks.map((link) => {
               const active = isActive(link.path);
 
@@ -138,7 +154,7 @@ export const Header = () => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-150 ${
+                  className={`px-3.5 lg:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                     active
                       ? 'bg-[#0F2C3D] text-white shadow-sm'
                       : 'text-[#0F2C3D] hover:text-[#0D7A7E] hover:bg-white'
@@ -149,11 +165,25 @@ export const Header = () => {
               );
             })}
 
+            {/* Marathi / English Switcher Pill in Navbar */}
+            <Link
+              to={getLanguageSwitchTarget()}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-150 whitespace-nowrap border ${
+                isMarathiRoute
+                  ? 'bg-[#E6F4F4] text-[#0D7A7E] border-[#0D7A7E]/30 hover:bg-white'
+                  : 'bg-white text-[#0F2C3D] border-slate-200/90 hover:border-[#0D7A7E]/50 hover:text-[#0D7A7E]'
+              }`}
+              title={isMarathiRoute ? 'Switch to English' : 'मराठी आवृत्ती पहा'}
+            >
+              <Languages className="w-3.5 h-3.5 text-[#0D7A7E]" />
+              <span>{isMarathiRoute ? 'English' : 'मराठी आवृत्ती'}</span>
+            </Link>
+
             {/* Dynamic Auth Button in Nav: Admin Dashboard / Staff Console / Login */}
             {isAuthenticated ? (
               <Link
                 to={getDashboardPath()}
-                className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm"
+                className="ml-0.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm whitespace-nowrap"
               >
                 {isMainAdmin ? (
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -167,7 +197,7 @@ export const Header = () => {
             ) : (
               <Link
                 to="/login"
-                className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm"
+                className="ml-0.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#0D7A7E] hover:bg-[#0A6266] transition-all shadow-sm whitespace-nowrap"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Login</span>
@@ -201,8 +231,15 @@ export const Header = () => {
             </div>
           )}
 
-          {/* Mobile menu toggle */}
-          <div className="md:hidden flex items-center">
+          {/* Mobile language switcher + menu toggle */}
+          <div className="md:hidden flex items-center gap-1.5 shrink-0">
+            <Link
+              to={getLanguageSwitchTarget()}
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#F4F7FA] border border-slate-200 text-[11px] font-bold text-[#0F2C3D] hover:text-[#0D7A7E] transition whitespace-nowrap"
+            >
+              <Languages className="w-3.5 h-3.5 text-[#0D7A7E]" />
+              <span>{isMarathiRoute ? 'EN' : 'मराठी'}</span>
+            </Link>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="text-[#153C47] hover:text-[#00BFA6] p-2 rounded-xl bg-[#F7FBF8] border border-slate-200 focus:outline-none cursor-pointer"
@@ -245,6 +282,17 @@ export const Header = () => {
                 </Link>
               );
             })}
+            <Link
+              to={getLanguageSwitchTarget()}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold text-[#0D7A7E] bg-[#E6F4F4] border border-[#0D7A7E]/25 transition"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Languages className="w-4 h-4" />
+                <span>{isMarathiRoute ? 'English Version' : 'मराठी आवृत्ती (Marathi)'}</span>
+              </span>
+              <ChevronRight className="w-4 h-4 opacity-70" />
+            </Link>
           </nav>
 
           {/* Mobile Auth Actions */}

@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- Core Clinic Pages (English + Marathi hreflang alternates) -->
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/mr</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/doctor/dr-parag-keshav-mahajan</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/doctor/dr-parag-keshav-mahajan" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/doctor/dr-parag-keshav-mahajan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/doctor/dr-parag-keshav-mahajan" />
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/mr/doctor/dr-parag-keshav-mahajan</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/doctor/dr-parag-keshav-mahajan" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/doctor/dr-parag-keshav-mahajan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/doctor/dr-parag-keshav-mahajan" />
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/services" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/services" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/services" />
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/mr/services</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/services" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/services" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/services" />
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/contact" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/mr/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bhartineuropsychiatryhospital.netlify.app/contact" />
+    <xhtml:link rel="alternate" hreflang="mr-IN" href="https://bhartineuropsychiatryhospital.netlify.app/mr/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bhartineuropsychiatryhospital.netlify.app/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/assessments</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/patient</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- 14 Dedicated Condition & Service SEO Pages -->
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/schizophrenia-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/depression-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/anxiety-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/ocd-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/bipolar-disorder-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/epilepsy-seizures-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/memory-problems-dementia-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/sexual-health-counseling-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/addiction-treatment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/child-mental-health-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/learning-behavioural-difficulties-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/personality-assessment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/psychological-assessment-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/services/stress-management-bhusawal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 12 Patient Education & Health Information Guides -->
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/when-should-you-consult-a-psychiatrist</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/common-signs-of-depression</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/understanding-anxiety-disorders</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/what-is-schizophrenia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/ocd-symptoms-and-professional-evaluation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/understanding-bipolar-disorder</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/when-should-parents-seek-child-mental-health-support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/understanding-addiction-and-professional-support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/what-happens-during-a-psychiatric-consultation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/what-to-expect-during-a-video-consultation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/understanding-personality-assessments</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://bhartineuropsychiatryhospital.netlify.app/health-info/mental-health-awareness-marathi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+</urlset>

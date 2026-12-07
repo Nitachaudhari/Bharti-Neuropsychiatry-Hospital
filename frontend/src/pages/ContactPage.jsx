@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   MapPin,
   Phone,
-  Mail,
   Send,
   CheckCircle2,
-  Sparkles,
   HelpCircle,
   Clock,
-  Calendar,
-  Stethoscope
+  ExternalLink,
+  Languages,
+  Video
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
+import {
+  SEO_CONFIG,
+  buildMedicalClinicSchema,
+  buildBreadcrumbSchema,
+  buildWebPageSchema
+} from '../config/seoConfig';
+import { SeoHead } from '../components/seo/SeoHead';
+import { trackPhoneClick, trackDirectionsClick, trackContactFormSubmit } from '../utils/analytics';
 
 export const ContactPage = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -24,11 +32,40 @@ export const ContactPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    trackContactFormSubmit(formData.topic || 'contact_page');
     setFormSubmitted(true);
   };
 
+  const pageTitle = 'Contact Bharti Neuropsychiatry Clinic, Bhusawal | Timings, Address & Helpline';
+  const pageDescription =
+    'Contact Bharti Neuropsychiatry Clinic in Bhusawal (Dr. Parag Keshav Mahajan). Helpline: 9143430505. OPD: Daily 10 AM – 1 PM (Saturday & Tuesday closed). Address, Google Maps directions & video consultation info.';
+
   return (
     <div className="space-y-8 pb-12 bg-[#F4F7FA] min-h-screen text-[#0F2C3D]">
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        path="/contact"
+        lang="en"
+        alternates={[
+          { hrefLang: 'en-IN', href: '/contact' },
+          { hrefLang: 'mr-IN', href: '/mr/contact' },
+          { hrefLang: 'x-default', href: '/contact' }
+        ]}
+        jsonLd={[
+          buildMedicalClinicSchema(),
+          buildWebPageSchema({
+            title: pageTitle,
+            description: pageDescription,
+            path: '/contact',
+            type: 'ContactPage'
+          }),
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Contact', path: '/contact' }
+          ])
+        ]}
+      />
 
       {/* Header Banner */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
@@ -106,16 +143,48 @@ export const ContactPage = () => {
                 </div>
               </div>
 
-              {/* Direct call action */}
-              <div className="pt-2">
+              {/* Direct call & Google Maps directions actions */}
+              <div className="pt-2 space-y-2.5">
                 <a
                   href={`tel:${APP_CONFIG.PHONE}`}
+                  onClick={() => trackPhoneClick('contact_page_primary')}
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#FF684A] hover:bg-[#e85538] text-white text-xs font-extrabold transition shadow-md"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call {APP_CONFIG.PHONE} Directly</span>
                 </a>
+
+                <a
+                  href={SEO_CONFIG.GOOGLE_MAPS_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackDirectionsClick('contact_page_card')}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-[#0F2C3D] hover:bg-[#163d54] text-white text-xs font-bold transition shadow-sm"
+                >
+                  <MapPin className="w-4 h-4 text-[#5EEAD4]" />
+                  <span>Get Directions on Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+
+                <Link
+                  to="/mr/contact"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#F4F7FA] hover:bg-slate-200/70 border border-slate-200 text-[#0F2C3D] text-xs font-bold transition"
+                >
+                  <Languages className="w-3.5 h-3.5 text-[#0D7A7E]" />
+                  <span>मराठीमध्ये संपर्क माहिती पहा</span>
+                </Link>
               </div>
+            </div>
+
+            {/* Areas Served & Video Consultation Clarification */}
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm text-xs text-[#0F2C3D] space-y-2">
+              <div className="font-extrabold text-[#0D7A7E] flex items-center gap-1.5">
+                <Video className="w-4 h-4 shrink-0" />
+                <span>Physical Clinic &amp; Nearby Areas Served</span>
+              </div>
+              <p className="text-[11px] text-slate-600 leading-relaxed">
+                Our only physical clinic is located in <strong>Bhusawal</strong>. Patients also visit from <strong>Jalgaon, Varangaon, Savda, Raver, Yawal, and Faizpur</strong>, and video consultations are available for eligible patients.
+              </p>
             </div>
 
             {/* Portal note */}

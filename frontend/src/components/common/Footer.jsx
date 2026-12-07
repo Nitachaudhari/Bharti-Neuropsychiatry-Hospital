@@ -12,9 +12,12 @@ import {
   User,
   Stethoscope,
   Award,
-  Calendar
+  Calendar,
+  ExternalLink
 } from 'lucide-react';
 import { APP_CONFIG } from '../../config/constants';
+import { SEO_CONFIG } from '../../config/seoConfig';
+import { trackDirectionsClick, trackPhoneClick } from '../../utils/analytics';
 
 export const Footer = () => {
   const scrollToTop = () => {
@@ -99,9 +102,9 @@ export const Footer = () => {
 
           {/* Column 2: Navigation Links */}
           <div>
-            <h4 className="text-[#FFD43B] text-xs font-bold uppercase tracking-wider mb-4">
+            <h3 className="text-[#FFD43B] text-xs font-bold uppercase tracking-wider mb-4">
               Quick Links
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link to="/" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
@@ -110,15 +113,21 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/doctor/dr-parag-keshav-mahajan" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                  <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
+                  <span>Dr. Parag Keshav Mahajan</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/about" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
-                  <span>About Doctor & Clinic</span>
+                  <span>About Clinic</span>
                 </Link>
               </li>
               <li>
                 <Link to="/services" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
-                  <span>Treatments & Services</span>
+                  <span>Treatments &amp; Services</span>
                 </Link>
               </li>
               <li>
@@ -128,9 +137,21 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/health-info" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
+                  <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
+                  <span>Mental Health Guides</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/contact" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
                   <ArrowRight className="w-3.5 h-3.5 text-[#00BFA6]" />
                   <span>Contact</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/mr" onClick={scrollToTop} className="text-[#5EEAD4] hover:text-white transition-colors flex items-center gap-1.5 font-semibold">
+                  <ArrowRight className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                  <span>मराठी आवृत्ती (Marathi)</span>
                 </Link>
               </li>
             </ul>
@@ -138,9 +159,9 @@ export const Footer = () => {
 
           {/* Column 3: Patient Portal */}
           <div>
-            <h4 className="text-[#FF684A] text-xs font-bold uppercase tracking-wider mb-4">
+            <h3 className="text-[#FF684A] text-xs font-bold uppercase tracking-wider mb-4">
               Patient Portal
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs">
               <li>
                 <Link to="/patient" onClick={scrollToTop} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
@@ -168,21 +189,35 @@ export const Footer = () => {
 
           {/* Column 4: Clinic Location & Contact */}
           <div>
-            <h4 className="text-[#42B9E8] text-xs font-bold uppercase tracking-wider mb-4">
+            <h3 className="text-[#42B9E8] text-xs font-bold uppercase tracking-wider mb-4">
               Clinic Address
-            </h4>
+            </h3>
             <ul className="space-y-3 text-xs">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#FF684A] shrink-0 mt-0.5" />
                 <div className="text-slate-300 leading-relaxed">
                   <p className="font-semibold text-white">{APP_CONFIG.ADDRESS}</p>
                   <p className="text-[11px] text-slate-400 mt-1">{APP_CONFIG.ADDRESS_MARATHI}</p>
+                  <a
+                    href={SEO_CONFIG.GOOGLE_MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackDirectionsClick('footer_address')}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5EEAD4] hover:underline mt-1.5"
+                  >
+                    <span>Google Maps Directions</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#FFD43B] shrink-0" />
-                <a href={`tel:${APP_CONFIG.PHONE}`} className="text-white font-bold hover:underline">
-                  {APP_CONFIG.PHONE}
+                <a
+                  href={`tel:${APP_CONFIG.PHONE}`}
+                  onClick={() => trackPhoneClick('footer_phone')}
+                  className="text-white font-bold hover:underline"
+                >
+                  {APP_CONFIG.PHONE_DISPLAY}
                 </a>
               </li>
             </ul>

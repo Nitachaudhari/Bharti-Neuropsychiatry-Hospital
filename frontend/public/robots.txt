@@ -1,0 +1,27 @@
+# robots.txt — Bharti Neuropsychiatry Clinic, Bhusawal
+# Production Domain: https://bhartineuropsychiatryhospital.netlify.app
+
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /doctor/
+Allow: /services
+Allow: /services/
+Allow: /assessments
+Allow: /health-info
+Allow: /health-info/
+Allow: /patient
+Allow: /contact
+Allow: /mr
+Allow: /mr/
+
+# Strictly disallow private, authenticated, assessment-runner, and admin endpoints
+Disallow: /admin/
+Disallow: /staff/
+Disallow: /patient/dashboard
+Disallow: /portal/
+Disallow: /login
+Disallow: /unauthorized
+Disallow: /api/
+
+Sitemap: https://bhartineuropsychiatryhospital.netlify.app/sitemap.xml

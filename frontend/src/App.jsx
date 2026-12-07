@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/common/Layout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { initAnalytics } from './utils/analytics';
 
 // Public Landing Pages (fast initial load)
 import { HomePage } from './pages/HomePage';
@@ -12,6 +13,11 @@ import { LoginPage } from './pages/LoginPage';
 // Secondary Public Pages (Lazy Loaded)
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
+const DoctorProfilePage = lazy(() => import('./pages/DoctorProfilePage').then(m => ({ default: m.DoctorProfilePage })));
+const ConditionDetailPage = lazy(() => import('./pages/ConditionDetailPage').then(m => ({ default: m.ConditionDetailPage })));
+const HealthInfoHubPage = lazy(() => import('./pages/HealthInfoHubPage').then(m => ({ default: m.HealthInfoHubPage })));
+const HealthArticlePage = lazy(() => import('./pages/HealthArticlePage').then(m => ({ default: m.HealthArticlePage })));
+const MarathiClinicPage = lazy(() => import('./pages/MarathiClinicPage').then(m => ({ default: m.MarathiClinicPage })));
 const AssessmentsCatalogPreview = lazy(() => import('./pages/AssessmentsCatalogPreview').then(m => ({ default: m.AssessmentsCatalogPreview })));
 const PatientInfoPage = lazy(() => import('./pages/PatientInfoPage').then(m => ({ default: m.PatientInfoPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
@@ -63,6 +69,10 @@ const ScrollToTop = () => {
 };
 
 export default function App() {
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
   return (
     <ErrorBoundary>
       <AuthProvider>
@@ -76,11 +86,22 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/doctor/dr-parag-keshav-mahajan" element={<DoctorProfilePage />} />
                 <Route path="/services" element={<ServicesPage />} />
+                <Route path="/services/:slug" element={<ConditionDetailPage />} />
+                <Route path="/health-info" element={<HealthInfoHubPage />} />
+                <Route path="/health-info/:slug" element={<HealthArticlePage />} />
                 <Route path="/assessments" element={<AssessmentsCatalogPreview />} />
                 <Route path="/patient" element={<PatientInfoPage />} />
                 <Route path="/patient-info" element={<PatientInfoPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+
+                {/* Dedicated Marathi SEO Routes */}
+                <Route path="/mr" element={<MarathiClinicPage section="home" />} />
+                <Route path="/mr/services" element={<MarathiClinicPage section="services" />} />
+                <Route path="/mr/doctor/dr-parag-keshav-mahajan" element={<MarathiClinicPage section="doctor" />} />
+                <Route path="/mr/contact" element={<MarathiClinicPage section="contact" />} />
+
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
 

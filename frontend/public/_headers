@@ -1,0 +1,35 @@
+# Netlify Caching, Security & Indexability Headers — Bharti Neuropsychiatry Clinic
+
+# Immutable caching for Vite hashed static assets (Core Web Vitals & Page Speed)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Cache icons and logos efficiently
+/*.png
+  Cache-Control: public, max-age=604800
+/*.jpg
+  Cache-Control: public, max-age=604800
+/*.ico
+  Cache-Control: public, max-age=604800
+
+# Keep sitemap and robots fresh
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+# Strictly prevent indexing of private, authenticated, and clinical assessment routes
+/login
+  X-Robots-Tag: noindex, nofollow
+/unauthorized
+  X-Robots-Tag: noindex, nofollow
+/patient/dashboard
+  X-Robots-Tag: noindex, nofollow
+/staff/*
+  X-Robots-Tag: noindex, nofollow
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+/portal/*
+  X-Robots-Tag: noindex, nofollow
