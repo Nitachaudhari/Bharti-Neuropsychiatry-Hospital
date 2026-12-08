@@ -148,12 +148,6 @@ export const Footer = () => {
                   <span>Contact</span>
                 </Link>
               </li>
-              <li>
-                <Link to="/mr" onClick={scrollToTop} className="text-[#5EEAD4] hover:text-white transition-colors flex items-center gap-1.5 font-semibold">
-                  <ArrowRight className="w-3.5 h-3.5 text-[#5EEAD4]" />
-                  <span>मराठी आवृत्ती (Marathi)</span>
-                </Link>
-              </li>
             </ul>
           </div>
 

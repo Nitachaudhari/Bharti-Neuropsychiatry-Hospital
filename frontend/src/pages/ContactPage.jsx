@@ -8,7 +8,6 @@ import {
   HelpCircle,
   Clock,
   ExternalLink,
-  Languages,
   Video
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
@@ -165,14 +164,6 @@ export const ContactPage = () => {
                   <span>Get Directions on Google Maps</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-
-                <Link
-                  to="/mr/contact"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#F4F7FA] hover:bg-slate-200/70 border border-slate-200 text-[#0F2C3D] text-xs font-bold transition"
-                >
-                  <Languages className="w-3.5 h-3.5 text-[#0D7A7E]" />
-                  <span>मराठीमध्ये संपर्क माहिती पहा</span>
-                </Link>
               </div>
             </div>
 

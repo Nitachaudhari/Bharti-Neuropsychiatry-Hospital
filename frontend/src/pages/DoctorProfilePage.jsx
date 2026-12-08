@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
-  Languages,
   Brain,
   ExternalLink,
   BookOpen
@@ -80,16 +79,7 @@ export const DoctorProfilePage = () => {
       {/* Hero Header */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-6xl mx-auto space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Breadcrumbs items={breadcrumbItems} light />
-            <Link
-              to="/mr/doctor/dr-parag-keshav-mahajan"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition"
-            >
-              <Languages className="w-3.5 h-3.5 text-[#5EEAD4]" />
-              <span>मराठीत वाचा (Marathi)</span>
-            </Link>
-          </div>
+          <Breadcrumbs items={breadcrumbItems} light />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
             <div className="lg:col-span-8 space-y-3">

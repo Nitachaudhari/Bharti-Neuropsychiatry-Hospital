@@ -8,7 +8,6 @@ import {
   Video,
   CheckCircle2,
   ArrowRight,
-  Languages,
   ExternalLink,
   ShieldCheck,
   Brain,
@@ -113,16 +112,7 @@ export const MarathiClinicPage = ({ section = 'home' }) => {
       {/* Hero Banner */}
       <section className="relative bg-[#0F2C3D] bg-gradient-to-br from-[#0B2536] via-[#123B52] to-[#0E5666] text-white py-9 sm:py-11 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-6xl mx-auto space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Breadcrumbs items={meta.breadcrumb} light />
-            <Link
-              to={meta.enPath}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white transition"
-            >
-              <Languages className="w-3.5 h-3.5 text-[#5EEAD4]" />
-              <span>View in English</span>
-            </Link>
-          </div>
+          <Breadcrumbs items={meta.breadcrumb} light />
 
           <div className="max-w-4xl space-y-3 pt-1">
             <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white">

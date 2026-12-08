@@ -22,8 +22,7 @@ import {
   HeartPulse,
   Compass,
   Calendar,
-  Check,
-  Languages
+  Check
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/constants';
 import {
@@ -42,7 +41,7 @@ import { trackPhoneClick } from '../utils/analytics';
 
 export const ServicesPage = () => {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [lang, setLang] = useState('mr'); // Default Marathi for local patient accessibility
+  const lang = 'mr'; // Local Marathi card details; page-level switch lives in Navbar
 
   const pageTitle = 'Psychiatric & Mental Health Services in Bhusawal | Bharti Neuropsychiatry Clinic';
   const pageDescription =
@@ -121,34 +120,6 @@ export const ServicesPage = () => {
           <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto font-medium">
             सर्व प्रकारचे मानसिक, मेंदू, व्यसनाधीनता आणि बाल समस्यांवर डॉ. पराग केशव महाजन (M.D. मानसोपचार) यांच्या मार्गदर्शनाखाली आधुनिक वैद्यकीय उपचार.
           </p>
-
-          {/* Language Toggle Bar */}
-          <div className="pt-1 flex items-center justify-center gap-2">
-            <span className="text-xs font-semibold text-slate-300">भाषा / Display Language:</span>
-            <button
-              onClick={() => setLang('mr')}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
-                lang === 'mr' ? 'bg-[#0D7A7E] text-white shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'
-              }`}
-            >
-              मराठी (Marathi)
-            </button>
-            <button
-              onClick={() => setLang('en')}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
-                lang === 'en' ? 'bg-[#0D7A7E] text-white shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'
-              }`}
-            >
-              English
-            </button>
-            <Link
-              to="/mr/services"
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-[#5EEAD4] border border-white/20 transition"
-            >
-              <Languages className="w-3.5 h-3.5" />
-              <span>मराठी पान</span>
-            </Link>
-          </div>
         </div>
       </section>
 
